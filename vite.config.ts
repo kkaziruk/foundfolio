@@ -1,6 +1,9 @@
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { SITE } from './src/domain';
+
+const address: Plugin = { name: 'address', transformIndexHtml: (html) => html.replaceAll('%SITE%', SITE) };
 
 /** Puts the script and styles inside index.html, so the demo is one file that opens anywhere. */
 const singleFile: Plugin = {
@@ -25,10 +28,10 @@ export default defineConfig(({ mode }) => ({
   test: { include: ['tests/unit/**/*.test.ts'] },
   ...(mode === 'demo'
     ? {
-        plugins: [react(), singleFile],
+        plugins: [react(), address, singleFile],
         define: { 'import.meta.env.VITE_DEMO_ONLY': '"1"' },
         publicDir: false,
         build: { outDir: 'dist-demo', assetsInlineLimit: Infinity, cssCodeSplit: false, modulePreload: false, rollupOptions: { output: { inlineDynamicImports: true } } },
       }
-    : { plugins: [react()] }),
+    : { plugins: [react(), address] }),
 }));

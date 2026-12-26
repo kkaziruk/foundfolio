@@ -14,11 +14,11 @@
 5. Set the function secrets and deploy the functions:
 
    ```bash
-   supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... APP_URL=https://<site> PILOT_NOTIFY_TO=you@example.com
+   supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... APP_URL=https://<site> PILOT_NOTIFY_TO=you@example.com MAIL_FROM='FoundFolio <noreply@<domain>>'
    supabase functions deploy analyze-image submit-found-report invite-staff notify-pilot-request
    ```
 
-   Without `OPENAI_API_KEY` staff type details themselves. Without `RESEND_API_KEY` invitations are saved but not emailed.
+   Without `OPENAI_API_KEY` staff type details themselves. Resend sends only the pilot-request emails, and only from a domain verified there. Invitations and password resets are sent by Supabase itself: set its mail server under Authentication > Emails, because the built-in one allows only a few messages an hour.
 
 ## Moving the current site to this version
 
@@ -26,8 +26,25 @@ The new screens need the new database functions, and the old screens stop workin
 
 1. Run `20261226000000_lock_down_access.sql`. It is safe with the old site still running.
 2. Run `20261226010000_search_alerts_claims.sql`.
-3. Set `PILOT_NOTIFY_TO` and `APP_URL`, then deploy the four functions above.
+3. Set `PILOT_NOTIFY_TO`, `MAIL_FROM` and `APP_URL`, then deploy the four functions above.
 4. Merge, so the site redeploys.
 5. Delete the functions `suggest-category` and `export-items`, which nothing uses now.
 
 `20260101000000_campus_core.sql` only recreates tables that were first made by hand, and changes nothing where they exist.
+
+## Changing the domain
+
+| Where | What to change |
+|---|---|
+| Vercel, project settings, Domains | Add the new domain, then set the DNS records Vercel shows at the registrar |
+| Supabase, Authentication, URL configuration | Set the site URL. Add `https://<domain>/app` and `https://<domain>/reset-password`, and remove the old domain's addresses |
+| Supabase, function secrets | `APP_URL` (invitation links) and `MAIL_FROM` (pilot-request emails) |
+| Resend, Domains | Verify the new domain before using it in `MAIL_FROM` |
+| Supabase, Authentication, Emails | The sender address, if a mail server is set there |
+| Google Cloud, OAuth client | The new domain under authorized origins and on the consent screen. The redirect URL is Supabase's and stays |
+| `src/domain.ts` | The site address and contact address, used by the public page, link previews and the demo flyer |
+| `README.md` and the GitHub repository's website field | Links |
+| The contact mailbox | Set up mail for the new domain |
+| Printed flyers | Print them again. Their QR code holds the old address |
+
+If a domain is given up, remove it from Supabase's list first. Whoever registers it next would otherwise be an approved place for sign-in links to land.

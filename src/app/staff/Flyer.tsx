@@ -2,6 +2,7 @@ import { Printer } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useBackend } from '../../data/backend';
+import { SITE } from '../../domain';
 import { placeName } from '../../lib/display';
 import { cx, Field, Logo } from '../../ui';
 import { useSession } from '../session';
@@ -28,7 +29,7 @@ export function Flyer() {
   const [font, setFont] = useState(FONTS[0].family);
   const [address, setAddress] = useState(true);
   const [qr, setQr] = useState('');
-  const url = isDemo ? 'https://www.foundfolio.co/login' : `${window.location.origin}/${campus.slug}`;
+  const url = isDemo ? `${SITE}/login` : `${window.location.origin}/${campus.slug}`;
   useEffect(() => {
     void QRCode.toDataURL(url, { width: 900, margin: 0, color: { dark: '#101B2D', light: '#FFFFFF' } }).then(setQr);
   }, [url]);

@@ -23,7 +23,7 @@ serve(async (req) => {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "FoundFolio <noreply@foundfolio.co>",
+      from: env("MAIL_FROM"),
       to: env("PILOT_NOTIFY_TO").split(",").map((s) => s.trim()),
       reply_to: request.contact_email,
       subject: `Pilot request from ${request.university_name}`.replace(/[\r\n]+/g, " ").slice(0, 200),
