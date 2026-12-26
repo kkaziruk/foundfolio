@@ -33,7 +33,7 @@ export default function RequestsPage() {
       </div>
       {tab === 'claims' ? (
         <div className="mt-6 space-y-6">
-          {groups.size === 0 && <Empty title="No claims waiting">When a student says an item is theirs, their answer appears here.</Empty>}
+          {groups.size === 0 && <Empty title="No claims waiting" />}
           {[...groups.values()].map((group) => <ClaimGroup key={group[0].item.id} claims={group} />)}
           {closed.length > 0 && (
             <details className="border-t border-line pt-2">
@@ -51,7 +51,7 @@ export default function RequestsPage() {
         </div>
       ) : (
         <div className="mt-6 space-y-6">
-          {pendingReports.length === 0 && <Empty title="Nothing on its way">Items students say they are bringing in appear here.</Empty>}
+          {pendingReports.length === 0 && <Empty title="Nothing on its way" />}
           {pendingReports.map((report) => <Report key={report.id} report={report} />)}
         </div>
       )}

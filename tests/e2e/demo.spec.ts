@@ -20,7 +20,7 @@ const search = async (page: Page, text: string) => {
 
 test('a claim travels from student to desk and back', async ({ page }) => {
   await search(page, 'black sony headset');
-  await page.getByRole('link', { name: /Black Sony over-ear headphones/ }).click();
+  await page.getByRole('link', { name: /Black JVC over-ear headphones/ }).click();
   await page.getByLabel(/something only the owner would know/).fill('There is a crack on the left cup');
   await page.getByRole('button', { name: 'Claim it' }).click();
   await expect(page.getByText('The desk is checking your claim')).toBeVisible();
@@ -60,7 +60,7 @@ test('a student is told when a lost item turns up', async ({ page }) => {
 
 test('a hand-over can be undone, and both are in the history', async ({ page }) => {
   await as(page, 'Front desk');
-  await page.getByRole('button', { name: 'Tortoiseshell glasses in a black case' }).click();
+  await page.getByRole('button', { name: 'Black aviator sunglasses' }).click();
   const drawer = page.getByRole('dialog');
   await drawer.getByRole('button', { name: 'Hand over' }).click();
   await drawer.getByLabel('Full name').fill('Jo Kim');
@@ -73,7 +73,7 @@ test('a hand-over can be undone, and both are in the history', async ({ page }) 
 
 test('staff edit, move and delete items', async ({ page }) => {
   await as(page, 'Campus admin');
-  await page.getByRole('button', { name: 'Red folding umbrella' }).click();
+  await page.getByRole('button', { name: 'Black and red umbrella' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog.getByLabel('Description').fill('Red golf umbrella');
@@ -118,7 +118,7 @@ test('students cannot open staff pages, and searches can be shared', async ({ pa
   await search(page, 'umbrella');
   await expect(page).toHaveURL(/q=umbrella/);
   await page.goto('/demo/lakeside?q=umbrella');
-  await expect(page.getByRole('heading', { name: /look right/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /looks? right/ })).toBeVisible();
   await page.goto('/demo/admin/lakeside');
   await expect(page).toHaveURL(/\/demo\/lakeside$/);
 });

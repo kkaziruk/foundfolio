@@ -10,8 +10,8 @@ const wallet = 'item-wallet';
 
 describe('demo campus', () => {
   it('puts the best match first and finds other words for the same thing', async () => {
-    const [first] = await demo.search({ text: 'sony headset' }, true);
-    expect(first.description).toBe('Black Sony over-ear headphones');
+    const [first] = await demo.search({ text: 'jvc headset' }, true);
+    expect(first.description).toBe('Black JVC over-ear headphones');
   });
 
   it('finds an item by the number on its tag', async () => {

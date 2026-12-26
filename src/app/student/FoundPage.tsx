@@ -35,7 +35,7 @@ export default function FoundPage() {
       <div className="mx-auto max-w-lg px-4 pt-16 text-center">
         <h1 className="text-3xl font-bold">Thank you</h1>
         <p className="mt-3 text-lg text-ink-soft">
-          Now hand it in at <strong className="text-ink">{place && placeName(place.name)}</strong>{place?.claim_hours && ` (${place.claim_hours})`}. The desk has your photo and will list it once it arrives.
+          Now hand it in at <strong className="text-ink">{place && placeName(place.name)}</strong>{place?.claim_hours && ` (${place.claim_hours})`}. 
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button className="btn-primary" onClick={again}>Report another item</button>
@@ -47,7 +47,7 @@ export default function FoundPage() {
   return (
     <div className="mx-auto max-w-lg px-4 pt-8">
       <h1 className="text-3xl font-bold sm:text-4xl">I found something</h1>
-      <p className="mt-2 text-lg text-ink-soft">Take a photo, then hand the item in at the nearest desk.</p>
+      <p className="mt-2 text-lg text-ink-soft">Take a photo, then drop it at a desk.</p>
       <form onSubmit={submit} className="panel mt-6 space-y-5 p-5">
         <PhotoPicker label="Take or choose a photo" photo={photo} onChange={setPhoto} />
         <Field label="Which desk are you taking it to?">
@@ -63,7 +63,6 @@ export default function FoundPage() {
         </Field>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending' : 'Send to the desk'}</button>
-        <p className="text-center text-sm text-ink-soft">Location data is removed from your photo before it is sent.</p>
       </form>
     </div>
   );

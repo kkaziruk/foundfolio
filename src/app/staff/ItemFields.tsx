@@ -20,8 +20,8 @@ export function ItemFields({ value, onChange, buildings, categories }: {
   const set = (patch: Partial<Fields>) => onChange({ ...value, ...patch });
   return (
     <div className="space-y-4">
-      <Field label="Description" hint="Students see this. Leave out details only the owner would know.">
-        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black Sony over-ear headphones" />}
+      <Field label="Description" hint="Students see this.">
+        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black JVC over-ear headphones" />}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Kind of item">
@@ -49,13 +49,13 @@ export function ItemFields({ value, onChange, buildings, categories }: {
       <Field label="Where it was found">
         {(id) => <input id={id} className="input" required maxLength={200} value={value.specific_location} onChange={(e) => set({ specific_location: e.target.value })} placeholder="Third floor, desk 14" />}
       </Field>
-      <Field label="Private notes (optional)" hint="Staff only. Use them to check a claim.">
+      <Field label="Private notes (optional)" hint="Staff only.">
         {(id) => <textarea id={id} className="input" rows={2} maxLength={1000} value={value.additional_notes ?? ''} onChange={(e) => set({ additional_notes: e.target.value })} />}
       </Field>
       <fieldset className="space-y-1">
         <legend className="sr-only">Handling</legend>
-        <Check label="Valuable" hint="Reminds staff after 72 hours on the shelf" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
-        <Check label="Shows personal details" hint="The photo is never kept" checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
+        <Check label="Valuable" hint="Flagged after 3 days" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
+        <Check label="Shows personal details" hint="No photo kept" checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
       </fieldset>
     </div>
   );

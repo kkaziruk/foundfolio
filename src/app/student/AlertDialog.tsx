@@ -25,7 +25,7 @@ export function AlertDialog({ description = '', category = '', onClose, onSaved 
   return (
     <Dialog title="Tell me when it turns up" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="What did you lose?" hint="Color, brand and anything unusual help most.">
+        <Field label="What did you lose?">
           {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="Blue Hydro Flask with a dent" />}
         </Field>
         <Field label="Kind of item">
@@ -44,7 +44,7 @@ export function AlertDialog({ description = '', category = '', onClose, onSaved 
         </Field>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>Watch for it</button>
-        <p className="text-center text-sm text-ink-soft">Desk staff see the description and place, never your name.</p>
+        <p className="text-center text-sm text-ink-soft">Staff never see your name.</p>
       </form>
     </Dialog>
   );

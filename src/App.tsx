@@ -7,6 +7,7 @@ import { useBackend } from './data/backend';
 import { Spinner, ToastProvider } from './ui';
 
 const Site = lazy(() => import('./site/Site'));
+const Credits = lazy(() => import('./site/Credits'));
 const StudentLayout = lazy(() => import('./app/student/StudentLayout'));
 const SearchPage = lazy(() => import('./app/student/SearchPage'));
 const ItemPage = lazy(() => import('./app/student/ItemPage'));
@@ -29,6 +30,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Front />} />
             <Route path="/about" element={<Site />} />
+            <Route path="/credits" element={<Credits />} />
             <Route path="/app" element={<GoHome />} />
             <Route path="/login" element={<Login />} />
             {/* Old links and printed flyers may still point at a campus or building sign-in. */}

@@ -7,18 +7,22 @@ import type { PublicItem } from '../data/types';
 import { addDays, toDay } from '../lib/dates';
 import { useAction } from '../lib/useLoad';
 import { cx, Field, ItemPicture, Logo, Notice } from '../ui';
+import bottle from '../data/photos/bottle.webp';
+import headphones from '../data/photos/headphones.webp';
+import umbrella from '../data/photos/umbrella.webp';
+import wallet from '../data/photos/wallet.webp';
 import deskShot from './desk.webp';
 import insightsShot from './insights.webp';
 import searchShot from './search.webp';
 
-const SHELF: [description: string, category: string, building: string, tag: string][] = [
-  ['Red folding umbrella', 'Umbrella', 'Science Hall', '4C19E0'],
-  ['Black over-ear headphones', 'Headphones / Earbuds', 'Main Library', '7A3F21'],
-  ['Green water bottle', 'Water Bottle', 'Rec Center', 'B0D452'],
-  ['Brown leather wallet', 'Wallet', 'Student Center', '19E8C7'],
+const SHELF: [description: string, category: string, building: string, tag: string, photo: string][] = [
+  ['Black and red umbrella', 'Umbrella', 'Science Hall', '4C19E0', umbrella],
+  ['Black over-ear headphones', 'Headphones / Earbuds', 'Main Library', '7A3F21', headphones],
+  ['Green water bottle', 'Water Bottle', 'Rec Center', 'B0D452', bottle],
+  ['Brown leather wallet', 'Wallet', 'Student Center', '19E8C7', wallet],
 ];
-const example = ([description, category, building, tag]: (typeof SHELF)[number], n: number): PublicItem => ({
-  id: tag, tag, description, category, building, date_found: addDays(toDay(), -n), photo_url: null, sensitive: false, status: 'available', score: 0,
+const example = ([description, category, building, tag, photo_url]: (typeof SHELF)[number], n: number): PublicItem => ({
+  id: tag, tag, description, category, building, date_found: addDays(toDay(), -n), photo_url, sensitive: false, status: 'available', score: 0,
 });
 
 const QUESTIONS: [string, string][] = [
@@ -78,8 +82,8 @@ export default function Site() {
 
       <main>
         <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 sm:space-y-28 sm:px-6 sm:py-24">
-          <Part title="Students describe it their way" shot={searchShot} alt="Search results for a black Sony headset, best match first">
-            <p>“Black Sony headset” finds “Black Sony over-ear headphones”. Results are ranked by how well the color, brand and kind of thing match, so the right one comes first.</p>
+          <Part title="Students describe it their way" shot={searchShot} alt="Search results for a black headset, best match first">
+            <p>“Black headset” also finds “Black JVC over-ear headphones”. Results are ranked by how well the color, brand and kind of thing match, so the right one comes first.</p>
             <p>If it isn't there yet, one tap keeps watch. Every item logged from then on is compared with what they described.</p>
           </Part>
           <Part flip title="Desks know whose it is" shot={deskShot} alt="Two students claim the same wallet, with their answers side by side">
@@ -117,6 +121,7 @@ export default function Site() {
           <span className="mr-auto flex items-center gap-2.5 font-display text-lg font-semibold"><Logo plate className="h-8 w-8" /> FoundFolio</span>
           <Link className="flex min-h-[44px] items-center hover:underline" to="/login">Student sign in</Link>
           <Link className="flex min-h-[44px] items-center hover:underline" to="/staff">Staff sign in</Link>
+          <Link className="flex min-h-[44px] items-center hover:underline" to="/credits">Photo credits</Link>
         </div>
       </footer>
     </div>

@@ -29,7 +29,7 @@ export default function SettingsPage() {
         <div className="mb-7 max-w-md"><Segmented<Tab> label="Settings" value={tab} options={tabs} onChange={(t) => setParams({ tab: t }, { replace: true })} /></div>
       </div>
       {tab === 'campus' && <CampusSettings />}
-      {tab === 'buildings' && (admin ? <Buildings /> : mine && <div className="max-w-xl"><p className="mb-4 text-ink-soft">Students see these hours on every item kept at {placeName(mine.name)}.</p><Hours building={mine} /></div>)}
+      {tab === 'buildings' && (admin ? <Buildings /> : mine && <div className="max-w-xl"><p className="mb-4 text-ink-soft">Students see these on your items.</p><Hours building={mine} /></div>)}
       {tab === 'staff' && <Staff />}
       {tab === 'flyer' && <Flyer />}
     </>
@@ -55,9 +55,9 @@ function CampusSettings() {
   };
   return (
     <form onSubmit={submit} className="max-w-xl space-y-5">
-      <Field label="Contact email" hint="Shown to students on each item.">{(id) => <input id={id} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-      <Field label="Days to keep an item" hint="Older items are listed under Past hold. Nothing is removed on its own.">{(id) => <input id={id} type="number" min={1} max={365} required className="input !w-32" value={days} onChange={(e) => setDays(e.target.value)} />}</Field>
-      <Field label="What students should know" hint="For example what to bring, and what happens to unclaimed items.">{(id) => <textarea id={id} className="input" rows={3} maxLength={500} value={policy} onChange={(e) => setPolicy(e.target.value)} />}</Field>
+      <Field label="Contact email" hint="Students see this.">{(id) => <input id={id} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+      <Field label="Days to keep an item" hint="Older items show under Past hold.">{(id) => <input id={id} type="number" min={1} max={365} required className="input !w-32" value={days} onChange={(e) => setDays(e.target.value)} />}</Field>
+      <Field label="What students should know" hint="What to bring, what happens to unclaimed items.">{(id) => <textarea id={id} className="input" rows={3} maxLength={500} value={policy} onChange={(e) => setPolicy(e.target.value)} />}</Field>
       {error && <Notice>{error}</Notice>}
       <button className="btn-primary" disabled={busy}>Save</button>
     </form>

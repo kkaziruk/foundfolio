@@ -71,7 +71,7 @@ export default function SearchPage() {
             <Search className="ml-2.5 h-5 w-5 shrink-0 text-ink-faint" />
             <input
               value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Describe the item or type its tag number" enterKeyHint="search" maxLength={200}
-              placeholder="Black Sony headphones" className="h-12 min-w-0 flex-1 bg-transparent text-lg text-ink outline-none"
+              placeholder="Black JVC headphones" className="h-12 min-w-0 flex-1 bg-transparent text-lg text-ink outline-none"
             />
             {draft && <button type="button" aria-label="Clear" onClick={() => { setDraft(''); change({ q: '' }); }} className="grid h-11 w-9 place-items-center rounded-lg text-ink-soft hover:bg-shelf"><X className="h-5 w-5" /></button>}
             <button className="btn-gold h-12 px-5 sm:px-7">Search</button>
@@ -126,7 +126,7 @@ function NotHere({ asked, none, onAlert }: { asked: string; none: boolean; onAle
     <section className="panel flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
       <div className="flex-1">
         <h2 className="text-xl font-semibold">{none ? 'Nobody has turned that in yet' : asked ? 'None of these?' : 'Not here?'}</h2>
-        <p className="mt-1 max-w-prose text-ink-soft">Most things take a day or two to reach a desk. Describe yours once and we will compare it with everything that comes in.</p>
+        <p className="mt-1 max-w-prose text-ink-soft">We can keep looking for you.</p>
       </div>
       <button className="btn-primary w-full sm:w-auto" onClick={onAlert}><Bell className="h-4 w-4" /> Tell me when it turns up</button>
     </section>

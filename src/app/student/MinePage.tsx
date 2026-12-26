@@ -30,14 +30,14 @@ export default function MinePage() {
             <h2 className="text-xl font-semibold">Watching for</h2>
             <div className="mt-3 space-y-4">
               {open.map((report) => <Watched key={report.id} report={report} reload={reload} />)}
-              {open.length === 0 && <p className="panel p-5 text-ink-soft">Nothing yet. Describe something you lost and matches will appear here.</p>}
+              {open.length === 0 && <p className="panel p-5 text-ink-soft">Nothing yet.</p>}
             </div>
           </section>
           <section className="mt-10">
             <h2 className="text-xl font-semibold">Claims</h2>
             <div className="panel mt-3 divide-y divide-line">
               {live.map((claim) => <Claimed key={claim.id} claim={claim} reload={reload} />)}
-              {live.length === 0 && <p className="p-5 text-ink-soft">When you claim an item, the desk's answer appears here.</p>}
+              {live.length === 0 && <p className="p-5 text-ink-soft">None yet.</p>}
             </div>
           </section>
         </>
@@ -63,7 +63,7 @@ function Watched({ report, reload }: { report: LostReport; reload: () => Promise
       </div>
       {error && <div className="px-5 pb-4"><Notice>{error}</Notice></div>}
       {report.matches.length === 0 ? (
-        <p className="border-t border-line bg-shelf px-5 py-3 text-ink-soft">No match so far. We check every item as it is logged.</p>
+        <p className="border-t border-line bg-shelf px-5 py-3 text-ink-soft">No match so far.</p>
       ) : (
         <ul className="divide-y divide-gold-100 border-t border-gold-100 bg-gold-50">
           {report.matches.map(({ item, state }) => (

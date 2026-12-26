@@ -87,7 +87,6 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
 
           {open.length > 0 && (
             <Part title={open.length === 1 ? 'Someone has claimed this' : `${open.length} people have claimed this`}>
-              <p className="text-ink-soft">Compare what they said before handing it over.</p>
               <Link className="btn-text" to={`/admin/${campus.slug}/requests`}>Review claims</Link>
             </Part>
           )}
@@ -136,7 +135,7 @@ function describe({ kind, detail }: ItemEvent): string {
   }
 }
 function History({ events }: { events: ItemEvent[] }) {
-  if (events.length === 0) return <p className="text-ink-soft">No history was kept before this version.</p>;
+  if (events.length === 0) return <p className="text-ink-soft">None yet.</p>;
   return (
     <ol className="relative space-y-4 pl-5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line-strong">
       {events.map((event) => (
@@ -213,7 +212,7 @@ function HandOver({ item, claims, onDone }: { item: StaffItem; claims: StaffClai
       )}
       <Field label="Full name">{(id) => <input id={id} className="input" required minLength={2} maxLength={120} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />}</Field>
       <Field label="Email (optional)">{(id) => <input id={id} type="email" className="input" maxLength={200} autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-      {claims.length > (claim ? 1 : 0) && <p className="text-sm text-ink-soft">Other claims on this item will be closed.</p>}
+      {claims.length > (claim ? 1 : 0) && <p className="text-sm text-ink-soft">Other claims will be closed.</p>}
       {error && <Notice>{error}</Notice>}
       <button className="btn-primary w-full" disabled={busy}>Confirm hand over</button>
     </form>

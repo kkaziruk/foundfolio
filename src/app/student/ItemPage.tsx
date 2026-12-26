@@ -57,7 +57,7 @@ export default function ItemPage() {
             <div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /><div><dt className="sr-only">Where it is</dt><dd className="font-semibold">{placeName(item.building)}</dd></div></div>
             {data.hours && <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /><div><dt className="sr-only">Collection hours</dt><dd>{data.hours}</dd></div></div>}
           </dl>
-          {item.sensitive && <p className="mt-4 text-ink-soft">This item may show personal details, so its photo is hidden.</p>}
+          {item.sensitive && <p className="mt-4 text-ink-soft">Photo hidden for privacy.</p>}
           <div className="panel mt-6 p-5"><Claim item={item} claim={claims.find((c) => c.item.id === item.id && c.status !== 'withdrawn')} onChange={reloadMine} /></div>
           {(campus.policy_note || campus.contact_email) && (
             <p className="mt-4 text-sm text-ink-soft">
@@ -79,7 +79,7 @@ function Claim({ item, claim, onChange }: { item: PublicItem; claim?: MyClaim; o
     void run(async () => { await backend.submitClaim(item.id, proof); await onChange(); });
   };
 
-  if (claim?.status === 'pending') return <Status title="The desk is checking your claim">You said: “{claim.proof}” The answer will show under My items.</Status>;
+  if (claim?.status === 'pending') return <Status title="The desk is checking your claim">You said: “{claim.proof}” </Status>;
   if (claim?.status === 'approved') return <Status title="It's yours. Go and collect it.">Bring a photo ID to {placeName(item.building)}. {claim.staff_note}</Status>;
   if (claim?.status === 'collected') return <Status title="You collected this" />;
   if (item.status === 'picked_up') return <Status title="Someone has collected this">If it was yours, speak to the desk at {placeName(item.building)}.</Status>;
@@ -87,7 +87,7 @@ function Claim({ item, claim, onChange }: { item: PublicItem; claim?: MyClaim; o
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-semibold">Is this yours?</h2>
       {claim?.status === 'declined' && <Notice tone="info">The desk could not confirm your last claim. {claim.staff_note} You can add more detail and try again.</Notice>}
-      <Field label="Tell the desk something only the owner would know" hint="A scratch, a sticker, what is inside, the lock screen.">
+      <Field label="Tell the desk something only the owner would know" hint="A scratch, a sticker, what is inside.">
         {(id) => <textarea id={id} className="input" rows={3} required minLength={10} maxLength={1000} value={proof} onChange={(e) => setProof(e.target.value)} />}
       </Field>
       {error && <Notice>{error}</Notice>}

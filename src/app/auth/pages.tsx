@@ -55,7 +55,7 @@ export function Login() {
   return (
     <Frame title="Find what you lost" footer={<>Work at a lost and found desk? <Link className={lightLink} to="/staff">Staff sign in</Link></>}>
       <GoogleButton label="Continue with campus Google" />
-      <p className="mt-4 text-center text-sm text-ink-soft">Use your university account. It tells us which campus to search.</p>
+      
     </Frame>
   );
 }
@@ -124,7 +124,7 @@ export function ResetPassword() {
   if (!valid) {
     return (
       <Frame title="This link has expired">
-        <p className="text-center text-ink-soft">Links work once and for a short time. Ask for a new one from the sign-in page.</p>
+        <p className="text-center text-ink-soft">Ask for a new one from the sign-in page.</p>
         <Link to="/staff" className="btn-primary mt-5 w-full">Go to sign in</Link>
       </Frame>
     );
@@ -166,7 +166,7 @@ export function NotOnboarded() {
 export function NotFound() {
   return (
     <Frame title="This page is lost too">
-      <p className="text-center text-ink-soft">The address may be mistyped, or the page has moved.</p>
+      <p className="text-center text-ink-soft">Check the address and try again.</p>
       <Link to="/" className="btn-primary mt-6 w-full">Go to the start</Link>
     </Frame>
   );

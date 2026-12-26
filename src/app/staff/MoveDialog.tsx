@@ -35,7 +35,6 @@ export function MoveDialog({ items, onClose, onMoved }: { items: StaffItem[]; on
         <Field label="Where it is kept there (optional)">
           {(id) => <input id={id} className="input" maxLength={200} value={spot} onChange={(e) => setSpot(e.target.value)} placeholder="Front desk, shelf B" />}
         </Field>
-        <p className="text-sm text-ink-soft">The desk there takes over, and the move is kept in the item's history.</p>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>Move</button>
       </form>

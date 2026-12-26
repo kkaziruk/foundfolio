@@ -1,6 +1,6 @@
-import { LogOut } from 'lucide-react';
+import { Camera, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useBackend } from '../data/backend';
 import { useSession } from './session';
 
@@ -42,6 +42,7 @@ export function AccountMenu({ children }: { children?: ReactNode }) {
             <p className="text-sm text-ink-soft">{ROLE[session.role]}{session.building && `, ${session.building.name}`}</p>
           </div>
           {children}
+          {backend.isDemo && <Link className="flex min-h-[44px] items-center gap-2 rounded-lg px-3 font-medium hover:bg-shelf" to="/credits"><Camera className="h-4 w-4" /> Photo credits</Link>}
           <button
             className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 font-medium hover:bg-shelf"
             onClick={async () => { await backend.auth.signOut(); navigate('/login'); }}

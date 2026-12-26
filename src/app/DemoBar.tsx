@@ -22,7 +22,7 @@ export function DemoBar() {
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-ink px-4 py-1.5 text-sm text-white print:hidden">
-      <span className="hidden text-white/80 sm:inline">Demo with an invented campus. Nothing is saved.</span>
+      <span className="font-semibold">Demo</span>
       <div role="group" aria-label="See the demo as" className="flex items-center gap-1">
         {VIEWS.map((view) => (
           <button

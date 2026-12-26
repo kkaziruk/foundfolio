@@ -24,30 +24,88 @@ export interface SeedItem extends StaffItem {
   owner?: string;
 }
 
-type Row = [daysAgo: number, description: string, category: string, building: string, spot: string, returnedAfterHours?: number, extra?: Partial<StaffItem>];
+const files = import.meta.glob<string>('./photos/*.webp', { eager: true, import: 'default' });
+export const photoOf = (thing: string): string | null => files[`./photos/${thing}.webp`] ?? null;
+
+/** What turns up at the desk. Each name is also the name of its photo; the ID card has none, like any private item. */
+export const THINGS = {
+  'backpack-grey': ['Black and grey backpack', 'Backpack'],
+  'backpack-navy': ['Navy backpack with blue zip pulls', 'Backpack'],
+  'backpack-orange': ['Orange running backpack', 'Backpack'],
+  book: ['Old leather-bound book', 'Books / Notebooks'],
+  bottle: ['Green water bottle with a flip lid', 'Water Bottle'],
+  calculator: ['Black scientific calculator', 'Calculator'],
+  'calculator-blue': ['Blue Texas Instruments calculator', 'Calculator'],
+  'calculator-silver': ['Silver TI-89 graphing calculator', 'Calculator'],
+  charger: ['Black USB charger', 'Charger / Cable'],
+  earbuds: ['White wired earbuds', 'Headphones / Earbuds'],
+  glasses: ['Thin metal glasses on a cord', 'Glasses'],
+  gloves: ['Black suede gloves with fur cuffs', 'Clothing'],
+  'gloves-blue': ['Light blue knitted gloves', 'Clothing'],
+  'gloves-ski': ['Blue ski gloves', 'Clothing'],
+  handbag: ['Dark red handbag with black handles', 'Other / Unclassified'],
+  'hat-navy': ['Navy knitted hat', 'Clothing'],
+  headphones: ['Black JVC over-ear headphones', 'Headphones / Earbuds'],
+  headset: ['Black and green gaming headset', 'Headphones / Earbuds'],
+  hoodie: ['Navy fleece hoodie with ears', 'Clothing'],
+  'id-card': ['Student ID card', 'ID Card'],
+  'jacket-leather': ['Black leather jacket', 'Clothing'],
+  'jacket-red': ['Red rain jacket', 'Clothing'],
+  keys: ['Key on an oval room tag, number 3', 'Keys'],
+  'keys-monkey': ['Bunch of keys with a green monkey', 'Keys'],
+  laptop: ['Small black Samsung laptop', 'Laptop / Tablet'],
+  'laptop-red': ['Red ThinkPad laptop', 'Laptop / Tablet'],
+  mug: ['Teal pottery mug', 'Other / Unclassified'],
+  'notebook-red': ['Red notebook with a metal clasp', 'Books / Notebooks'],
+  phone: ['Black Android phone', 'Phone'],
+  'prayer-beads': ['White prayer beads', 'Jewelry / Watch'],
+  ring: ['Ring with a green stone', 'Jewelry / Watch'],
+  scarf: ['Striped knitted scarf with fringe', 'Clothing'],
+  'scarf-blue': ['Dark blue woven scarf', 'Clothing'],
+  sunglasses: ['Black aviator sunglasses', 'Glasses'],
+  'sunglasses-purple': ['Purple sunglasses', 'Glasses'],
+  tablet: ['iPad and iPhone, left together', 'Laptop / Tablet'],
+  tote: ['Spotted tote bag with cherries', 'Other / Unclassified'],
+  'travel-mug': ['Steel travel mug', 'Water Bottle'],
+  umbrella: ['Black and red umbrella', 'Umbrella'],
+  wallet: ['Brown leather wallet', 'Wallet'],
+  watch: ['Steel watch with a black face', 'Jewelry / Watch'],
+  'watch-blue': ['Dark steel watch with a blue face', 'Jewelry / Watch'],
+} satisfies Record<string, [description: string, category: string]>;
+
+type Thing = keyof typeof THINGS;
+type Row = [daysAgo: number, thing: Thing, building: string, spot: string, returnedAfterHours?: number, extra?: Partial<StaffItem>];
 
 const SHELF: Row[] = [
-  [0, 'Black Sony over-ear headphones', 'Headphones / Earbuds', 'Main Library', 'Third floor, desk 14'],
-  [0, 'Brown leather wallet', 'Wallet', 'Main Library', 'Cafe counter', undefined, { id: 'item-wallet', additional_notes: 'Cards inside. Check a detail before handing over.' }],
-  [0, 'Navy backpack with a red keychain', 'Backpack', 'Student Center', 'Food court'],
-  [1, 'Green Hydro Flask with a mountain sticker', 'Water Bottle', 'Rec Center', 'Court 2'],
-  [1, 'White AirPods case', 'Headphones / Earbuds', 'Main Library', 'Second floor sofas'],
-  [1, 'Red folding umbrella', 'Umbrella', 'Science Hall', 'Lobby'],
-  [2, 'TI-84 graphing calculator, blue', 'Calculator', 'Science Hall', 'Room 118'],
-  [2, 'Student ID card', 'ID Card', 'Main Library', 'Printer room'],
-  [3, 'Tortoiseshell glasses in a black case', 'Glasses', 'Main Library', 'Reading room'],
-  [3, 'Ring of keys with a yellow tag', 'Keys', 'North Dining Hall', 'Table by the window'],
-  [4, 'Gray North Face jacket', 'Clothing', 'Student Center', 'Coat hooks'],
-  [5, 'Silver iPad with a purple cover', 'Laptop / Tablet', 'Main Library', 'Group room 3'],
-  [6, 'Organic chemistry textbook', 'Books / Notebooks', 'Science Hall', 'Lecture hall A'],
-  [6, 'White USB-C charger', 'Charger / Cable', 'Main Library', 'Third floor'],
-  [8, 'Pink water bottle', 'Water Bottle', 'Rec Center', 'Weight room'],
-  [9, 'Black beanie', 'Clothing', 'Main Library', 'Entrance'],
-  [11, 'Silver watch with a brown strap', 'Jewelry / Watch', 'Rec Center', 'Locker 40'],
-  [14, 'Purple spiral notebook', 'Books / Notebooks', 'Main Library', 'Second floor'],
-  [19, 'Blue hoodie, size M', 'Clothing', 'Main Library', 'Reading room'],
-  [71, 'Black umbrella with a wooden handle', 'Umbrella', 'Main Library', 'Umbrella stand'],
-  [76, 'Orange scarf', 'Clothing', 'Student Center', 'Stage'],
+  [0, 'headphones', 'Main Library', 'Third floor, desk 14'],
+  [0, 'wallet', 'Main Library', 'Cafe counter', undefined, { id: 'item-wallet', additional_notes: 'Cards inside. Check a detail before handing over.' }],
+  [0, 'backpack-navy', 'Student Center', 'Food court'],
+  [1, 'bottle', 'Rec Center', 'Court 2'],
+  [1, 'keys-monkey', 'Main Library', 'Second floor sofas'],
+  [1, 'umbrella', 'Science Hall', 'Lobby'],
+  [2, 'calculator-blue', 'Science Hall', 'Room 118'],
+  [2, 'id-card', 'Main Library', 'Printer room'],
+  [3, 'sunglasses', 'Main Library', 'Reading room'],
+  [3, 'scarf-blue', 'North Dining Hall', 'Table by the window'],
+  [4, 'jacket-red', 'Student Center', 'Coat hooks'],
+  [5, 'laptop-red', 'Main Library', 'Group room 3'],
+  [5, 'mug', 'North Dining Hall', 'Tray return'],
+  [6, 'notebook-red', 'Science Hall', 'Lecture hall A'],
+  [6, 'charger', 'Main Library', 'Third floor'],
+  [8, 'watch', 'Rec Center', 'Locker 40'],
+  [9, 'hat-navy', 'Main Library', 'Entrance'],
+  [11, 'earbuds', 'Rec Center', 'Weight room'],
+  [12, 'phone', 'Student Center', 'Ticket desk'],
+  [14, 'calculator', 'Main Library', 'Second floor'],
+  [16, 'tote', 'Student Center', 'Bookshop'],
+  [19, 'hoodie', 'Main Library', 'Reading room'],
+  [23, 'gloves-ski', 'Rec Center', 'Front steps'],
+  [27, 'glasses', 'Science Hall', 'Room 204'],
+  [31, 'travel-mug', 'Science Hall', 'Lecture hall B'],
+  [38, 'backpack-grey', 'Main Library', 'Group room 1'],
+  [46, 'book', 'Main Library', 'Reading room'],
+  [71, 'handbag', 'Student Center', 'Stage'],
+  [76, 'gloves', 'Main Library', 'Umbrella stand'],
 ];
 
 /** Repeatable, so the demo looks the same for everyone on the same day. */
@@ -59,32 +117,31 @@ function random(seed: number) {
   };
 }
 
+/** Mostly returned. The few that never were are things not already on the shelf, so no photo shows up there twice. */
 function past(): Row[] {
   const next = random(7);
   const pick = <V,>(list: V[]): V => list[Math.floor(next() * list.length)];
-  const things: [string, string][] = [
-    ['backpack', 'Backpack'], ['water bottle', 'Water Bottle'], ['wallet', 'Wallet'], ['earbuds', 'Headphones / Earbuds'], ['keys', 'Keys'],
-    ['umbrella', 'Umbrella'], ['jacket', 'Clothing'], ['phone', 'Phone'], ['laptop charger', 'Charger / Cable'], ['glasses', 'Glasses'],
-  ];
-  return Array.from({ length: 150 }, () => {
-    const [thing, kind] = pick(things);
-    const colour = pick(['Black', 'Blue', 'Gray', 'Red', 'White', 'Green']);
+  const things = Object.keys(THINGS) as Thing[];
+  const left = things.filter((thing) => !SHELF.some((row) => row[1] === thing) && thing !== 'scarf');
+  return Array.from({ length: 150 }, (_, n) => {
     const daysAgo = 2 + Math.floor(next() * 110);
-    const returned = next() < 0.85 ? Math.min(2 + next() ** 2 * 120, daysAgo * 24 - 12) : undefined;
-    return [daysAgo, `${colour} ${thing}`, kind, pick(BUILDINGS.slice(0, 5)).name, 'Front desk', returned] as Row;
+    const building = pick(BUILDINGS.slice(0, 5)).name;
+    if (n < left.length) return [20 + daysAgo, left[n], building, 'Front desk'];
+    return [daysAgo, pick(things), building, 'Front desk', Math.min(2 + next() ** 2 * 120, daysAgo * 24 - 12)];
   });
 }
 
 export function seedItems(today: string): SeedItem[] {
   const next = random(42);
-  return [...SHELF, ...past()].map(([daysAgo, description, name, building, spot, returnedAfterHours, extra], n) => {
+  return [...SHELF, ...past()].map(([daysAgo, thing, building, spot, returnedAfterHours, extra], n) => {
+    const [description, name] = THINGS[thing];
     const day = addDays(today, -daysAgo);
     const morning = parseDay(day).getTime() + (8 + (n % 9)) * 3_600_000;
     const flags = CATEGORIES.find((c) => c.name === name);
     return {
       id: `item-${n}`,
       tag: Math.floor(next() * 0xffffff).toString(16).padStart(6, '0').toUpperCase(),
-      description, category: name, building, specific_location: spot, date_found: day, photo_url: null, additional_notes: null,
+      description, category: name, building, specific_location: spot, date_found: day, photo_url: photoOf(thing), additional_notes: null,
       status: returnedAfterHours === undefined ? 'available' : 'picked_up',
       sensitive: flags?.is_sensitive ?? false, is_high_value: flags?.is_high_value ?? false,
       logged_by_name: building === 'Main Library' ? 'Maya Chen' : 'Theo Park',
