@@ -1,6 +1,6 @@
 ![FoundFolio, lost and found for university campuses](docs/header.png)
 
-This is FoundFolio, a lost and found for university campuses. Desks log what people hand in, students search every desk at once, and staff check who the owner is before they hand anything over. Built with Jane.
+This is FoundFolio, a lost and found for university campuses. Desks log what people hand in, students search every desk at once, and staff check who the owner is before they hand anything over. Built with Jane Henry-Naiho.
 
 **[foundfolio.vercel.app](https://foundfolio.vercel.app)** · try it without an account at [foundfolio.vercel.app/demo](https://foundfolio.vercel.app/demo), or run `npm install && npm run dev`
 
