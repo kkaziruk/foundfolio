@@ -28,7 +28,7 @@ export function PhotoPicker({ label, photo, onChange }: { label: string; photo: 
   };
 
   return (
-    <div className="space-y-2">
+    <div className="grid gap-2">
       <input
         id={id} type="file" accept="image/*" className="peer sr-only"
         onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }}

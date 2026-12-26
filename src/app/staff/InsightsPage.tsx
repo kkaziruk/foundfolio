@@ -46,15 +46,15 @@ export default function InsightsPage() {
       {!data && loading && <Spinner />}
       {data && (
         <div className={cx('grid grid-cols-1 gap-4 transition-opacity lg:grid-cols-12', loading && 'opacity-60')}>
-          <Card className="lg:col-span-4" title="Went home">
+          <Card className="lg:col-span-4" title="Handed over">
             <Big>{data.logged ? `${Math.round((data.returned / data.logged) * 100)}%` : 'None yet'}</Big>
-            <Parts label={`${data.returned} of ${data.logged} went home`} parts={[[data.returned, 'bg-chart'], [data.logged - data.returned, 'bg-chart-soft']]} />
+            <Parts label={`${data.returned} of ${data.logged} handed over`} parts={[[data.returned, 'bg-chart'], [data.logged - data.returned, 'bg-chart-soft']]} />
             <p className="mt-2 text-sm text-ink-soft">{count(data.returned)} of the {plural(data.logged, 'item')} handed in</p>
           </Card>
-          <Card className="lg:col-span-4" title="Typical wait before pickup">
+          <Card className="lg:col-span-4" title="Typical time until handed over">
             <Big>{formatHours(data.median_hours)}</Big>
-            <Parts label="How long returned items waited" parts={[[data.speed.day, 'bg-chart'], [data.speed.week, 'bg-chart/60'], [data.speed.later, 'bg-chart-soft']]} />
-            <Legend rows={[['bg-chart', 'Within a day', data.speed.day], ['bg-chart/60', 'In a week', data.speed.week], ['bg-chart-soft', 'Longer', data.speed.later]]} />
+            <Parts label="How long handed-over items waited" parts={[[data.speed.day, 'bg-chart'], [data.speed.week, 'bg-chart/60'], [data.speed.later, 'bg-chart-soft']]} />
+            <Legend rows={[['bg-chart', 'Within a day', data.speed.day], ['bg-chart/60', '1 to 7 days', data.speed.week], ['bg-chart-soft', 'Longer', data.speed.later]]} />
           </Card>
           <Card className="lg:col-span-4" title="On the shelf now">
             <div className="flex h-full flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -74,7 +74,7 @@ export default function InsightsPage() {
             <Shelf data={data} to={mine || place ? undefined : (name) => list('', name)} />
           </Card>
 
-          <Card className="lg:col-span-7" title="What turns up">
+          <Card className="lg:col-span-7" title="What is handed in">
             {data.by_category.length === 0 ? <p className="text-ink-soft">Nothing handed in during this period.</p> : (
               <ul className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-6">
                 {data.by_category.slice(0, 6).map((row) => {
@@ -84,7 +84,7 @@ export default function InsightsPage() {
                       <span className="grid h-16 place-items-center">{kind ? <img src={kind[2]} alt="" className="max-h-16 max-w-full" /> : <span className="grid h-12 w-12 place-items-center rounded-full bg-shelf font-display text-lg font-bold">{row.name[0]}</span>}</span>
                       <span className="mt-1.5 block font-display text-2xl font-bold leading-none tabular-nums">{row.logged}</span>
                       <span className="mt-0.5 block truncate text-[13px] leading-snug" title={row.name}>{kind?.[1] ?? row.name}</span>
-                      <span className="block text-sm text-ink-soft">{Math.round((row.returned / row.logged) * 100)}% home</span>
+                      <span className="block text-sm text-ink-soft">{Math.round((row.returned / row.logged) * 100)}% handed over</span>
                     </li>
                   );
                 })}
@@ -93,9 +93,9 @@ export default function InsightsPage() {
           </Card>
           <Card className="lg:col-span-5" title="Looked for, not found">
             {data.unmet_searches.length === 0
-              ? <p className="text-ink-soft">Every search found something.</p>
+              ? <p className="text-ink-soft">No search came up empty.</p>
               : <ul className="flex flex-wrap gap-2">{data.unmet_searches.map((s) => <li key={s.term} className="flex items-center gap-2 rounded-lg bg-shelf px-3 py-1.5"><span>{s.term}</span><span className="font-semibold tabular-nums" title={plural(s.times, 'search', 'searches')}>{s.times}</span></li>)}</ul>}
-            <p className="mt-3 text-sm text-ink-soft">Across campus. {plural(data.open_alerts, 'student is', 'students are')} watching for an item to turn up.</p>
+            <p className="mt-3 text-sm text-ink-soft">Across campus. {plural(data.open_alerts, 'item is', 'items are')} being watched for.</p>
           </Card>
         </div>
       )}
@@ -138,8 +138,9 @@ function Todo({ n, to, children }: { n: number; to: string; children: ReactNode 
 function Change({ data, span }: { data: Overview; span: string }) {
   const back = data.by_day.reduce((n, d) => n + d.returned, 0);
   const net = data.logged - back;
-  const against = (now: number, then: number) => (now === then ? 'same as' : `${count(Math.abs(now - then))} ${now > then ? 'more' : 'fewer'} than`);
-  return <>{net === 0 ? 'As many came in as went home.' : <>The shelf {net > 0 ? 'grew' : 'shrank'} by <strong className="font-semibold text-ink">{count(Math.abs(net))}</strong>.</>} {count(back)} given back, {against(back, data.before.handed_back)} {span}.</>;
+  const change = back - data.before.handed_back;
+  const earlier = back - data.returned;
+  return <>{net === 0 ? 'As many were handed over as handed in.' : <>The shelf {net > 0 ? 'grew' : 'shrank'} by <strong className="font-semibold text-ink">{count(Math.abs(net))}</strong>.</>} Staff handed over {count(back)}{earlier > 0 && `, ${count(earlier)} of them logged earlier`}. That is {change === 0 ? 'the same as' : `${count(Math.abs(change))} ${change > 0 ? 'more' : 'fewer'} than`} in {span}.</>;
 }
 
 function Shelf({ data, to }: { data: Overview; to?: (name: string) => string }) {

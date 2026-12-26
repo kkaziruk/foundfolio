@@ -19,11 +19,11 @@ export function AlertDialog({ description = '', category = '', onClose, onSaved 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!(await run(() => backend.addLostReport(form)))) return;
-    toast('Saved. Matches will show under My items.');
+    toast('Saved');
     onSaved();
   };
   return (
-    <Dialog title="Tell me when it turns up" onClose={onClose}>
+    <Dialog title="Watch for it" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="What did you lose?">
           {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="Blue Hydro Flask with a dent" />}
@@ -43,8 +43,8 @@ export function AlertDialog({ description = '', category = '', onClose, onSaved 
           {(id) => <input id={id} type="date" className="input" required max={toDay()} value={form.lost_on} onChange={(e) => set({ lost_on: e.target.value })} />}
         </Field>
         {error && <Notice>{error}</Notice>}
-        <button className="btn-primary w-full" disabled={busy}>Watch for it</button>
-        <p className="text-center text-sm text-ink-soft">Staff never see your name.</p>
+        <button className="btn-primary w-full" disabled={busy}>Start watching</button>
+        <p className="text-center text-sm text-ink-soft">Staff see what you lost, not your name.</p>
       </form>
     </Dialog>
   );

@@ -6,7 +6,7 @@ export interface Point { day: string; logged: number; returned: number }
 
 const SERIES = [
   { key: 'logged', label: 'Handed in', color: 'rgb(var(--chart))' },
-  { key: 'returned', label: 'Given back', color: 'rgb(var(--series2))' },
+  { key: 'returned', label: 'Handed over', color: 'rgb(var(--ink-faint))' },
 ] as const;
 const HEIGHT = 220;
 const PAD = { top: 8, right: 4, bottom: 24, left: 28 };
@@ -35,7 +35,7 @@ function bar(x: number, width: number, from: number, to: number): string {
   return `M${x},${from}V${to - out * r}Q${x},${to} ${x + r},${to}H${x + width - r}Q${x + width},${to} ${x + width},${to - out * r}V${from}Z`;
 }
 
-/** What came in stands above the line and what went home hangs below it, so a growing pile is a top-heavy chart. */
+/** What came in stands above the line and what was handed over hangs below it, so a growing pile is a top-heavy chart. */
 export function TrendChart({ points, weekly }: { points: Point[]; weekly: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(560);
@@ -81,13 +81,13 @@ export function TrendChart({ points, weekly }: { points: Point[]; weekly: boolea
       {table ? (
         <div className="overflow-auto" style={{ height: HEIGHT }}>
           <table className="w-full text-left tabular-nums">
-            <thead className="sticky top-0 bg-card"><tr className="border-b border-line-strong"><th className="py-2">{weekly ? 'Week' : 'Day'}</th><th className="text-right">Handed in</th><th className="pr-2 text-right">Given back</th></tr></thead>
+            <thead className="sticky top-0 bg-card"><tr className="border-b border-line-strong"><th className="py-2">{weekly ? 'Week' : 'Day'}</th><th className="text-right">Handed in</th><th className="pr-2 text-right">Handed over</th></tr></thead>
             <tbody>{[...points].reverse().map((p) => <tr key={p.day} className="border-b border-line"><td className="py-1.5">{label(p.day)}</td><td className="text-right">{p.logged}</td><td className="pr-2 text-right">{p.returned}</td></tr>)}</tbody>
           </table>
         </div>
       ) : (
         <div ref={box} className="relative" style={{ height: HEIGHT }}>
-          <svg width={width} height={HEIGHT} role="img" tabIndex={0} aria-label={`Items handed in and given back per ${weekly ? 'week' : 'day'}. Use the arrow keys to read each one.`}
+          <svg width={width} height={HEIGHT} role="img" tabIndex={0} aria-label={`Items handed in and handed over per ${weekly ? 'week' : 'day'}. Use the arrow keys to read each one.`}
             className="block touch-pan-y rounded" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={key}>
             {focus && <rect x={x(at!) - slot / 2} y={PAD.top} width={slot} height={reach * 2} style={{ fill: 'rgb(var(--shelf))' }} />}
             {[top, -top].map((t) => (

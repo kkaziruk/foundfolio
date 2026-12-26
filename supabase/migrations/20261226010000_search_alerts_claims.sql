@@ -261,7 +261,7 @@ DECLARE v public.lost_reports; v_campus text := private.my_campus();
 BEGIN
   IF v_campus IS NULL THEN RAISE EXCEPTION 'Sign in first' USING ERRCODE = '42501'; END IF;
   IF (SELECT count(*) FROM public.lost_reports WHERE user_id = auth.uid() AND status = 'open') >= 10 THEN
-    RAISE EXCEPTION 'You already have 10 open alerts. Close one to add another.';
+    RAISE EXCEPTION 'You are already watching for 10 items. Stop watching one to add another.';
   END IF;
   INSERT INTO public.lost_reports (campus_slug, user_id, description, category, last_seen, lost_on)
   VALUES (v_campus, auth.uid(), btrim(p_description), nullif(p_category, ''), nullif(btrim(p_last_seen), ''),
@@ -392,7 +392,7 @@ DECLARE v_item public.items; v_id uuid;
 BEGIN
   SELECT * INTO v_item FROM public.items WHERE id = p_item AND campus_slug = private.my_campus();
   IF NOT FOUND THEN RAISE EXCEPTION 'That item is not on your campus' USING ERRCODE = '42501'; END IF;
-  IF v_item.status <> 'available' THEN RAISE EXCEPTION 'That item has already been collected'; END IF;
+  IF v_item.status <> 'available' THEN RAISE EXCEPTION 'That item has already been picked up'; END IF;
   IF (SELECT count(*) FROM public.claims WHERE user_id = auth.uid() AND created_at > now() - interval '1 day') >= 5 THEN
     RAISE EXCEPTION 'You can make 5 claims a day. Visit the desk if you need more help.';
   END IF;
@@ -440,13 +440,13 @@ BEGIN
     RAISE EXCEPTION 'That item belongs to another building' USING ERRCODE = '42501';
   END IF;
   IF v_item.status <> 'available' THEN RAISE EXCEPTION 'That item has already been handed over'; END IF;
-  IF length(btrim(coalesce(p_owner_name, ''))) < 2 THEN RAISE EXCEPTION 'Enter the name of the person collecting it'; END IF;
+  IF length(btrim(coalesce(p_owner_name, ''))) < 2 THEN RAISE EXCEPTION 'Enter the name of the person picking it up'; END IF;
   INSERT INTO public.pickups (item_id, owner_name, owner_email, campus_slug)
   VALUES (p_item, btrim(p_owner_name), lower(btrim(coalesce(p_owner_email, ''))), v_item.campus_slug);
   UPDATE public.items SET status = 'picked_up' WHERE id = p_item;
   UPDATE public.claims SET status = 'collected', decided_by = auth.uid(), decided_at = now()
     WHERE id = p_claim AND item_id = p_item AND status IN ('pending', 'approved');
-  UPDATE public.claims SET status = 'declined', staff_note = 'The item was collected by its owner.',
+  UPDATE public.claims SET status = 'declined', staff_note = 'Someone else picked this up.',
          decided_by = auth.uid(), decided_at = now()
     WHERE item_id = p_item AND status IN ('pending', 'approved');
 END $$;
@@ -477,7 +477,7 @@ BEGIN
   END IF;
   IF r.status <> 'pending_review' THEN RAISE EXCEPTION 'That report has already been reviewed'; END IF;
   IF length(btrim(coalesce(p_description, ''))) < 3 OR length(btrim(coalesce(p_category, ''))) = 0 THEN
-    RAISE EXCEPTION 'Add a description and a category';
+    RAISE EXCEPTION 'Add a description and the kind of item';
   END IF;
   INSERT INTO public.items (campus_slug, building, description, category, specific_location, is_high_value, sensitive,
                             photo_url, status, date_found, logged_by_name)

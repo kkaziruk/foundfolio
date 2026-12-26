@@ -15,7 +15,7 @@ const as = (page: Page, who: 'Student' | 'Front desk' | 'Campus admin') => page.
 const tab = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
 const search = async (page: Page, text: string) => {
   await page.getByRole('textbox', { name: /Describe the item/ }).fill(text);
-  await page.getByRole('button', { name: 'Look', exact: true }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
 };
 
 test('a claim travels from student to desk and back', async ({ page }) => {
@@ -34,15 +34,15 @@ test('a claim travels from student to desk and back', async ({ page }) => {
 
   await as(page, 'Student');
   await tab(page, /My items/);
-  await expect(page.getByText('Collected', { exact: true })).toBeVisible();
+  await expect(page.getByText('Picked up', { exact: true })).toBeVisible();
 });
 
-test('a student is told when a lost item turns up', async ({ page }) => {
+test('a student who watches for something sees it once it is logged', async ({ page }) => {
   await search(page, 'purple kazoo');
-  await page.getByRole('button', { name: 'Tell me when it turns up' }).click();
+  await page.getByRole('button', { name: 'Watch for it' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('What did you lose?')).toHaveValue('purple kazoo');
-  await dialog.getByRole('button', { name: 'Watch for it' }).click();
+  await dialog.getByRole('button', { name: 'Start watching' }).click();
   await expect(page.getByText('No match so far')).toBeVisible();
 
   await as(page, 'Front desk');
@@ -50,7 +50,7 @@ test('a student is told when a lost item turns up', async ({ page }) => {
   await page.getByLabel('Description').fill('Purple kazoo');
   await page.getByLabel('Kind of item').selectOption('Other / Unclassified');
   await page.getByLabel('Where it was found').fill('Lobby');
-  await page.getByRole('button', { name: 'Save item' }).click();
+  await page.getByRole('button', { name: 'Log item' }).click();
   await expect(page.getByText('1 student described something like this')).toBeVisible();
 
   await as(page, 'Student');
@@ -65,7 +65,7 @@ test('a hand-over can be undone, and both are in the history', async ({ page }) 
   await drawer.getByRole('button', { name: 'Hand over' }).click();
   await drawer.getByLabel('Full name').fill('Jo Kim');
   await drawer.getByRole('button', { name: 'Confirm hand over' }).click();
-  await expect(drawer.getByText('Collected by Jo Kim')).toBeVisible();
+  await expect(drawer.getByText('Picked up by Jo Kim')).toBeVisible();
   await drawer.getByRole('button', { name: 'Put back on the shelf' }).click();
   await expect(drawer.getByRole('listitem').filter({ hasText: 'Put back on the shelf' })).toBeVisible();
   await expect(drawer.getByRole('listitem').filter({ hasText: 'Handed over' })).toBeVisible();
@@ -100,16 +100,19 @@ test('a found item goes from photo to shelf', async ({ page }) => {
   await expect(page.getByAltText('Your photo')).toBeVisible();
   await page.getByLabel('Which desk are you taking it to?').selectOption('Main Library');
   await page.getByLabel(/Where was it/).fill('Under a bench');
-  await page.getByRole('button', { name: 'Send to the desk' }).click();
-  await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  await page.getByRole('button', { name: 'Send photo' }).click();
+  await expect(page.getByRole('heading', { name: /^Now hand it in at/ })).toBeVisible();
 
   await as(page, 'Front desk');
   await tab(page, /Requests/);
   await page.getByRole('button', { name: /Coming to the desk/ }).click();
-  const report = page.getByRole('article').filter({ hasText: 'Under a bench' });
+  const report = page.getByRole('article').filter({ has: page.locator('input[value="Under a bench"]') });
   await report.getByLabel('Description').fill('Blue bucket hat');
   await report.getByLabel('Kind of item').selectOption('Clothing');
-  await report.getByRole('button', { name: 'It arrived, add it' }).click();
+  await report.getByRole('button', { name: 'It arrived, log it' }).click();
+  // The new item opens, so its number can go on the tag.
+  await expect(page.getByRole('dialog', { name: 'Item' })).toBeVisible();
+  await page.goBack();
   await tab(page, /Items/);
   await expect(page.getByRole('button', { name: 'Blue bucket hat' })).toBeVisible();
 });
@@ -118,14 +121,14 @@ test('students cannot open staff pages, and searches can be shared', async ({ pa
   await search(page, 'umbrella');
   await expect(page).toHaveURL(/q=umbrella/);
   await page.goto('/demo/lakeside?q=umbrella');
-  await expect(page.getByRole('heading', { name: /looks (right|most like it)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Closest match' })).toBeVisible();
   await page.goto('/demo/admin/lakeside');
   await expect(page).toHaveURL(/\/demo\/lakeside$/);
 });
 
 test('export gives a spreadsheet of the items', async ({ page }) => {
   await as(page, 'Campus admin');
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export' }).click()]);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download list' }).click()]);
   expect(file.suggestedFilename()).toMatch(/^foundfolio-lakeside-.*\.csv$/);
 });
 
@@ -193,7 +196,7 @@ test('the numbers lead to the items behind them', async ({ page }) => {
   await expect(page.getByRole('button', { name: /On the shelf/ })).toContainText('9');
   await page.goBack();
   await page.getByRole('link', { name: /^\d+ past 60 days$/ }).click();
-  await expect(page.getByRole('button', { name: /Past hold/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /Past 60 days/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('checkbox', { name: /^Select (?!all)/ })).toHaveCount(2);
 });
 
@@ -211,6 +214,6 @@ test('each side of the app has its own color, and leaving it takes the color awa
   expect(await side()).toBe('student');
   await as(page, 'Front desk');
   await expect.poll(side).toBe('staff');
-  await page.getByRole('link', { name: 'Demo', exact: true }).click();
+  await page.getByRole('link', { name: /^Demo/ }).click();
   await expect.poll(side).toBe('front door');
 });

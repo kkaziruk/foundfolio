@@ -44,7 +44,7 @@ export default function StudentLayout() {
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to={base} className="flex min-w-0 items-center gap-2.5">
-            <Mark className="h-8 w-auto shrink-0" />
+            <Mark className="h-10 w-auto shrink-0" />
             <span className="truncate font-display text-lg font-semibold">{session.campus.name}</span>
           </Link>
           <nav aria-label="Main" className="ml-auto hidden h-full items-stretch gap-1 md:flex">

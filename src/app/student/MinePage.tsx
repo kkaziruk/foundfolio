@@ -1,4 +1,4 @@
-import { Bell, X } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
@@ -67,16 +67,16 @@ function Watched({ report, reload }: { report: LostReport; reload: () => Promise
       ) : (
         <ul className="divide-y divide-accent-tint border-t border-accent-tint bg-accent-wash">
           {report.matches.map(({ item, state }) => (
-            <li key={item.id} className="flex items-center gap-4 px-5 py-3">
-              <ItemPicture item={item} className="h-24 w-32 shrink-0 rounded-md [&>span]:hidden" />
-              <div className="min-w-0 flex-1">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-4 px-5 py-3 sm:flex-nowrap">
+              <ItemPicture item={item} className="h-20 w-24 shrink-0 sm:h-24 sm:w-32 rounded-md [&>span]:hidden" />
+              <div className="min-w-0 flex-1 basis-[calc(100%-7rem)] sm:basis-0">
                 <Link to={`/${campus.slug}/item/${item.id}`} onClick={() => { if (state === 'new') void backend.markMatch(report.id, item.id, 'seen').then(reload); }}
                   className="font-semibold text-link underline-offset-2 hover:underline">{item.description}</Link>
                 <p className="text-sm text-ink-soft">{placeName(item.building)}, {when(item.date_found)}</p>
                 {state === 'new' && <Chip tone="gold">New</Chip>}
               </div>
-              <button aria-label={`${item.description} is not mine`} title="Not mine" disabled={busy} onClick={() => act(() => backend.markMatch(report.id, item.id, 'dismissed'))}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-accent-tint"><X className="h-5 w-5" /></button>
+              <button aria-label={`${item.description} is not mine`} disabled={busy} onClick={() => act(() => backend.markMatch(report.id, item.id, 'dismissed'))}
+                className="btn-text -my-2 ml-[112px] shrink-0 !px-0 sm:my-0 sm:ml-0 sm:!px-3">Not mine</button>
             </li>
           ))}
         </ul>
@@ -85,11 +85,11 @@ function Watched({ report, reload }: { report: LostReport; reload: () => Promise
   );
 }
 
-const CLAIM: Record<ClaimStatus, { label: string; tone: 'gold' | 'green' | 'red' | 'plain' }> = {
+const CLAIM: Record<ClaimStatus, { label: string; tone: 'gold' | 'green' | 'plain' }> = {
   pending: { label: 'Being checked', tone: 'gold' },
-  approved: { label: 'Ready to collect', tone: 'green' },
-  declined: { label: 'Not confirmed', tone: 'red' },
-  collected: { label: 'Collected', tone: 'plain' },
+  approved: { label: 'Ready to pick up', tone: 'green' },
+  declined: { label: 'Not confirmed', tone: 'plain' },
+  collected: { label: 'Picked up', tone: 'plain' },
   withdrawn: { label: 'Withdrawn', tone: 'plain' },
 };
 
@@ -104,7 +104,7 @@ function Claimed({ claim, reload }: { claim: MyClaim; reload: () => Promise<void
   return (
     <article className="panel p-5">
       <div className="flex gap-4">
-      <ItemPicture item={claim.item} className="h-24 w-32 shrink-0 rounded-md [&>span]:hidden" />
+      <ItemPicture item={claim.item} className="h-20 w-24 shrink-0 sm:h-24 sm:w-32 rounded-md [&>span]:hidden" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link to={`/${campus.slug}/item/${claim.item.id}`} className="font-semibold hover:text-link hover:underline">{claim.item.description}</Link>
@@ -122,7 +122,7 @@ function Claimed({ claim, reload }: { claim: MyClaim; reload: () => Promise<void
       </div>
       {step !== undefined && (
         <ol className="mt-4 grid grid-cols-3 gap-1.5 text-sm" aria-label={look.label}>
-          {['Being checked', 'Ready to collect', 'Collected'].map((name, n) => (
+          {['Being checked', 'Ready to pick up', 'Picked up'].map((name, n) => (
             <li key={name} aria-current={n + 1 === step ? 'step' : undefined} className={cx('border-t-4 pt-1.5', n + 1 < step ? 'border-deep text-ink-soft' : n + 1 === step ? 'border-accent font-semibold' : 'border-line text-ink-faint')}>{name}</li>
           ))}
         </ol>

@@ -33,12 +33,10 @@ export default function FoundPage() {
   if (done) {
     return (
       <div className="mx-auto max-w-lg px-4 pt-16 text-center">
-        <h1 className="shout text-3xl">Thank you</h1>
-        <p className="mt-3 text-lg text-ink-soft">
-          Now hand it in at <strong className="text-ink">{place && placeName(place.name)}</strong>{place?.claim_hours && ` (${place.claim_hours})`}. 
-        </p>
+        <h1 className="shout text-pretty text-3xl">Now hand it in at {place && placeName(place.name)}</h1>
+        <p className="mt-3 text-lg text-ink-soft">The desk has your photo.{place?.claim_hours && ` Open: ${place.claim_hours}.`}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button className="btn-primary" onClick={again}>Report another item</button>
+          <button className="btn-quiet" onClick={again}>Report another item</button>
           <Link className="btn-quiet" to={`/${campus.slug}`}>Back to search</Link>
         </div>
       </div>
@@ -47,7 +45,7 @@ export default function FoundPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
       <h1 className="shout text-3xl sm:text-4xl">I found something</h1>
-      <p className="mt-2 text-lg text-ink-soft">Take a photo, then drop it at a desk.</p>
+      <p className="mt-2 text-lg text-ink-soft">Send a photo, then hand the item in at a desk. Keep wallets closed. Found a loose ID or bank card? Skip this form and just hand it in.</p>
       <form onSubmit={submit} className="tag mt-6 grid items-start gap-6 rounded-b-xl px-4 pb-5 pt-10 md:grid-cols-2 md:px-6 md:pb-6">
         <PhotoPicker label="Take or choose a photo" photo={photo} onChange={setPhoto} />
         <div className="space-y-5">
@@ -63,7 +61,7 @@ export default function FoundPage() {
           {(id) => <input id={id} className="input" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="On a chair by the printers" />}
         </Field>
         {error && <Notice>{error}</Notice>}
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending' : 'Send to the desk'}</button>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending' : 'Send photo'}</button>
         </div>
       </form>
     </div>

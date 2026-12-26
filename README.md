@@ -1,6 +1,6 @@
 ![FoundFolio, lost and found for university campuses](docs/header.png)
 
-One place to look for everything lost on campus. Desks log what turns up, students search every desk at once, and anyone who is still missing something is shown a match as soon as it is logged.
+Search everything handed in at every desk on campus. Desks log what is handed in, students search every desk at once, and anyone watching for something sees a match as soon as it is logged.
 
 **[foundfolio.vercel.app](https://foundfolio.vercel.app)** · try it without an account at [foundfolio.vercel.app/demo](https://foundfolio.vercel.app/demo), or run `npm install && npm run dev`
 
@@ -10,11 +10,11 @@ One place to look for everything lost on campus. Desks log what turns up, studen
 
 ## What it does
 
-**Students** describe what they lost in their own words, keep watch for things that have not turned up, claim an item by saying something only its owner would know, and tell a desk what they are bringing in.
+**Students** describe what they lost in their own words, keep watch for things that are not there yet, claim an item by saying something only its owner would know, and tell a desk what they are bringing in.
 
-**Desk staff** log items from a phone, compare competing claims, record who collected what, and move items between buildings. Every item keeps its history.
+**Desk staff** log items from a phone, compare competing claims, record who picked up what, and move items between buildings. Every item keeps its history.
 
-**Campus admins** manage buildings, opening hours and staff, and see what comes in, what goes home, how long it takes, and what people searched for and did not find.
+**Campus admins** manage buildings, opening hours and staff, and see what is handed in, what is handed over, how long it waits, and what people searched for and did not find.
 
 ## How search works
 

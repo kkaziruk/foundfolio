@@ -10,7 +10,6 @@
   --accent-soft: 255 210 106;
   --accent-tint: 251 234 192;
   --accent-wash: 255 248 230;
-  --series2: 194 124 0;
   --ink: 18 35 63;
   --ink-soft: 69 88 116;
   --ink-faint: 86 105 133;
@@ -26,6 +25,9 @@
   --chart: 24 80 174;
   --chart-soft: 173 205 249;
   --side: 18 35 63;
+  /* The logo keeps its own blue and gold, and turns white where the ground is dark. */
+  --logo-box: #358eed;
+  --logo-lens: #f5bc33;
   --font-display: 'Newsreader Variable';
   --font-body: 'Public Sans Variable';
 }
@@ -63,3 +65,4 @@
   --chart-soft: 173 205 249;
   --side: 35 38 43;
 }
+.on-dark { --logo-box: #fff; }

@@ -16,14 +16,14 @@ import { PageTitle, useCanManage, useDesk } from './StaffLayout';
 
 const PAGE = 40;
 const VIEWS: [InventoryView, string, ('on_shelf' | 'needs_attention' | 'past_hold')?][] = [
-  ['available', 'On the shelf', 'on_shelf'], ['attention', 'Needs attention', 'needs_attention'], ['past_hold', 'Past hold', 'past_hold'], ['picked_up', 'Handed over'],
+  ['available', 'On the shelf', 'on_shelf'], ['attention', 'Needs attention', 'needs_attention'], ['past_hold', 'Past', 'past_hold'], ['picked_up', 'Handed over'],
 ];
 type Look = 'shelf' | 'list';
 const EMPTY: Record<InventoryView, [string, string]> = {
   available: ['The shelf is empty', 'Items you log will appear here.'],
-  attention: ['Nothing needs attention', 'Valuable and private items show here after 72 hours on the shelf.'],
-  past_hold: ['Nothing is past its hold period', 'Items kept longer than your campus allows will show here.'],
-  picked_up: ['Nothing handed over yet', 'Collected items are kept here as a record.'],
+  attention: ['Nothing needs attention', 'Valuable and private items show here after 3 days on the shelf.'],
+  past_hold: ['Nothing here', 'Items kept longer than your campus allows are listed here.'],
+  picked_up: ['Nothing handed over yet', 'Items stay here as a record once they are picked up.'],
 };
 
 export default function InventoryPage() {
@@ -87,7 +87,7 @@ export default function InventoryPage() {
 
   return (
     <>
-      <PageTitle aside={<button className="btn-text ml-auto" disabled={busy} onClick={exportCsv}><Download className="h-4 w-4" /> Export</button>}>Items</PageTitle>
+      <PageTitle aside={<button className="btn-text ml-auto" disabled={busy} onClick={exportCsv}><Download className="h-4 w-4" /> Download list</button>}>Items</PageTitle>
       <div role="group" aria-label="Which items" className="grid grid-cols-4 gap-2 sm:gap-3">
         {VIEWS.map(([value, label, total]) => (
           <button key={value} aria-pressed={value === view} onClick={() => change({ view: value === 'available' ? '' : value })}
@@ -95,7 +95,7 @@ export default function InventoryPage() {
             <span className="flex h-8 items-center font-display text-2xl font-bold tabular-nums sm:text-3xl">
               {total ? counts.data?.[total].toLocaleString('en-US') ?? <span className="opacity-30">0</span> : <Check className="h-6 w-6" />}
             </span>
-            <span className="block text-[13px] font-semibold leading-tight sm:text-[15px]">{label}</span>
+            <span className="block text-[13px] font-semibold leading-tight sm:text-[15px]">{value === 'past_hold' ? `Past ${campus.hold_days} days` : label}</span>
           </button>
         ))}
       </div>
@@ -124,7 +124,7 @@ export default function InventoryPage() {
             {view !== 'picked_up' && <button className="btn-quiet" onClick={() => { setError(''); setDialog('move'); }}>Move</button>}
             <button className="btn-danger" onClick={() => { setError(''); setDialog('delete'); }}>Delete</button>
           </div>
-        ) : list.data && <span className="text-ink-soft">{plural(total, 'item')}</span>}
+        ) : list.data && <span className="text-ink-soft">{plural(total, 'item')}{view === 'attention' && total > 0 && ', valuable or private, here over 3 days'}</span>}
         <div role="group" aria-label="Show as" className="ml-auto flex">
           {([['shelf', 'Pictures', LayoutGrid], ['list', 'List', List]] as const).map(([value, label, Icon]) => (
             <button key={value} aria-label={label} title={label} aria-pressed={look === value} onClick={() => { setLook(value); localStorage.setItem('foundfolio.items', value); }}
@@ -163,7 +163,7 @@ export default function InventoryPage() {
       {dialog === 'move' && <MoveDialog items={choices} onClose={() => setDialog('')} onMoved={() => { setPicked(new Map()); setDialog(''); void refresh(); }} />}
       {dialog === 'delete' && (
         <Confirm title={`Delete ${plural(choices.length, 'item')}?`} action="Delete" busy={busy} error={actionError} onConfirm={remove} onClose={() => setDialog('')}>
-          The record, its photo and its history are removed for good. To close an item that was collected, use “Hand over” instead.
+          The items, their photos and any record of who picked them up are removed for good. If the owner has just come for one, use “Hand over” instead.
         </Confirm>
       )}
     </>
@@ -173,7 +173,7 @@ export default function InventoryPage() {
 /** One item, as a tag on the shelf or as a line in a list. Either way the whole of it opens the item. */
 function Row({ item, look, picked, canPick, onOpen, onPick }: { item: StaffItem; look: Look; picked: boolean; canPick: boolean; onOpen: () => void; onPick: (on: boolean) => void }) {
   const box = <input type="checkbox" aria-label={`Select ${item.description}`} disabled={!canPick} checked={picked} onChange={(e) => onPick(e.target.checked)} className="relative z-10 h-5 w-5 shrink-0 accent-link disabled:opacity-30" />;
-  const marks = <>{item.is_high_value && <Chip tone="gold">Valuable</Chip>}{item.sensitive && <Chip tone="red">Private</Chip>}</>;
+  const marks = <>{item.is_high_value && <Chip tone="gold">Valuable</Chip>}{item.sensitive && <Chip>Private</Chip>}</>;
   if (look === 'shelf') {
     return (
       <li className="group rounded-xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-link">

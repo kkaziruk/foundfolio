@@ -53,11 +53,11 @@ export default function ItemPage() {
         <div>
           <h1 className="shout text-pretty text-4xl sm:text-5xl">{item.description}</h1>
           <dl className="mt-5 divide-y divide-line-strong border-y border-line-strong">
-            {[['Pick it up at', placeName(item.building)], ['Open', data.hours], ['Found', when(item.date_found)]].map(([name, value]) => value && (
+            {[['Where it is', placeName(item.building)], ['Open', data.hours], ['Found', when(item.date_found)]].map(([name, value]) => value && (
               <div key={name} className="flex items-baseline justify-between gap-6 py-2.5"><dt className="shrink-0 text-ink-soft">{name}</dt><dd className="text-right font-semibold first-letter:uppercase">{value}</dd></div>
             ))}
           </dl>
-          {item.sensitive && <p className="mt-4 text-ink-soft">Photo hidden for privacy.</p>}
+          {item.sensitive && <p className="mt-4 text-ink-soft">No photo is kept of private items.</p>}
           <div className="panel mt-6 p-5"><Claim item={item} claim={claims.find((c) => c.item.id === item.id && c.status !== 'withdrawn')} onChange={reloadMine} /></div>
           {(campus.policy_note || campus.contact_email) && (
             <p className="mt-4 text-sm text-ink-soft">
@@ -79,10 +79,10 @@ function Claim({ item, claim, onChange }: { item: PublicItem; claim?: MyClaim; o
     void run(async () => { await backend.submitClaim(item.id, proof); await onChange(); });
   };
 
-  if (claim?.status === 'pending') return <Status title="The desk is checking your claim">You said: “{claim.proof}” </Status>;
-  if (claim?.status === 'approved') return <Status title="It's yours. Go and collect it.">Bring a photo ID to {placeName(item.building)}. {claim.staff_note}</Status>;
-  if (claim?.status === 'collected') return <Status title="You collected this" />;
-  if (item.status === 'picked_up') return <Status title="Someone has collected this">If it was yours, speak to the desk at {placeName(item.building)}.</Status>;
+  if (claim?.status === 'pending') return <Status title="The desk is checking your claim">You said: “{claim.proof}” The answer will show under My items.</Status>;
+  if (claim?.status === 'approved') return <Status title="It's yours. Go and pick it up.">Bring a photo ID to {placeName(item.building)}. {claim.staff_note}</Status>;
+  if (claim?.status === 'collected') return <Status title="You picked this up" />;
+  if (item.status === 'picked_up') return <Status title="Someone has picked this up">If it was yours, talk to the desk at {placeName(item.building)}.</Status>;
   return (
     <form onSubmit={submit} className="space-y-4">
       <h2 className="text-xl font-semibold">Is this yours?</h2>
@@ -92,6 +92,7 @@ function Claim({ item, claim, onChange }: { item: PublicItem; claim?: MyClaim; o
       </Field>
       {error && <Notice>{error}</Notice>}
       <button className="btn-primary w-full" disabled={busy}>Claim it</button>
+      <p className="text-sm text-ink-soft">The desk's answer will show under My items. We do not send emails.</p>
     </form>
   );
 }

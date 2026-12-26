@@ -48,14 +48,15 @@ export interface Backend {
   suggest(photoUrl: string): Promise<T.Suggestion>;
   logItem(draft: T.ItemDraft): Promise<T.StaffItem>;
   saveItem(id: string, patch: Partial<T.ItemDraft>): Promise<void>;
-  moveItems(ids: string[], building: string, spot: string): Promise<void>;
+  moveItems(ids: string[], building: string): Promise<void>;
   deleteItems(items: T.StaffItem[]): Promise<void>;
   handOver(itemId: string, name: string, email: string, claimId?: string): Promise<void>;
   undoHandOver(itemId: string): Promise<void>;
   claims(): Promise<T.StaffClaim[]>;
   decideClaim(id: string, approve: boolean, note: string): Promise<void>;
   foundReports(): Promise<T.FoundReport[]>;
-  acceptReport(report: T.FoundReport, draft: Pick<T.ItemDraft, 'description' | 'category' | 'specific_location' | 'is_high_value' | 'sensitive'>): Promise<void>;
+  /** Resolves to the id of the new item. */
+  acceptReport(report: T.FoundReport, draft: Pick<T.ItemDraft, 'description' | 'category' | 'specific_location' | 'is_high_value' | 'sensitive'>): Promise<string>;
   dismissReport(id: string): Promise<void>;
   overview(days: number, building?: string): Promise<T.Overview>;
 

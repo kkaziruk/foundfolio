@@ -2,7 +2,7 @@ import { AlertTriangle, Check, Lock, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ItemArt } from './ItemArt';
 
-export { Mark, Wordmark } from './Mark';
+export { Logo, Mark } from './Mark';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -134,7 +134,7 @@ export function ItemPicture({ item, className }: { item: Pictured; className?: s
         : <ItemArt description={item.description} category={item.category} />}
       {item.sensitive && (
         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-deep px-2 py-1 text-xs font-semibold text-on-deep">
-          <Lock className="h-3 w-3" /> Photo hidden
+          <Lock className="h-3 w-3" /> No photo
         </span>
       )}
     </div>

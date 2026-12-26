@@ -40,13 +40,13 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
     return (
       <Confirm title="Delete this item?" action="Delete" busy={busy} error={actionError} onClose={() => setMode('view')}
         onConfirm={() => run(async () => { await backend.deleteItems([item]); toast('Deleted'); onClose(); await onChanged(); })}>
-        “{item.description}”, its photo and its history are removed for good.
+        “{item.description}”, its photo and any record of who picked it up are removed for good.
       </Confirm>
     );
   }
 
   const open = claims.filter((c) => c.item.id === id && (c.status === 'pending' || c.status === 'approved'));
-  const title = mode === 'edit' ? 'Edit item' : mode === 'hand-over' ? 'Hand over' : item ? `Tag ${item.tag}` : 'Item';
+  const title = mode === 'edit' ? 'Edit item' : mode === 'hand-over' ? 'Hand over' : 'Item';
   return (
     <Dialog side title={title} onClose={() => (mode === 'view' ? onClose() : setMode('view'))}>
       {!data && (error ? <LoadError message={error} retry={reload} /> : <Spinner />)}
@@ -72,7 +72,7 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
               <Chip tone={item.status === 'available' ? 'blue' : 'plain'}>{item.status === 'available' ? 'On the shelf' : 'Handed over'}</Chip>
               <span className="text-ink-soft">{item.category}</span>
               {item.is_high_value && <Chip tone="gold">Valuable</Chip>}
-              {item.sensitive && <Chip tone="red">Private</Chip>}
+              {item.sensitive && <Chip>Private</Chip>}
             </div>
           </div>
 
@@ -125,7 +125,7 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 const Collected = ({ pickup }: { pickup: Pickup }) => (
-  <Notice tone="good">Collected by <strong>{pickup.owner_name}</strong>{pickup.owner_email && ` (${pickup.owner_email})`} on {formatMoment(pickup.created_at)}.</Notice>
+  <Notice tone="good">Picked up by <strong>{pickup.owner_name}</strong>{pickup.owner_email && ` (${pickup.owner_email})`} on {formatMoment(pickup.created_at)}.</Notice>
 );
 
 const FIELD_NAMES: Record<string, string> = {
@@ -209,7 +209,7 @@ function HandOver({ item, claims, onDone }: { item: StaffItem; claims: StaffClai
       <p>Check a photo ID, then record who is taking <strong className="font-semibold">{item.description}</strong>.</p>
       {claims.length > 0 && (
         <fieldset className="space-y-2">
-          <legend className="mb-2 font-semibold">Who is collecting it?</legend>
+          <legend className="mb-2 font-semibold">Who is picking it up?</legend>
           {[...claims, undefined].map((c) => (
             <label key={c?.id ?? 'other'} className="flex cursor-pointer gap-3 rounded-lg border border-line-strong p-3 has-[:checked]:border-link has-[:checked]:bg-link-wash">
               <input type="radio" name="claim" className="mt-1 h-4 w-4 accent-link" checked={claim === c} onChange={() => choose(c)} />

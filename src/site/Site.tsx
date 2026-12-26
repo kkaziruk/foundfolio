@@ -5,14 +5,14 @@ import { useAuth } from '../app/session';
 import { useBackend } from '../data/backend';
 import type { DemoBackend } from '../data/demo';
 import type { Role } from '../data/types';
-import { cx, Wordmark } from '../ui';
+import { cx, Logo } from '../ui';
 import { Foot } from './Foot';
 import { Scene, type View } from './Scene';
 
 const VIEWS: { view: View; title: string; line: string; role: Role; demo: string; path: string; signIn: string }[] = [
-  { view: 'lost', title: 'I lost something', line: 'Look through every desk at once.', role: 'student', demo: '/lakeside', path: '/app', signIn: '/login' },
-  { view: 'found', title: 'I found something', line: 'Send a photo and see where to take it.', role: 'student', demo: '/lakeside/found', path: '/found', signIn: '/found' },
-  { view: 'desk', title: 'I run the lost and found', line: 'Tag it, match it, hand it back.', role: 'building_manager', demo: '/admin/lakeside', path: '/app', signIn: '/staff' },
+  { view: 'lost', title: 'I lost something', line: 'Search every desk at once.', role: 'student', demo: '/lakeside', path: '/app', signIn: '/login' },
+  { view: 'found', title: 'I found something', line: 'Send a photo, then hand it in at a desk.', role: 'student', demo: '/lakeside/found', path: '/found', signIn: '/found' },
+  { view: 'desk', title: 'I run the lost and found', line: 'See your shelf and who claimed what.', role: 'building_manager', demo: '/admin/lakeside', path: '/app', signIn: '/staff' },
 ];
 
 export default function Site() {
@@ -22,11 +22,16 @@ export default function Site() {
   const [view, setView] = useState<View>('lost');
   const signedIn = auth?.kind === 'ready';
 
+  const open = (v: (typeof VIEWS)[number]) => {
+    if (backend.isDemo) (backend as DemoBackend).become(v.role);
+    navigate(backend.isDemo ? v.demo : signedIn ? v.path : v.signIn);
+  };
+
   return (
     <div className="flex min-h-dvh flex-col overflow-hidden bg-shelf text-[17px]">
-        <header className="mx-auto flex h-16 w-full max-w-6xl items-center gap-1 px-4 sm:gap-3 sm:px-6">
-          <Link to="/about" className="mr-auto"><Wordmark /></Link>
-          <Link to="/campuses" className="flex min-h-[44px] items-center px-2 font-semibold hover:underline sm:px-3">For campuses</Link>
+        <header className="mx-auto flex h-20 w-full max-w-6xl items-center gap-1 px-4 sm:gap-3 sm:px-6">
+          <Link to="/about" className="mr-auto"><Logo className="h-[68px] w-auto" /></Link>
+          <Link to="/campuses" className="flex min-h-[44px] items-center px-2 font-semibold last:pr-0 hover:underline sm:px-3 sm:last:pr-0">For campuses</Link>
           {!backend.isDemo && <Link to={signedIn ? '/app' : '/login'} className="btn-primary">{signedIn ? 'Open FoundFolio' : 'Sign in'}</Link>}
       </header>
 
@@ -47,16 +52,17 @@ export default function Site() {
                 return (
                   <li key={v.view} className="border-b-2 border-ink">
                     {backend.isDemo
-                      ? <button {...show} onClick={() => { (backend as DemoBackend).become(v.role); navigate(v.demo); }}>{inside}</button>
+                      ? <button {...show} onClick={() => open(v)}>{inside}</button>
                       : <Link {...show} to={signedIn ? v.path : v.signIn}>{inside}</Link>}
                   </li>
                 );
               })}
             </ul>
+            {backend.isDemo && <p className="mt-4 text-base text-ink-soft">This is a demo with made-up items.</p>}
             {!backend.isDemo && <p className="mt-4 text-base">Just looking? <a href="/demo" className="font-semibold underline underline-offset-4 hover:no-underline">Try the demo</a></p>}
           </div>
           {/* On a phone the scene is a smaller picture under the choices, and gives way on a short screen. */}
-        <div className="mt-4 h-[280px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[154%] origin-top-left scale-[.65] lg:w-auto lg:scale-100"><Scene view={view} /></div></div>
+        <div className="mt-3 h-[196px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[154%] origin-top-left scale-[.65] lg:w-auto lg:scale-100"><Scene view={view} onOpen={() => open(VIEWS[0])} /></div></div>
       </main>
       <Foot />
     </div>

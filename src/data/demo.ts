@@ -36,7 +36,7 @@ export function demoBackend(today = toDay()): DemoBackend {
 
   const campus: T.Campus = {
     slug: 'lakeside', name: 'Lakeside University', contact_email: 'lostandfound@lakeside.edu', hold_days: 60,
-    policy_note: 'Bring a photo ID. Unclaimed items are donated after 60 days.',
+    policy_note: 'Unclaimed items are donated after 60 days.',
   };
   let buildings: T.Building[] = BUILDINGS.map((b) => ({ ...b }));
   let nextId = 1;
@@ -188,7 +188,7 @@ export function demoBackend(today = toDay()): DemoBackend {
     async submitClaim(itemId, proof) {
       await wait();
       if (proof.trim().length < 10) throw new Error('Describe something only the owner would know, in at least 10 characters');
-      if (find(itemId).status !== 'available') throw new Error('That item has already been collected');
+      if (find(itemId).status !== 'available') throw new Error('That item has already been picked up');
       if (claims.some((c) => c.mine && c.itemId === itemId && (c.status === 'pending' || c.status === 'approved'))) {
         throw new Error('You already have a claim on this item');
       }
@@ -253,12 +253,12 @@ export function demoBackend(today = toDay()): DemoBackend {
       update(itemId, patch);
       if (fields.length > 0) record(itemId, 'edited', { fields });
     },
-    async moveItems(ids, building, spot) {
+    async moveItems(ids, building) {
       ids.forEach((itemId) => {
         const before = find(itemId);
         manage(before.building);
-        update(itemId, { building, specific_location: spot || before.specific_location });
-        record(itemId, 'moved', { from: before.building, to: building, spot });
+        update(itemId, { building });
+        record(itemId, 'moved', { from: before.building, to: building });
       });
     },
     async deleteItems(doomed) {
@@ -271,13 +271,13 @@ export function demoBackend(today = toDay()): DemoBackend {
       const item = find(itemId);
       manage(item.building);
       if (item.status !== 'available') throw new Error('That item has already been handed over');
-      if (name.trim().length < 2) throw new Error('Enter the name of the person collecting it');
+      if (name.trim().length < 2) throw new Error('Enter the name of the person picking it up');
       pickups.set(itemId, { owner_name: name.trim(), owner_email: email.trim().toLowerCase(), created_at: now() });
       update(itemId, { status: 'picked_up' });
       record(itemId, 'handed_over');
       claims.filter((c) => c.itemId === itemId && (c.status === 'pending' || c.status === 'approved')).forEach((c) => {
         c.status = c.id === claimId ? 'collected' : 'declined';
-        if (c.id !== claimId) c.staff_note = 'The item was collected by its owner.';
+        if (c.id !== claimId) c.staff_note = 'Someone else picked this up.';
       });
     },
     async undoHandOver(itemId) {
@@ -301,11 +301,12 @@ export function demoBackend(today = toDay()): DemoBackend {
     foundReports: async () => reports.filter((r) => inScope(r.building)).map((r) => ({ ...r })),
     async acceptReport(report, draft) {
       manage(report.building);
-      await this.logItem({
+      const item = await this.logItem({
         ...draft, building: report.building, date_found: toDay(new Date(report.created_at)), specific_location: draft.specific_location || 'Front desk',
         photo_url: draft.sensitive ? null : report.photo_url, additional_notes: null,
       });
       reports.forEach((r) => r.id === report.id && (r.status = 'converted'));
+      return item.id;
     },
     async dismissReport(reportId) {
       reports.forEach((r) => r.id === reportId && (r.status = 'dismissed'));

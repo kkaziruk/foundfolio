@@ -51,7 +51,7 @@ export default function StaffLayout() {
     <div className="flex flex-1 bg-shelf">
       <aside className="sticky top-[var(--bar)] hidden h-[calc(100dvh-var(--bar))] self-start w-60 shrink-0 flex-col bg-side text-on-side md:flex">
         <Link to={base} className="flex items-center gap-3 px-5 pb-6 pt-6">
-          <Mark className="h-9 w-auto shrink-0 text-accent" />
+          <Mark className="on-dark h-10 w-auto shrink-0" />
           <span className="font-display text-lg font-semibold leading-tight">{session.building ? placeName(session.building.name) : session.campus.name}</span>
         </Link>
         <div className="px-3 pb-3"><Link to={`${base}/log`} className="btn-gold w-full"><Plus className="h-4 w-4" /> Log item</Link></div>
@@ -69,7 +69,7 @@ export default function StaffLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center gap-3 border-b border-line px-4 md:h-auto md:justify-end md:border-0 md:px-8 md:pt-4">
-          <Link to={base} className="flex min-w-0 items-center gap-2.5 md:hidden"><Mark className="h-8 w-auto shrink-0" /><span className="truncate font-display text-lg font-semibold">{session.building ? placeName(session.building.name) : session.campus.name}</span></Link>
+          <Link to={base} className="flex min-w-0 items-center gap-2.5 md:hidden"><Mark className="h-9 w-auto shrink-0" /><span className="truncate font-display text-lg font-semibold">{session.building ? placeName(session.building.name) : session.campus.name}</span></Link>
           <div className="ml-auto">
             <AccountMenu><Link to={`/${session.campus.slug}`} className="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-shelf md:hidden">See what students see</Link></AccountMenu>
           </div>

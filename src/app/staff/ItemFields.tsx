@@ -23,7 +23,7 @@ export function ItemFields({ value, onChange, buildings, categories, narrow }: {
   const set = (patch: Partial<Fields>) => onChange({ ...value, ...patch });
   return (
     <div className="space-y-4">
-      <Field label="Description" hint="Students see this.">
+      <Field label="Description" hint="Students see this. Leave out marks and contents.">
         {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black over-ear headphones" />}
       </Field>
       <div role="group" aria-label="Common kinds" className={cx('-mx-1 grid grid-cols-4 gap-1', !narrow && 'sm:grid-cols-8')}>
@@ -62,13 +62,13 @@ export function ItemFields({ value, onChange, buildings, categories, narrow }: {
         {(id) => <input id={id} className="input" required maxLength={200} value={value.specific_location} onChange={(e) => set({ specific_location: e.target.value })} placeholder="Third floor, desk 14" />}
       </Field>
       </div>
-      <Field label="Private notes (optional)" hint="Staff only.">
+      <Field label="Staff notes (optional)" hint="Marks and contents, for checking a claim. Students never see these.">
         {(id) => <textarea id={id} className="input" rows={2} maxLength={1000} value={value.additional_notes ?? ''} onChange={(e) => set({ additional_notes: e.target.value })} />}
       </Field>
       <fieldset className="grid gap-x-4 sm:grid-cols-2">
         <legend className="sr-only">Handling</legend>
-        <Check label="Valuable" hint="Flagged after 3 days" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
-        <Check label="Shows personal details" hint="No photo kept" checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
+        <Check label="Valuable" hint="Needs attention after 3 days" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
+        <Check label="Private" hint="Personal details. No photo kept." checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
       </fieldset>
     </div>
   );

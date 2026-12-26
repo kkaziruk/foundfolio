@@ -42,7 +42,7 @@ export default function SearchPage() {
     setParams(next, { replace: true });
     setShown(FIRST_PAGE);
   };
-  const [draft, setDraft] = useTyped(text, (q) => change({ q }));
+  const [draft, setDraft] = useTyped(text, (q) => change({ q, kind: '' }));
 
   const { data: options } = useLoad(async () => {
     const [categories, buildings] = await Promise.all([backend.categories(), backend.buildings()]);
@@ -61,7 +61,7 @@ export default function SearchPage() {
     e.preventDefault();
     submitted.current = true;
     if (draft === text) void results.reload();
-    else change({ q: draft });
+    else change({ q: draft, kind: '' });
     (document.activeElement as HTMLElement | null)?.blur();
   };
 
@@ -90,10 +90,10 @@ export default function SearchPage() {
                 </div>
               )}
             </Cell>
-            <Cell label="Where" pick className="border-t border-line-strong md:border-l md:border-t-0">
+            <Cell label="Desk" pick className="border-t border-line-strong md:border-l md:border-t-0">
               {(look) => (
-                <select aria-label="Where you had it" className={look} value={building} onChange={(e) => change({ at: e.target.value })}>
-                  <option value="">Anywhere</option>
+                <select aria-label="Desk that has it" className={look} value={building} onChange={(e) => change({ at: e.target.value })}>
+                  <option value="">Any desk</option>
                   {options?.buildings.map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
                 </select>
               )}
@@ -105,7 +105,7 @@ export default function SearchPage() {
                 </select>
               )}
             </Cell>
-            <button className="col-span-2 min-h-[52px] bg-accent px-10 font-display text-xl font-bold text-on-accent transition-colors hover:bg-accent-soft focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Look</button>
+            <button className="col-span-2 min-h-[52px] bg-accent px-10 font-display text-xl font-bold text-on-accent transition-colors hover:bg-accent-soft focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Search</button>
           </form></div>
 
           {!text && tiles.length > 0 && (
@@ -124,20 +124,20 @@ export default function SearchPage() {
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
         {results.error && !results.data && <LoadError message={results.error} retry={results.reload} />}
-        {!results.data && results.loading && <Spinner label="Looking" />}
+        {!results.data && results.loading && <Spinner label="Searching" />}
         {results.data && (
           <div className={cx('transition-opacity', results.loading && 'opacity-60')} aria-busy={results.loading}>
             <p role="status" className="sr-only">{plural(items.length, 'item')} found</p>
             {best && (
               <section className="mb-6">
-                <h2 className="mb-4 text-2xl font-bold">{good.length === 1 ? 'This looks right' : 'This looks most like it'}</h2>
+                <h2 className="mb-4 text-2xl font-bold">Closest match</h2>
                 <BigTag item={best} to={to(best)} />
               </section>
             )}
             {asked && good.length > 1 && <Group title="These could be it too" items={good.slice(1, shown + 1)} campus={campus.slug} />}
             {asked && maybe.length > 0 && <Group title={good.length ? 'Less likely' : 'Nothing exact, but these are close'} items={maybe.slice(0, good.length ? 4 : shown)} campus={campus.slug} />}
             {!asked && items.length > 0 && (
-              <Group title={narrowed ? plural(items.length, 'item') : 'Handed in lately'} items={items.slice(0, shown)} campus={campus.slug}
+              <Group title={narrowed ? plural(items.length, 'item') : 'Newest'} items={items.slice(0, shown)} campus={campus.slug}
                 aside={others.length > 0 && (
                   <select aria-label="Other kinds of item" className="input !w-auto" value={others.some((c) => c.name === category) ? category : ''} onChange={(e) => change({ kind: e.target.value })}>
                     <option value="">Other kinds</option>
@@ -146,7 +146,7 @@ export default function SearchPage() {
                 )} />
             )}
             {!asked && items.length > shown && <button className="btn-quiet mx-auto mb-6 flex" onClick={() => setShown(shown + MORE)}>Show more</button>}
-            <NotHere asked={asked} none={items.length === 0} onAlert={() => setAlerting(true)} />
+            <NotHere asked={asked} none={items.length === 0} narrowed={!!(building || lost)} onAlert={() => setAlerting(true)} />
           </div>
         )}
       </div>
@@ -179,14 +179,15 @@ function Group({ title, aside, items, campus }: { title: string; aside?: ReactNo
   );
 }
 
-function NotHere({ asked, none, onAlert }: { asked: string; none: boolean; onAlert: () => void }) {
+function NotHere({ asked, none, narrowed, onAlert }: { asked: string; none: boolean; narrowed: boolean; onAlert: () => void }) {
+  const title = none ? (narrowed ? 'Nothing at this desk or date' : 'No match yet') : asked ? 'None of these?' : 'Not here?';
   return (
     <section className="panel flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center">
       <div className="flex-1">
-        <h2 className="text-xl font-semibold">{none ? 'Nobody has turned that in yet' : asked ? 'None of these?' : 'Not here?'}</h2>
-        <p className="mt-1 max-w-prose text-ink-soft">We can keep looking for you.</p>
+        <h2 className="text-xl font-semibold">{title}</h2>
+        <p className="mt-1 max-w-prose text-ink-soft">{none && narrowed ? 'Try any desk or any date, or watch for it.' : 'Matches will show under My items. We do not send emails.'}</p>
       </div>
-      <button className="btn-primary w-full sm:w-auto" onClick={onAlert}><Bell className="h-4 w-4" /> Tell me when it turns up</button>
+      <button className="btn-primary w-full sm:w-auto" onClick={onAlert}><Bell className="h-4 w-4" /> Watch for it</button>
     </section>
   );
 }

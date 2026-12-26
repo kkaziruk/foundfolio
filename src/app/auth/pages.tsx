@@ -5,7 +5,7 @@ import headphones from '../../data/photos/cut/headphones.webp';
 import umbrella from '../../data/photos/cut/umbrella.webp';
 import { useBackend } from '../../data/backend';
 import { useAction } from '../../lib/useLoad';
-import { cx, Field, Mark, Notice, Spinner } from '../../ui';
+import { cx, Field, Logo, Notice, Spinner } from '../../ui';
 import { homeFor, landingFor, useAuth } from '../session';
 
 const HANGING = [[headphones, 'Main Library'], [umbrella, 'Science Hall'], [backpack, 'Student Center']];
@@ -26,7 +26,7 @@ function Frame({ title, children, footer, side }: { side?: 'staff'; title: strin
       </div>
       <div className="flex flex-col items-center justify-center px-4 py-10">
         <div className="w-full max-w-[380px]">
-          <Link to="/about" aria-label="FoundFolio" className="mb-6 block w-fit"><Mark className="h-12 w-auto" /></Link>
+          <Link to="/about" aria-label="FoundFolio" className="mb-6 block w-fit"><Logo className="h-28 w-auto" /></Link>
           <h1 className="shout mb-6 text-4xl">{title}</h1>
           {children}
           {footer && <div className="mt-8 border-t border-line-strong pt-4 text-ink-soft">{footer}</div>}
@@ -69,7 +69,7 @@ export function Login() {
   const elsewhere = useAlreadyIn();
   if (elsewhere) return elsewhere;
   return (
-    <Frame title="Find what you lost" footer={<>Work at a lost and found desk? <Link className={lightLink} to="/staff">Staff sign in</Link></>}>
+    <Frame title="Student sign in" footer={<>Work at a lost and found desk? <Link className={lightLink} to="/staff">Staff sign in</Link></>}>
       <GoogleButton label="Continue with campus Google" />
     </Frame>
   );

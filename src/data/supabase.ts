@@ -221,8 +221,8 @@ export function supabaseBackend(url: string, key: string): Backend {
     async saveItem(id, patch) {
       take(await db.from('items').update(patch).eq('id', id));
     },
-    async moveItems(ids, building, spot) {
-      take(await db.from('items').update({ building, ...(spot ? { specific_location: spot } : {}) }).in('id', ids));
+    async moveItems(ids, building) {
+      take(await db.from('items').update({ building }).in('id', ids));
     },
     async deleteItems(items) {
       take(await db.from('items').delete().in('id', items.map((i) => i.id)));
@@ -247,11 +247,12 @@ export function supabaseBackend(url: string, key: string): Backend {
       return rows.map((r) => ({ ...r, building: r.building?.name ?? 'Unknown building' }));
     },
     async acceptReport(report, d) {
-      await rpc('accept_found_report', {
+      const id = await rpc<string>('accept_found_report', {
         p_report: report.id, p_description: d.description, p_category: d.category,
         p_location: d.specific_location, p_high_value: d.is_high_value, p_sensitive: d.sensitive,
       });
       if (d.sensitive) await removePhotos([report.photo_url]);
+      return id;
     },
     async dismissReport(id) {
       take(await db.from('found_item_reports').update({ status: 'dismissed', reviewed_by_user_id: me().userId, reviewed_at: new Date().toISOString() }).eq('id', id));

@@ -111,14 +111,14 @@ export default function LogPage() {
             </div>
           </div>
           {reading === 'busy' && <p role="status" className="text-ink-soft">Reading the photo. You can start typing.</p>}
-          {reading === 'done' && <Notice tone="good">Details filled in from the photo. Check them before saving.</Notice>}
+          {reading === 'done' && <Notice tone="good">Details filled in from the photo. Check them first.</Notice>}
           {reading === 'failed' && <Notice tone="info">{readingNote}</Notice>}
           {fields.sensitive && photo && <Notice tone="info">This photo will be deleted because the item shows personal details.</Notice>}
         </div>
         <div className="panel space-y-4 p-5 sm:p-6">
           <ItemFields value={fields} onChange={setFields} categories={categories} buildings={building ? undefined : buildings} />
           {error && <Notice>{error}</Notice>}
-          <button className="btn-primary w-full sm:w-auto sm:px-10" disabled={busy || reading === 'busy'}>{busy ? 'Saving' : 'Save item'}</button>
+          <button className="btn-primary w-full sm:w-auto sm:px-10" disabled={busy || reading === 'busy'}>{busy ? 'Saving' : 'Log item'}</button>
         </div>
       </form>
     </>

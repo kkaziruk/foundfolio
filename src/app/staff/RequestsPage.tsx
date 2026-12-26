@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
 import type { FoundReport, StaffClaim } from '../../data/types';
 import { formatMoment } from '../../lib/dates';
@@ -42,7 +42,7 @@ export default function RequestsPage() {
                 {closed.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-x-3 py-3">
                     <span className="font-medium">{c.item.description}</span><span className="text-ink-soft">{c.contact_name}</span>
-                    <Chip tone={c.status === 'collected' ? 'green' : 'plain'}>{c.status === 'collected' ? 'Collected' : 'Declined'}</Chip>
+                    <Chip tone={c.status === 'collected' ? 'green' : 'plain'}>{c.status === 'collected' ? 'Picked up' : 'Declined'}</Chip>
                   </li>
                 ))}
               </ul>
@@ -70,7 +70,7 @@ function ClaimGroup({ claims }: { claims: StaffClaim[] }) {
           <h2 className="text-lg font-bold leading-snug"><Link className="hover:underline" to={`/admin/${campus.slug}?item=${item.id}`}>{item.description}</Link></h2>
           <p className="text-sm text-ink-soft">{placeName(item.building)}, {item.specific_location}</p>
           <p className="stamp mt-1 text-lg">{item.tag}</p>
-          {item.additional_notes && <p className="mt-2 border-t border-line pt-2 text-sm"><span className="font-semibold">Your notes:</span> {item.additional_notes}</p>}
+          {item.additional_notes && <p className="mt-2 border-t border-line pt-2 text-sm"><span className="font-semibold">Staff notes:</span> {item.additional_notes}</p>}
         </div>
       </div>
       <div className={cx('grid gap-4', claims.length > 1 && 'md:grid-cols-2')}>{claims.map((claim) => <Claim key={claim.id} claim={claim} />)}</div>
@@ -96,15 +96,15 @@ function Claim({ claim }: { claim: StaffClaim }) {
         <a href={`mailto:${claim.contact_email}`} className="text-link hover:underline">{claim.contact_email}</a><br />
         {formatMoment(claim.created_at)}
       </div>
-      {approved && <p className="mt-3"><Chip tone="green">Approved, not collected</Chip></p>}
+      {approved && <p className="mt-3"><Chip tone="green">Approved, not picked up</Chip></p>}
       {error && <div className="mt-3"><Notice>{error}</Notice></div>}
       {canManage(claim.item.building) && (
         <div className="mt-auto space-y-2 pt-4">
-          {!approved && <input className="input" aria-label={`Note to ${claim.contact_name}`} maxLength={500} placeholder="Note to them (optional)" value={note} onChange={(e) => setNote(e.target.value)} />}
+          {!approved && <input className="input" aria-label={`Note to ${claim.contact_name}`} maxLength={500} placeholder="Note the student will see (optional)" value={note} onChange={(e) => setNote(e.target.value)} />}
           <div className="flex gap-2">
             {approved
               ? <button className="btn-primary flex-1" disabled={busy} onClick={() => act(() => backend.handOver(claim.item.id, claim.contact_name, claim.contact_email, claim.id), 'Handed over')}>ID checked, hand over</button>
-              : <button className="btn-primary flex-1" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, true, note), 'Approved. They can see it is ready to collect.')}>Approve</button>}
+              : <button className="btn-primary flex-1" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, true, note), 'Approved. They can see it is ready to pick up.')}>Approve</button>}
             <button className="btn-quiet flex-1" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, false, note), 'Declined')}>Decline</button>
           </div>
         </div>
@@ -117,28 +117,35 @@ function Report({ report }: { report: FoundReport }) {
   const backend = useBackend();
   const toast = useToast();
   const canManage = useCanManage();
+  const { campus } = useSession();
+  const navigate = useNavigate();
   const { categories, reload } = useDesk();
   const { busy, error, run } = useAction();
   const [fields, setFields] = useState<Fields>({
     description: report.ai_description ?? '', category: categories.some((c) => c.name === report.ai_category) ? report.ai_category! : '', building: report.building,
-    specific_location: '', date_found: '', additional_notes: null, sensitive: report.ai_sensitive, is_high_value: report.ai_high_value,
+    specific_location: (report.note ?? '').slice(0, 200), date_found: '', additional_notes: null, sensitive: report.ai_sensitive, is_high_value: report.ai_high_value,
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void run(async () => { await backend.acceptReport(report, fields); toast('Added to the shelf'); await reload(); });
+    void run(async () => { 
+      const id = await backend.acceptReport(report, fields);
+      await reload();
+      navigate(`/admin/${campus.slug}?item=${id}`);
+      toast('Logged. Write this number on the tag.');
+    });
   };
-  const dismiss = () => run(async () => { await backend.dismissReport(report.id); toast('Dismissed'); await reload(); });
+  const dismiss = () => run(async () => { await backend.dismissReport(report.id); toast('Report closed'); await reload(); });
 
   return (
     <article className="panel grid gap-6 p-4 sm:grid-cols-[280px_1fr] sm:p-5">
       <div>
         <ItemPicture className="aspect-[4/3] rounded-md" item={{ photo_url: report.photo_url, description: report.ai_description ?? '', category: report.ai_category ?? '', sensitive: report.ai_sensitive }} />
         <p className="mt-2 text-sm text-ink-soft">For {placeName(report.building)}, {formatMoment(report.created_at)}</p>
-        {report.note && <p className="mt-1">“{report.note}”</p>}
+        {report.note && (!canManage(report.building) || report.note.length > 200) && <p className="mt-1">“{report.note}”</p>}
       </div>
       {canManage(report.building) ? (
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Description">{(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={fields.description} onChange={(e) => setFields({ ...fields, description: e.target.value })} />}</Field>
+          <Field label="Description" hint="Students see this. Leave out marks and contents.">{(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={fields.description} onChange={(e) => setFields({ ...fields, description: e.target.value })} />}</Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Kind of item">
               {(id) => (
@@ -148,13 +155,13 @@ function Report({ report }: { report: FoundReport }) {
                 </select>
               )}
             </Field>
-            <Field label="Where it was found">{(id) => <input id={id} className="input" maxLength={200} placeholder="Front desk" value={fields.specific_location} onChange={(e) => setFields({ ...fields, specific_location: e.target.value })} />}</Field>
+            <Field label="Where it was found">{(id) => <input id={id} className="input" maxLength={200} placeholder="Third floor, desk 14" value={fields.specific_location} onChange={(e) => setFields({ ...fields, specific_location: e.target.value })} />}</Field>
           </div>
           {fields.sensitive && <Notice tone="info">This kind of item may show personal details, so its photo will be deleted.</Notice>}
           {error && <Notice>{error}</Notice>}
           <div className="flex flex-wrap gap-2">
-            <button className="btn-primary" disabled={busy}>It arrived, add it</button>
-            <button type="button" className="btn-quiet" disabled={busy} onClick={dismiss}>Dismiss</button>
+            <button className="btn-primary" disabled={busy}>It arrived, log it</button>
+            <button type="button" className="btn-quiet" disabled={busy} onClick={dismiss}>It never came</button>
           </div>
         </form>
       ) : <p className="text-ink-soft">{placeName(report.building)} will review this.</p>}

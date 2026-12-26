@@ -24,7 +24,7 @@ export function DemoBar() {
 
   return (
     <div className="demo-bar z-40 flex h-12 items-center justify-center gap-x-2 bg-side sm:gap-x-5 md:sticky md:top-0 px-3 text-sm text-on-side print:hidden">
-      <Link to="/" className="flex min-h-[36px] items-center rounded-md px-2 font-semibold hover:bg-on-side/15">Demo</Link>
+      <Link to="/" className="flex min-h-[36px] items-center rounded-md px-2 font-semibold hover:bg-on-side/15"><span className="sm:hidden">Demo</span><span className="hidden sm:inline">Demo, made-up items</span></Link>
       <div role="group" aria-label="See the demo as" className="flex items-center gap-1">
         {VIEWS.map((view) => (
           <button

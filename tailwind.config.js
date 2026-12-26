@@ -21,6 +21,8 @@ export default {
         link: { DEFAULT: token('link'), wash: token('link-wash'), line: token('link-line') },
       },
       fontFamily: { sans: ['var(--font-body)', 'system-ui', 'sans-serif'], display: ['var(--font-display)', 'system-ui', 'sans-serif'] },
+      // Corners are cut card, not soft app cards. Only round things (counts, avatars) stay round.
+      borderRadius: { sm: '2px', DEFAULT: '2px', md: '3px', lg: '3px', xl: '4px', '2xl': '6px' },
       boxShadow: { lift: '0 12px 32px -12px rgb(16 27 45 / 0.28)' },
       keyframes: {
         rise: { from: { opacity: 0, transform: 'translateY(6px)' }, to: { opacity: 1, transform: 'none' } },

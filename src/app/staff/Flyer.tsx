@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useBackend } from '../../data/backend';
 import { SITE } from '../../domain';
 import { placeName } from '../../lib/display';
-import { cx, Field, Mark } from '../../ui';
+import { cx, Field, Logo } from '../../ui';
 import { useSession } from '../session';
 
 const THEMES = [
@@ -30,7 +30,7 @@ export function Flyer() {
   const { isDemo } = useBackend();
   const { campus, building } = useSession();
   const [headline, setHeadline] = useState('Lost something?');
-  const [line, setLine] = useState('Scan to see if it has been turned in.');
+  const [line, setLine] = useState('Scan to see if it has been handed in.');
   const [colours, setColours] = useState({ paper: THEMES[0].paper, accent: THEMES[0].accent });
   const [font, setFont] = useState(FONTS[0].family);
   const [address, setAddress] = useState(true);
@@ -73,7 +73,7 @@ export function Flyer() {
           {qr && <img src={qr} alt={`QR code for ${url}`} className="h-[32cqh] w-[32cqh]" />}
         </div>
         {address && <p className="text-[2.6cqh] font-semibold">{url.replace(/^https?:\/\/(www\.)?/, '')}</p>}
-        <p className="mt-[1.6cqh] flex items-center gap-[1cqh] text-[2cqh]"><Mark className="h-[4cqh] w-auto" /> FoundFolio</p>
+        <Logo className={cx('mt-[1.6cqh] h-[11cqh] w-auto', lettering(colours.paper) === '#FFFFFF' && 'on-dark')} />
       </div>
     </div>
   );

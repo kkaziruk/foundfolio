@@ -12,12 +12,11 @@ export function MoveDialog({ items, onClose, onMoved }: { items: StaffItem[]; on
   const { buildings } = useDesk();
   const { busy, error, run } = useAction();
   const [building, setBuilding] = useState('');
-  const [spot, setSpot] = useState('');
   const from = new Set(items.map((i) => i.building));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!(await run(() => backend.moveItems(items.map((i) => i.id), building, spot.trim())))) return;
+    if (!(await run(() => backend.moveItems(items.map((i) => i.id), building)))) return;
     toast(`Moved ${plural(items.length, 'item')} to ${placeName(building)}`);
     onMoved();
   };
@@ -31,9 +30,6 @@ export function MoveDialog({ items, onClose, onMoved }: { items: StaffItem[]; on
               {buildings.filter((b) => from.size > 1 || !from.has(b.name)).map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
             </select>
           )}
-        </Field>
-        <Field label="Where it is kept there (optional)">
-          {(id) => <input id={id} className="input" maxLength={200} value={spot} onChange={(e) => setSpot(e.target.value)} placeholder="Front desk, shelf B" />}
         </Field>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>Move</button>
