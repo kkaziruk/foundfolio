@@ -62,7 +62,7 @@ export default function Site() {
             {!backend.isDemo && <p className="mt-4 text-base">Just looking? <a href="/demo" className="font-semibold underline underline-offset-4 hover:no-underline">Try the demo</a></p>}
           </div>
           {/* On a phone the scene is a smaller picture under the choices, and gives way on a short screen. */}
-        <div className="mt-3 h-[196px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[154%] origin-top-left scale-[.65] lg:w-auto lg:scale-100"><Scene view={view} onOpen={() => open(VIEWS[0])} /></div></div>
+        <div className="mt-3 h-[196px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[182%] origin-top-left scale-[.55] lg:w-auto lg:scale-100"><Scene view={view} onOpen={() => open(VIEWS[0])} /></div></div>
       </main>
       <Foot />
     </div>
