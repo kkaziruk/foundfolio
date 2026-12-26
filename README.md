@@ -2,7 +2,7 @@
 
 One place to look for everything lost on campus. Desks log what turns up, students search every desk at once, and anyone who is still missing something is shown a match as soon as it is logged.
 
-**[foundfolio.co](https://www.foundfolio.co)** · try it without an account at [foundfolio.co/demo](https://www.foundfolio.co/demo), or run `npm install && npm run dev`
+**[foundfolio.vercel.app](https://foundfolio.vercel.app)** · try it without an account at [foundfolio.vercel.app/demo](https://foundfolio.vercel.app/demo), or run `npm install && npm run dev`
 
 | Search as a student | Review claims at the desk |
 |---|---|

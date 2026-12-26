@@ -4,7 +4,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/session';
 import { useBackend } from '../data/backend';
 import type { PublicItem } from '../data/types';
-import { CONTACT } from '../domain';
 import { addDays, toDay } from '../lib/dates';
 import { useAction } from '../lib/useLoad';
 import { cx, Field, ItemPicture, Logo, Notice } from '../ui';
@@ -108,7 +107,6 @@ export default function Site() {
           <div>
             <h2 className="text-4xl font-bold">Try it on your campus</h2>
             <p className="mt-4 max-w-md text-ink-soft">Tell us where lost items go today. We will reply within one business day to set up a free 30-day pilot.</p>
-            <p className="mt-4">Or write to <a className="font-semibold text-brand-700 underline" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
           </div>
           <PilotForm />
         </section>

@@ -32,6 +32,13 @@ The new screens need the new database functions, and the old screens stop workin
 
 `20260101000000_campus_core.sql` only recreates tables that were first made by hand, and changes nothing where they exist.
 
+## Running on the free address
+
+The site lives at `https://foundfolio.vercel.app`, which Vercel gives the project. Signing in with Google works there once Supabase lists the address. Without a domain of our own there is one limit, email:
+
+- Supabase's built-in mail reaches only members of the Supabase team, two messages an hour. An invited colleague gets access but no email, so tell them to sign in at `/staff` with Google. Password resets do not arrive.
+- Resend delivers only to the address that owns the Resend account. Use `MAIL_FROM='FoundFolio <onboarding@resend.dev>'` and set `PILOT_NOTIFY_TO` to that address.
+
 ## Changing the domain
 
 | Where | What to change |
@@ -42,9 +49,8 @@ The new screens need the new database functions, and the old screens stop workin
 | Resend, Domains | Verify the new domain before using it in `MAIL_FROM` |
 | Supabase, Authentication, Emails | The sender address, if a mail server is set there |
 | Google Cloud, OAuth client | The new domain under authorized origins and on the consent screen. The redirect URL is Supabase's and stays |
-| `src/domain.ts` | The site address and contact address, used by the public page, link previews and the demo flyer |
+| `src/domain.ts` | The site address, used by link previews and the demo flyer |
 | `README.md` and the GitHub repository's website field | Links |
-| The contact mailbox | Set up mail for the new domain |
 | Printed flyers | Print them again. Their QR code holds the old address |
 
 If a domain is given up, remove it from Supabase's list first. Whoever registers it next would otherwise be an approved place for sign-in links to land.
