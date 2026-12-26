@@ -8,11 +8,10 @@ import { cx, Field, Mark } from '../../ui';
 import { useSession } from '../session';
 
 const THEMES = [
-  { name: 'Gold', paper: '#FFC42E', accent: '#101B2D' },
+  { name: 'Ink and gold', paper: '#101B2D', accent: '#FFC42E' },
   { name: 'Blue', paper: '#1F66D6', accent: '#F5BC33' },
-  { name: 'Navy and gold', paper: '#0C2340', accent: '#D9A514' },
   { name: 'Green', paper: '#0B4A38', accent: '#F5BC33' },
-  { name: 'Ink', paper: '#1B2430', accent: '#DCE4EE' },
+  { name: 'Gold', paper: '#FFC42E', accent: '#101B2D' },
 ];
 const FONTS = [
   { name: 'Plain', family: '"Archivo Variable", sans-serif' },

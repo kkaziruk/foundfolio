@@ -18,7 +18,7 @@ export function DemoBar() {
   const { auth } = useAuth();
   const { pathname } = useLocation();
   // The front page has its own, bigger choice of view.
-  if (!backend.isDemo || pathname === '/' || pathname === '/about') return null;
+  if (!backend.isDemo || ['/', '/about', '/campuses'].includes(pathname)) return null;
   const demo = backend as DemoBackend;
   const current = auth?.kind === 'ready' ? auth.session.role : null;
 
@@ -31,7 +31,7 @@ export function DemoBar() {
             key={view.role}
             aria-pressed={current === view.role}
             onClick={() => { demo.become(view.role); navigate(view.home); }}
-            className={cx('min-h-[36px] rounded-md px-3 font-semibold', current === view.role ? 'bg-gold-400 text-ink' : 'text-white hover:bg-white/15')}
+            className={cx('min-h-[36px] rounded-md px-3 font-semibold', current === view.role ? 'bg-white text-ink' : 'text-white hover:bg-white/15')}
           >
             {view.label}
           </button>

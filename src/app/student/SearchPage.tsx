@@ -16,7 +16,8 @@ import { AlertDialog } from './AlertDialog';
 import { PICTURED } from './kinds';
 import type { Mine } from './StudentLayout';
 
-const FIRST_PAGE = 8;
+const FIRST_PAGE = 4;
+const MORE = 8;
 const WHEN: [days: string, label: string][] = [['', 'Not sure'], ['0', 'Today'], ['1', 'Since yesterday'], ['3', 'Last 3 days'], ['7', 'Last week'], ['31', 'Last month']];
 // Fetched ahead, so opening the first result is instant.
 void import('./ItemPage');
@@ -77,11 +78,11 @@ export default function SearchPage() {
 
   return (
     <>
-      <section className="bg-gold-400 pb-6 pt-7 sm:pb-8 sm:pt-12">
+      <section className="pt-6 sm:pt-9">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h1 className="text-[42px] font-extrabold leading-none sm:text-6xl">What did you lose?</h1>
-          <form onSubmit={submit} role="search" className="tag-wide mt-5 grid grid-cols-2 rounded-b-xl md:mt-7 md:grid-cols-[1.7fr_1fr_1fr_auto] md:rounded-r-xl">
-            <Cell label="Describe it" className="col-span-2 pt-4 md:col-span-1 md:pl-10 md:pt-5">
+          <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">What did you lose?</h1>
+          <div className="mt-4 drop-shadow-[0_2px_6px_rgb(16_27_45/.12)] md:mt-6"><form onSubmit={submit} role="search" className="tag-wide grid grid-cols-2 rounded-b-xl md:mt-7 md:grid-cols-[1.7fr_1fr_1fr_auto] md:rounded-r-xl">
+            <Cell label="Describe it" className="col-span-2 pt-3 md:col-span-1 md:pl-10 md:pt-4">
               {(look) => (
                 <div className="flex items-center">
                   <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Describe the item or type its tag number" enterKeyHint="search" maxLength={200} placeholder="Black headphones" className={cx(look, 'placeholder:font-medium')} />
@@ -104,15 +105,15 @@ export default function SearchPage() {
                 </select>
               )}
             </Cell>
-            <button className="col-span-2 min-h-[60px] bg-ink px-10 font-display text-xl font-bold text-white transition-colors hover:bg-[#26364F] focus-visible:-outline-offset-4 focus-visible:outline-gold-400 md:col-span-1">Look</button>
-          </form>
+            <button className="col-span-2 min-h-[52px] bg-gold-400 px-10 font-display text-xl font-bold transition-colors hover:bg-gold-300 focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Look</button>
+          </form></div>
 
-          {tiles.length > 0 && (
-            <div role="group" aria-label="Kind of item" className="mt-5 grid grid-cols-4 gap-x-1 gap-y-2 sm:mt-7 sm:grid-cols-8">
+          {!text && tiles.length > 0 && (
+            <div role="group" aria-label="Kind of item" className="mt-3 grid grid-cols-4 gap-x-1 sm:mt-4 sm:grid-cols-8">
               {tiles.map(([name, label, picture]) => (
                 <button key={name} aria-pressed={category === name} onClick={() => pick(name)}
-                  className={cx('group flex flex-col items-center gap-2 rounded-xl px-1 pb-2 pt-3 text-sm font-semibold transition-colors', category === name ? 'bg-ink text-white' : 'hover:bg-gold-300')}>
-                  <img src={picture} alt="" className="h-14 w-14 object-contain transition-transform duration-200 group-hover:-translate-y-1 sm:h-[72px] sm:w-[72px]" />
+                  className={cx('group flex flex-col items-center gap-1.5 rounded-xl px-1 pb-2 pt-2 text-sm font-semibold transition-colors', category === name ? 'bg-ink text-white' : 'hover:bg-white')}>
+                  <img src={picture} alt="" className="h-11 w-11 object-contain transition-transform duration-200 group-hover:-translate-y-1 sm:h-14 sm:w-14" />
                   {label}
                 </button>
               ))}
@@ -121,14 +122,14 @@ export default function SearchPage() {
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
         {results.error && !results.data && <LoadError message={results.error} retry={results.reload} />}
         {!results.data && results.loading && <Spinner label="Looking" />}
         {results.data && (
           <div className={cx('transition-opacity', results.loading && 'opacity-60')} aria-busy={results.loading}>
             <p role="status" className="sr-only">{plural(items.length, 'item')} found</p>
             {best && (
-              <section className="mb-10">
+              <section className="mb-6">
                 <h2 className="mb-4 text-2xl font-bold">{good.length === 1 ? 'This looks right' : 'This looks most like it'}</h2>
                 <BigTag item={best} to={to(best)} />
               </section>
@@ -144,7 +145,7 @@ export default function SearchPage() {
                   </select>
                 )} />
             )}
-            {!asked && items.length > shown && <button className="btn-quiet mx-auto mb-10 flex" onClick={() => setShown(shown + FIRST_PAGE)}>Show more</button>}
+            {!asked && items.length > shown && <button className="btn-quiet mx-auto mb-6 flex" onClick={() => setShown(shown + MORE)}>Show more</button>}
             <NotHere asked={asked} none={items.length === 0} onAlert={() => setAlerting(true)} />
           </div>
         )}
@@ -160,10 +161,10 @@ export default function SearchPage() {
 /** One ruled box on the tag: a small label with a large answer. */
 function Cell({ label, className, pick, children }: { label: string; className?: string; pick?: boolean; children: (look: string) => ReactNode }) {
   return (
-    <div className={cx('relative min-w-0 px-4 py-3 focus-within:bg-gold-50 md:px-6 md:py-5', className)}>
+    <div className={cx('relative min-w-0 px-4 py-2.5 focus-within:bg-brand-50 md:px-6 md:py-4', className)}>
       <span aria-hidden="true" className="block text-sm text-ink-soft">{label}</span>
       {children('block min-h-[36px] w-full min-w-0 appearance-none truncate bg-transparent pr-6 font-display text-xl font-bold text-ink outline-none md:text-2xl')}
-      {pick && <ChevronDown aria-hidden="true" className="pointer-events-none absolute bottom-5 right-3 h-5 w-5 md:bottom-7 md:right-4" />}
+      {pick && <ChevronDown aria-hidden="true" className="pointer-events-none absolute bottom-4 right-3 h-5 w-5 md:bottom-6 md:right-4" />}
     </div>
   );
 }
@@ -171,8 +172,8 @@ function Cell({ label, className, pick, children }: { label: string; className?:
 function Group({ title, aside, items, campus }: { title: string; aside?: ReactNode; items: PublicItem[]; campus: string }) {
   if (items.length === 0) return null;
   return (
-    <section className="mb-10">
-      <div className="mb-4 flex min-h-[44px] items-center justify-between gap-3"><h2 className="text-2xl font-bold">{title}</h2>{aside}</div>
+    <section className="mb-6">
+      <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3"><h2 className="text-2xl font-bold">{title}</h2>{aside}</div>
       <TagGrid items={items} campus={campus} />
     </section>
   );
@@ -180,7 +181,7 @@ function Group({ title, aside, items, campus }: { title: string; aside?: ReactNo
 
 function NotHere({ asked, none, onAlert }: { asked: string; none: boolean; onAlert: () => void }) {
   return (
-    <section className="panel flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+    <section className="panel flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center">
       <div className="flex-1">
         <h2 className="text-xl font-semibold">{none ? 'Nobody has turned that in yet' : asked ? 'None of these?' : 'Not here?'}</h2>
         <p className="mt-1 max-w-prose text-ink-soft">We can keep looking for you.</p>

@@ -1,4 +1,4 @@
-import { Check, Pause, Play } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import headphones from '../data/photos/headphones.webp';
 import bottle from '../data/photos/bottle.webp';
@@ -16,66 +16,57 @@ const RAIL = [
   { photo: bottle, name: 'Blue steel water bottle', place: 'Rec Center', tag: 'B0D452', ask: 'blue bottle' },
   { photo: keys, name: 'Key on an oval tag', place: 'North Dining Hall', tag: '6E02A9', ask: 'room key' },
 ];
-const ORDER = [2, 1, 3];
-const STEPS: Record<View, number> = { lost: 34, found: 30, desk: 40 };
-/** What the scene shows to anyone who asked for less motion. */
-const STILL: Record<View, number> = { lost: 26, found: 24, desk: 30 };
+/** Each story runs once, in under five seconds, and rests on its last frame. */
+const LAST: Record<View, number> = { lost: 24, found: 27, desk: 20 };
 
 /** One small story for each kind of visitor. It is a picture of the product, so the words around it carry the meaning. */
 export function Scene({ view }: { view: View }) {
-  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [paused, setPaused] = useState(calm);
-  const [tick, setTick] = useState(calm ? STILL[view] : 0);
+  const [at, setAt] = useState({ view, step: 0 });
+  const step = at.view === view ? at.step : 0;
 
-  useEffect(() => { setTick(paused ? STILL[view] : 0); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps -- pausing keeps the frame
   useEffect(() => {
-    if (paused) return;
-    const timer = setInterval(() => { if (!document.hidden) setTick((t) => t + 1); }, 120);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAt({ view, step: LAST[view] });
+      return;
+    }
+    setAt({ view, step: 0 });
+    const timer = setInterval(() => setAt((now) => (now.step < LAST[view] ? { view, step: now.step + 1 } : now)), 120);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [view]);
 
-  const round = Math.floor(tick / STEPS[view]);
-  const step = tick % STEPS[view];
   return (
-    <div className="relative">
-      <div aria-hidden="true" className="pointer-events-none relative h-[430px] sm:h-[500px]">
-        {view === 'lost' && <Lost round={round} step={step} />}
-        {view === 'found' && <Found round={round} step={step} />}
-        {view === 'desk' && <Desk step={step} />}
-      </div>
-      <button onClick={() => setPaused(!paused)} className="absolute bottom-0 right-0 z-10 grid h-11 w-11 place-items-center rounded-full text-ink/70 hover:bg-ink/10 hover:text-ink" aria-label={paused ? 'Play the animation' : 'Pause the animation'}>
-        {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-      </button>
+    <div aria-hidden="true" className="pointer-events-none relative h-[460px]">
+      {view === 'lost' && <Lost step={step} />}
+      {view === 'found' && <Found step={step} />}
+      {view === 'desk' && <Desk step={step} />}
     </div>
   );
 }
 
 function Tag({ item, className, strip }: { item: (typeof RAIL)[number]; className?: string; strip?: string }) {
   return (
-    <div className={cx('tag rounded-b-lg pt-9 text-ink before:!bg-gold-400', className)}>
+    <div className={cx('tag rounded-b-lg pt-9 text-ink before:!bg-shelf', className)}>
       <img src={item.photo} alt="" className="mx-3 aspect-[4/3] w-[calc(100%-24px)] rounded object-cover" />
       <div className="px-4 pb-3 pt-3">
         <p className="font-display text-lg font-bold leading-tight">{item.name}</p>
         <p className="mt-1 flex items-baseline justify-between text-sm text-ink-soft"><span>{item.place}</span><span className="stamp text-base text-ink">{item.tag}</span></p>
       </div>
-      <div className={cx('grid bg-ink text-center font-semibold text-white transition-[grid-template-rows] duration-300', strip ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}><p className="overflow-hidden text-[15px]"><span className="block py-2.5">{strip ?? '\u00a0'}</span></p></div>
+      <div className={cx('grid bg-gold-400 text-center font-semibold text-ink transition-[grid-template-rows] duration-300', strip ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}><p className="overflow-hidden text-[15px]"><span className="block py-2.5">{strip ?? '\u00a0'}</span></p></div>
     </div>
   );
 }
 
 /** Someone types a few words, and the rail runs until their thing is in front of them. */
-function Lost({ round, step }: { round: number; step: number }) {
-  const now = ORDER[round % ORDER.length];
-  const before = ORDER[(round + ORDER.length - 1) % ORDER.length];
-  const { ask } = RAIL[now];
+function Lost({ step }: { step: number }) {
+  const { ask } = RAIL[2];
   const asked = step >= 15;
-  const front = asked ? now : before;
+  const front = asked ? 2 : 0;
   const met = step >= 21;
   return (
     <>
-      <div className="flex h-14 max-w-[440px] items-center gap-2 rounded-lg bg-white pl-4 pr-2 text-lg shadow-[0_2px_0_#101B2D]">
+      <div className="flex h-14 max-w-[440px] items-center gap-2 rounded-lg bg-white pl-4 pr-2 text-lg border-2 border-ink">
         <span className="flex-1">{ask.slice(0, step)}<span className={cx('ml-px inline-block h-5 w-0.5 translate-y-1 bg-ink', step >= 15 && 'opacity-0')} /></span>
-        <span className={cx('rounded-md px-4 py-2 text-[15px] font-semibold text-white transition-colors', step === 14 || step === 15 ? 'bg-brand-600' : 'bg-ink')}>Look</span>
+        <span className={cx('rounded-md px-4 py-2 text-[15px] font-semibold text-white transition-colors', step === 14 || step === 15 ? 'bg-[#26364F]' : 'bg-ink')}>Look</span>
       </div>
       <div className="absolute -left-4 -right-[50vw] top-[92px] h-[3px] bg-ink lg:left-0" />
       {RAIL.map((item, n) => {
@@ -93,14 +84,14 @@ function Lost({ round, step }: { round: number; step: number }) {
 }
 
 /** A photo becomes a tag: the words fill in, then the number. */
-function Found({ round, step }: { round: number; step: number }) {
-  const item = RAIL[[3, 4, 0][round % 3]];
+function Found({ step }: { step: number }) {
+  const item = RAIL[3];
   const snapped = step >= 6;
   const corner = 'absolute h-8 w-8 border-ink';
   return (
     <div className="grid h-full place-items-center">
       <div className="relative w-[320px] sm:w-[380px]">
-        <div className={cx('tag rounded-b-lg transition-[padding] duration-500 before:!bg-gold-400', snapped ? 'pt-10' : 'pt-4 before:opacity-0')}>
+        <div className={cx('tag rounded-b-lg transition-[padding] duration-500 before:!bg-shelf', snapped ? 'pt-10' : 'pt-4 before:opacity-0')}>
           <div className="relative mx-4">
             <img src={item.photo} alt="" className="aspect-[4/3] w-full rounded object-cover" />
             {!snapped && <><i className={`${corner} left-3 top-3 border-l-4 border-t-4`} /><i className={`${corner} right-3 top-3 border-r-4 border-t-4`} /><i className={`${corner} bottom-3 left-3 border-b-4 border-l-4`} /><i className={`${corner} bottom-3 right-3 border-b-4 border-r-4`} /></>}
@@ -119,10 +110,10 @@ function Found({ round, step }: { round: number; step: number }) {
 
 /** The morning at a desk: one thing after another goes home. */
 function Desk({ step }: { step: number }) {
-  const home = [step >= 24, step >= 8, step >= 16, false];
+  const home = [false, step >= 8, step >= 16, false];
   return (
     <div className="flex h-full items-center">
-      <div className="w-full overflow-hidden rounded-xl bg-white text-ink shadow-[0_3px_0_#101B2D]">
+      <div className="w-full overflow-hidden rounded-xl bg-white text-ink border border-line-strong">
         <div className="flex items-center justify-between bg-ink px-5 py-4 text-white"><span className="font-display text-lg font-bold">Main Library</span><span className="rounded-md bg-gold-400 px-3 py-1.5 text-sm font-semibold text-ink">Log item</span></div>
         <ul className="divide-y divide-line">
           {[2, 1, 0, 3].map((n, row) => (

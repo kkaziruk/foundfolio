@@ -8,6 +8,7 @@ import { KeepPlace } from './lib/place';
 import { Spinner, ToastProvider } from './ui';
 
 const Site = lazy(() => import('./site/Site'));
+const Campuses = lazy(() => import('./site/Campuses'));
 const Credits = lazy(() => import('./site/Credits'));
 const StudentLayout = lazy(() => import('./app/student/StudentLayout'));
 const SearchPage = lazy(() => import('./app/student/SearchPage'));
@@ -31,6 +32,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Front />} />
             <Route path="/about" element={<Site />} />
+            <Route path="/campuses" element={<Campuses />} />
             <Route path="/credits" element={<Credits />} />
             <Route path="/app" element={<GoHome />} />
             <Route path="/login" element={<Login />} />

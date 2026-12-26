@@ -7,9 +7,9 @@ import { homeFor, landingFor, useAuth } from '../session';
 
 function Frame({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-gold-400 px-4 py-10">
+    <main className="flex flex-1 flex-col items-center justify-center bg-shelf px-4 py-10">
       <div className="w-full max-w-[400px]">
-        <div className="tag rounded-b-2xl px-7 pb-8 pt-12 before:!bg-gold-400">
+        <div className="tag rounded-b-2xl px-7 pb-8 pt-12 ">
           <Link to="/about" className="mx-auto mb-4 block w-fit"><Mark className="h-12 w-auto" /></Link>
           <h1 className="mb-6 text-center text-2xl font-bold">{title}</h1>
           {children}
@@ -157,7 +157,7 @@ export function NotOnboarded() {
       </p>
       <div className="mt-6 space-y-3">
         <button className="btn-primary w-full" onClick={async () => { await backend.auth.signOut(); location.assign('/login'); }}>Use another account</button>
-        <Link to="/about#pilot" className="btn-quiet w-full">Bring FoundFolio to your campus</Link>
+        <Link to="/campuses#pilot" className="btn-quiet w-full">Bring FoundFolio to your campus</Link>
       </div>
     </Frame>
   );

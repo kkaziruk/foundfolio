@@ -155,7 +155,7 @@ for (const [choice, heading] of [['I lost something', 'What did you lose?'], ['I
 
 test('going back returns to the same place in the list', async ({ page }) => {
   await page.getByRole('button', { name: 'Show more' }).click();
-  const item = page.getByRole('link', { name: /Tan leather tote bag/ });
+  const item = page.getByRole('link', { name: /Watch with a black face/ });
   await item.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(300);
@@ -177,4 +177,10 @@ test('the page behind a panel stays still', async ({ page }, info) => {
   }
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('the front page fits on one screen', async ({ page }) => {
+  await page.goto('/demo');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
 });
