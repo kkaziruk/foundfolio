@@ -54,15 +54,15 @@ SELECT submit_claim(md5('i:pack')::uuid, 'It is mine, trust me please');
 SELECT test.ok(jsonb_array_length(my_claims()) = 1, 'students see only their own claims');
 SELECT test.become('gym');
 SELECT test.cannot('SELECT * FROM claims', 'manager read claims for another building');
-SELECT test.cannot($$SELECT hand_over_item(md5('i:pack')::uuid, 'Someone', 's@nd.edu')$$, 'manager hand over another building''s item');
+SELECT test.cannot($$SELECT hand_over_item(md5('i:pack')::uuid, 'Someone', 's@nd.example')$$, 'manager hand over another building''s item');
 SELECT test.become('manager');
 SELECT test.can('SELECT * FROM claims', 'manager read claims for their building');
-SELECT decide_claim((SELECT id FROM claims WHERE contact_email = 'sam@nd.edu'), true, 'Come by before 5');
-SELECT test.cannot($$SELECT decide_claim((SELECT id FROM claims WHERE contact_email = 'ola@nd.edu'), true)$$, 'staff approve two people for one item');
+SELECT decide_claim((SELECT id FROM claims WHERE contact_email = 'sam@nd.example'), true, 'Come by before 5');
+SELECT test.cannot($$SELECT decide_claim((SELECT id FROM claims WHERE contact_email = 'ola@nd.example'), true)$$, 'staff approve two people for one item');
 SELECT test.cannot($$UPDATE items SET status = 'picked_up'$$, 'staff mark an item collected without a record');
-SELECT hand_over_item(md5('i:pack')::uuid, 'Sam Student', 'Sam@nd.edu', (SELECT id FROM claims WHERE contact_email = 'sam@nd.edu'));
-SELECT test.cannot($$SELECT hand_over_item(md5('i:pack')::uuid, 'Someone Else', 'x@nd.edu')$$, 'staff hand over the same item twice');
-SELECT test.ok((SELECT owner_email FROM pickups WHERE item_id = md5('i:pack')::uuid) = 'sam@nd.edu', 'the hand-over is on record');
+SELECT hand_over_item(md5('i:pack')::uuid, 'Sam Student', 'Sam@nd.example', (SELECT id FROM claims WHERE contact_email = 'sam@nd.example'));
+SELECT test.cannot($$SELECT hand_over_item(md5('i:pack')::uuid, 'Someone Else', 'x@nd.example')$$, 'staff hand over the same item twice');
+SELECT test.ok((SELECT owner_email FROM pickups WHERE item_id = md5('i:pack')::uuid) = 'sam@nd.example', 'the hand-over is on record');
 SELECT test.ok((SELECT string_agg(status, ',' ORDER BY contact_email) FROM claims) = 'declined,collected', 'other claims close when the owner collects');
 SELECT undo_hand_over(md5('i:pack')::uuid);
 SELECT test.ok((SELECT status FROM items WHERE id = md5('i:pack')::uuid) = 'available', 'a mistaken hand-over can be undone');
@@ -73,7 +73,7 @@ UPDATE items SET building = 'NDPD', specific_location = 'Locker 4' WHERE id = md
 SELECT test.ok((SELECT string_agg(kind, ',' ORDER BY id) FROM item_events WHERE item_id = md5('i:pack')::uuid)
                = 'logged,handed_over,returned_to_desk,edited,moved', 'every step of an item is recorded in order',
                (SELECT string_agg(kind, ',' ORDER BY id) FROM item_events WHERE item_id = md5('i:pack')::uuid));
-SELECT test.ok((SELECT actor_name FROM item_events WHERE kind = 'moved') = 'mia@nd.edu', 'the record says who did it');
+SELECT test.ok((SELECT actor_name FROM item_events WHERE kind = 'moved') = 'mia@nd.example', 'the record says who did it');
 SELECT test.cannot('DELETE FROM item_events', 'staff erase history');
 SELECT test.become('admin');
 DELETE FROM items WHERE id = md5('i:pack')::uuid;

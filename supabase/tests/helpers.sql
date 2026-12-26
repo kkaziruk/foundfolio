@@ -44,7 +44,7 @@ BEGIN
 END $$;
 
 INSERT INTO campuses (slug, name, allowed_domains) VALUES
-  ('nd', 'Notre Dame', '{nd.edu}'), ('smc', 'Saint Mary''s', '{saintmarys.edu}');
+  ('nd', 'Notre Dame', '{nd.example}'), ('smc', 'Saint Mary''s', '{smc.example}');
 INSERT INTO buildings (id, name, campus_slug, is_system) VALUES
   (md5('b:lib')::uuid, 'Hesburgh Library', 'nd', false),
   (md5('b:gym')::uuid, 'Smith Center', 'nd', false),
@@ -52,15 +52,15 @@ INSERT INTO buildings (id, name, campus_slug, is_system) VALUES
   (md5('b:smc')::uuid, 'Trumper Hall', 'smc', false);
 INSERT INTO auth.users (id, email, email_confirmed_at)
 SELECT test.uid(n), e, CASE WHEN n = 'unconfirmed' THEN NULL ELSE now() END FROM (VALUES
-  ('student','sam@nd.edu'), ('other','ola@nd.edu'), ('manager','mia@nd.edu'), ('gym','gus@nd.edu'),
-  ('admin','ada@nd.edu'), ('smcadmin','sue@saintmarys.edu'), ('new','new@nd.edu'),
-  ('invited','ivy@nd.edu'), ('unconfirmed','una@nd.edu'), ('outsider','eve@gmail.com')) v(n, e);
+  ('student','sam@nd.example'), ('other','ola@nd.example'), ('manager','mia@nd.example'), ('gym','gus@nd.example'),
+  ('admin','ada@nd.example'), ('smcadmin','sue@smc.example'), ('new','new@nd.example'),
+  ('invited','ivy@nd.example'), ('unconfirmed','una@nd.example'), ('outsider','eve@mail.example')) v(n, e);
 INSERT INTO staff_invites (email, campus_slug, role, building_id) VALUES
-  ('mia@nd.edu', 'nd', 'building_manager', md5('b:lib')::uuid),
-  ('gus@nd.edu', 'nd', 'building_manager', md5('b:gym')::uuid),
-  ('Ivy@nd.edu', 'nd', 'building_manager', md5('b:lib')::uuid),
-  ('una@nd.edu', 'nd', 'campus_admin', NULL),
-  ('ada@nd.edu', 'nd', 'campus_admin', NULL);
+  ('mia@nd.example', 'nd', 'building_manager', md5('b:lib')::uuid),
+  ('gus@nd.example', 'nd', 'building_manager', md5('b:gym')::uuid),
+  ('Ivy@nd.example', 'nd', 'building_manager', md5('b:lib')::uuid),
+  ('una@nd.example', 'nd', 'campus_admin', NULL),
+  ('ada@nd.example', 'nd', 'campus_admin', NULL);
 INSERT INTO profiles (user_id, role, campus_slug, building_id) VALUES
   (test.uid('student'), 'student', 'nd', NULL), (test.uid('other'), 'student', 'nd', NULL),
   (test.uid('manager'), 'building_manager', 'nd', md5('b:lib')::uuid),
@@ -74,7 +74,7 @@ INSERT INTO items (id, description, category, building, specific_location, date_
   (md5('i:pods')::uuid, 'White AirPods case', 'Headphones / Earbuds', 'Smith Center', 'Locker room', current_date, 'nd', NULL),
   (md5('i:smc')::uuid,  'Red umbrella', 'Umbrella', 'Trumper Hall', 'Entry', current_date, 'smc', NULL);
 INSERT INTO pickups (item_id, owner_name, owner_email, campus_slug) VALUES
-  (md5('i:pods')::uuid, 'Real Person', 'real@nd.edu', 'nd');
+  (md5('i:pods')::uuid, 'Real Person', 'real@nd.example', 'nd');
 INSERT INTO found_item_reports (id, campus_slug, building_id, reported_by_user_id, photo_url) VALUES
   (md5('r:1')::uuid, 'nd', md5('b:lib')::uuid, test.uid('student'), 'https://example.test/p.jpg');
 INSERT INTO storage.objects (bucket_id, name) VALUES ('item-photos', 'nd/items/a.jpg');
