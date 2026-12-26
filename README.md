@@ -1,12 +1,12 @@
 ![FoundFolio, lost and found for university campuses](docs/header.png)
 
-Search everything handed in at every desk on campus. Desks log what is handed in, students search every desk at once, and anyone watching for something sees a match as soon as it is logged.
+This is FoundFolio, a lost and found for university campuses. Desks log what people hand in, students search every desk at once, and staff check who the owner is before they hand anything over.
 
 **[foundfolio.vercel.app](https://foundfolio.vercel.app)** · try it without an account at [foundfolio.vercel.app/demo](https://foundfolio.vercel.app/demo), or run `npm install && npm run dev`
 
 | Search as a student | Review claims at the desk |
 |---|---|
-| ![Search results for "black sony headset"](src/site/search.webp) | ![Two students claim the same wallet](src/site/desk.webp) |
+| ![Search results for "black headset"](src/site/search.webp) | ![Two students claim the same wallet](src/site/desk.webp) |
 
 ## What it does
 
