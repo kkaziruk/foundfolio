@@ -9,6 +9,14 @@ beforeEach(() => {
 const wallet = 'item-wallet';
 
 describe('demo campus', () => {
+  it('keeps the photo of a valuable item from students, and shows it to staff', async () => {
+    const demo = demoBackend();
+    const [wallet] = await demo.search({ text: 'brown wallet', category: '', building: '' }, false);
+    expect(wallet).toMatchObject({ photo_url: null, photo_hidden: true });
+    demo.become('campus_admin');
+    expect((await demo.staffItem(wallet.id))?.photo_url).toBeTruthy();
+  });
+
   it('puts the best match first and finds other words for the same thing', async () => {
     const [first] = await demo.search({ text: 'black headset' }, true);
     expect(first.description).toBe('Black over-ear headphones');

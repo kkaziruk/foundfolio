@@ -36,7 +36,7 @@ export function ItemFields({ value, onChange, buildings, categories, narrow }: {
       <Field label="Description" hint="Students see this. Leave out marks and contents.">
         {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => describe(e.target.value)} placeholder="Black over-ear headphones" />}
       </Field>
-      <div role="group" aria-label="Common kinds" className={cx('-mx-1 grid grid-cols-4 gap-1', !narrow && 'sm:grid-cols-8')}>
+      <div role="group" aria-label="Common kinds" className={cx('-mx-1 hidden grid-cols-4 gap-1 md:grid', !narrow && 'sm:grid-cols-8')}>
         {PICTURED.filter(([name]) => categories.some((c) => c.name === name)).slice(0, 8).map(([name, label, picture]) => (
           <button key={name} type="button" aria-pressed={value.category === name} onClick={() => onChange(withCategory(value, name, categories))}
             className={cx('flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[13px] font-semibold', value.category === name ? 'bg-link-wash text-link ring-2 ring-inset ring-link' : 'text-ink-soft hover:bg-shelf hover:text-ink')}>
@@ -77,7 +77,7 @@ export function ItemFields({ value, onChange, buildings, categories, narrow }: {
       </Field>
       <fieldset className="grid gap-x-4 sm:grid-cols-2">
         <legend className="sr-only">Handling</legend>
-        <Check label="Valuable" hint="Needs attention after 3 days" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
+        <Check label="Valuable" hint="Photo hidden from students" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
         <Check label="Private" hint="Personal details. No photo kept." checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
       </fieldset>
     </div>

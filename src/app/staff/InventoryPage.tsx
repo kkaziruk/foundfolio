@@ -8,6 +8,7 @@ import { toDay } from '../../lib/dates';
 import { placeName, plural, when } from '../../lib/display';
 import { useAction, useLoad } from '../../lib/useLoad';
 import { useTyped } from '../../lib/useTyped';
+import { usePhone } from '../../lib/usePhone';
 import { Chip, Confirm, cx, Empty, ItemPicture, LoadError, Notice, Spinner, useToast } from '../../ui';
 import { useSession } from '../session';
 import { ItemDrawer } from './ItemDrawer';
@@ -43,6 +44,13 @@ export default function InventoryPage() {
   const [dialog, setDialog] = useState<'' | 'move' | 'delete'>('');
   const [look, setLook] = useState<Look>(() => (localStorage.getItem('foundfolio.items') === 'list' ? 'list' : 'shelf'));
   const { busy, error: actionError, run, setError } = useAction();
+
+  // A phone always lists the items, and shows the boxes to tick only when asked.
+  const phone = usePhone();
+  const [selecting, setSelecting] = useState(false);
+  const shape = phone ? 'list' : look;
+  const picking = !phone || selecting;
+  const name = (value: InventoryView) => (value === 'past_hold' ? `Past ${campus.hold_days} days` : VIEWS.find(([v]) => v === value)![1]);
 
   const building = place === 'all' ? undefined : place;
   const list = useLoad(() => backend.inventory({ view, building, text, page }), [view, place, text, page].join('|'));
@@ -87,32 +95,39 @@ export default function InventoryPage() {
 
   return (
     <>
-      <PageTitle aside={<button className="btn-text ml-auto" disabled={busy} onClick={exportCsv}><Download className="h-4 w-4" /> Download list</button>}>Items</PageTitle>
-      <div role="group" aria-label="Which items" className="grid grid-cols-4 gap-2 sm:gap-3">
-        {VIEWS.map(([value, label, total]) => (
+      <PageTitle aside={<button className="btn-text ml-auto" disabled={busy} onClick={exportCsv}><Download className="h-4 w-4" /><span className="max-md:sr-only">Download list</span></button>}>Items</PageTitle>
+      {!phone && <div role="group" aria-label="Which items" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {VIEWS.map(([value, , total]) => (
           <button key={value} aria-pressed={value === view} onClick={() => change({ view: value === 'available' ? '' : value })}
             className={cx('flex flex-col rounded-xl border px-3 py-2.5 text-left transition-colors sm:px-4 sm:py-3', value === view ? 'border-deep bg-deep text-on-deep' : 'border-line bg-card hover:border-ink-faint')}>
             <span className="flex h-8 items-center font-display text-2xl font-bold tabular-nums sm:text-3xl">
               {total ? counts.data?.[total].toLocaleString('en-US') ?? <span className="opacity-30">0</span> : <Check className="h-6 w-6" />}
             </span>
-            <span className="block text-[13px] font-semibold leading-tight sm:text-[15px]">{value === 'past_hold' ? `Past ${campus.hold_days} days` : label}</span>
+            <span className="block text-[13px] font-semibold leading-tight sm:text-[15px]">{name(value)}</span>
           </button>
         ))}
-      </div>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+      </div>}
+      <div className="flex md:mt-3 flex-col gap-2 md:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input className="input !pl-9" aria-label="Search items" placeholder="Description, tag, spot or notes" value={draft} onChange={(e) => setDraft(e.target.value)} />
         </div>
-        <select className="input sm:!w-60" aria-label="Building" value={place} onChange={(e) => change({ at: e.target.value })}>
+        <div className="grid grid-cols-2 gap-2 md:contents">
+        {phone && (
+          <select className="input" aria-label="Which items" value={view} onChange={(e) => change({ view: e.target.value === 'available' ? '' : e.target.value })}>
+            {VIEWS.map(([value, , total]) => <option key={value} value={value}>{name(value)}{total && counts.data && ` (${counts.data[total]})`}</option>)}
+          </select>
+        )}
+        <select className="input md:!w-60" aria-label="Building" value={place} onChange={(e) => change({ at: e.target.value })}>
           <option value="all">All buildings</option>
           {buildings.map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
         </select>
+        </div>
       </div>
       {actionError && !dialog && <div className="mt-3"><Notice>{actionError}</Notice></div>}
 
       <div className="my-1.5 flex min-h-[48px] flex-wrap items-center gap-x-4 gap-y-1">
-        {manageable.length > 0 && (
+        {picking && manageable.length > 0 && (
           <label className="flex min-h-[44px] items-center gap-3 pl-1 font-semibold">
             <input type="checkbox" className="h-5 w-5 accent-link" checked={manageable.every((i) => picked.has(i.id))}
               onChange={(e) => setPicked(e.target.checked ? new Map(manageable.map((i) => [i.id, i])) : new Map())} />
@@ -125,7 +140,8 @@ export default function InventoryPage() {
             <button className="btn-danger" onClick={() => { setError(''); setDialog('delete'); }}>Delete</button>
           </div>
         ) : list.data && <span className="text-ink-soft">{plural(total, 'item')}{view === 'attention' && total > 0 && ', valuable or private, here over 3 days'}</span>}
-        <div role="group" aria-label="Show as" className="ml-auto flex">
+        {phone && manageable.length > 0 && <button className="btn-text ml-auto" onClick={() => { setSelecting(!selecting); setPicked(new Map()); }}>{selecting ? 'Done' : 'Select'}</button>}
+        <div role="group" aria-label="Show as" className="ml-auto hidden md:flex">
           {([['shelf', 'Pictures', LayoutGrid], ['list', 'List', List]] as const).map(([value, label, Icon]) => (
             <button key={value} aria-label={label} title={label} aria-pressed={look === value} onClick={() => { setLook(value); localStorage.setItem('foundfolio.items', value); }}
               className={cx('grid h-11 w-11 place-items-center rounded-lg', look === value ? 'text-ink' : 'text-ink-faint/60 hover:text-ink')}><Icon className="h-5 w-5" /></button>
@@ -139,9 +155,9 @@ export default function InventoryPage() {
         ? <Empty title={`Nothing matches “${text}”`}>Try fewer words, or look in all buildings.</Empty>
         : <Empty title={EMPTY[view][0]}>{EMPTY[view][1]}</Empty>)}
       {items.length > 0 && (
-        <ul className={cx('transition-opacity', list.loading && 'opacity-60', look === 'list' ? 'panel divide-y divide-line overflow-hidden' : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5')}>
+        <ul className={cx('transition-opacity', list.loading && 'opacity-60', shape === 'list' ? 'divide-y divide-line-strong/60 md:panel md:divide-line md:overflow-hidden' : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5')}>
           {items.map((item) => (
-            <Row key={item.id} item={item} look={look} picked={picked.has(item.id)} canPick={canManage(item.building)} onOpen={() => change({ item: item.id })}
+            <Row key={item.id} item={item} look={shape} picking={picking} picked={picked.has(item.id)} canPick={canManage(item.building)} onOpen={() => change({ item: item.id })}
               onPick={(on) => setPicked((before) => {
                 const next = new Map(before);
                 if (on) next.set(item.id, item);
@@ -171,8 +187,8 @@ export default function InventoryPage() {
 }
 
 /** One item, as a tag on the shelf or as a line in a list. Either way the whole of it opens the item. */
-function Row({ item, look, picked, canPick, onOpen, onPick }: { item: StaffItem; look: Look; picked: boolean; canPick: boolean; onOpen: () => void; onPick: (on: boolean) => void }) {
-  const box = <input type="checkbox" aria-label={`Select ${item.description}`} disabled={!canPick} checked={picked} onChange={(e) => onPick(e.target.checked)} className="relative z-10 h-5 w-5 shrink-0 accent-link disabled:opacity-30" />;
+function Row({ item, look, picking, picked, canPick, onOpen, onPick }: { item: StaffItem; look: Look; picking: boolean; picked: boolean; canPick: boolean; onOpen: () => void; onPick: (on: boolean) => void }) {
+  const box = picking && <input type="checkbox" aria-label={`Select ${item.description}`} disabled={!canPick} checked={picked} onChange={(e) => onPick(e.target.checked)} className="relative z-10 h-5 w-5 shrink-0 accent-link disabled:opacity-30" />;
   const marks = <>{item.is_high_value && <Chip tone="gold">Valuable</Chip>}{item.sensitive && <Chip>Private</Chip>}</>;
   if (look === 'shelf') {
     return (
@@ -191,15 +207,15 @@ function Row({ item, look, picked, canPick, onOpen, onPick }: { item: StaffItem;
     );
   }
   return (
-    <li className={cx('group relative flex items-center gap-3 px-3 py-2.5 hover:bg-link-wash/60 sm:gap-4 sm:px-4', picked && 'bg-link-wash')}>
+    <li className={cx('group relative flex items-center gap-4 py-3 md:px-4 md:py-2.5 md:hover:bg-link-wash/60', picked && 'bg-link-wash')}>
       {box}
-      <ItemPicture item={item} className="h-12 w-16 shrink-0 rounded [&>span]:hidden" />
+      <ItemPicture item={item} className="h-14 w-[72px] shrink-0 md:h-12 md:w-16 rounded [&>span]:hidden" />
       <div className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[80px_minmax(0,1.5fr)_minmax(0,1fr)_100px] sm:items-center">
         <span className="stamp hidden text-lg sm:block">{item.tag}</span>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2">
           <button onClick={onOpen} className="max-w-full truncate text-left font-semibold after:absolute after:inset-0 group-hover:text-link">{item.description}</button>{marks}
         </div>
-        <p className="truncate text-sm text-ink-soft"><span className="text-ink">{placeName(item.building)}</span><span className="hidden sm:inline"><br /></span><span className="sm:hidden">, </span>{item.specific_location}</p>
+        <p className="truncate text-sm text-ink-soft"><span className="md:text-ink">{placeName(item.building)}</span><span className="hidden sm:inline"><br /></span><span className="hidden sm:inline">{item.specific_location}</span><span className="sm:hidden">, {when(item.date_found)}</span></p>
         <p className="hidden text-right text-sm text-ink-soft first-letter:uppercase sm:block">{when(item.date_found)}</p>
       </div>
     </li>

@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, X } from 'lucide-react';
+import { Bell, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
@@ -9,6 +9,7 @@ import { GOOD_MATCH } from '../../lib/match';
 import { useKept } from '../../lib/place';
 import { useLoad } from '../../lib/useLoad';
 import { useTyped } from '../../lib/useTyped';
+import { usePhone } from '../../lib/usePhone';
 import { cx, LoadError, Spinner } from '../../ui';
 import { BigTag, TagGrid } from '../../ui/TagCard';
 import { useSession } from '../session';
@@ -35,6 +36,8 @@ export default function SearchPage() {
   const [alerting, setAlerting] = useState(false);
   const [shown, setShown] = useKept('shown', FIRST_PAGE);
   const submitted = useRef(false);
+  const phone = usePhone();
+  const [filtering, setFiltering] = useState(false);
 
   const change = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params);
@@ -76,17 +79,48 @@ export default function SearchPage() {
   const pick = (name: string) => change({ kind: category === name ? '' : name });
   const to = (item: PublicItem) => `/${campus.slug}/item/${item.id}`;
 
+  const clear = () => { setDraft(''); change({ q: '' }); };
+  // On a phone the desk, the date and the kind wait behind one word, which says what is set.
+  const set = [category, building && placeName(building), WHEN.find(([days]) => days && days === lost)?.[1]].filter(Boolean).join(', ');
+  const small = (
+    <form onSubmit={submit} role="search" className="mt-4">
+      <div className="flex items-center rounded-xl border border-line-strong bg-card p-1.5 pl-4 focus-within:border-link">
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Describe the item or type its tag number" enterKeyHint="search" maxLength={200} placeholder="Black headphones" className="min-h-[44px] w-full min-w-0 flex-1 bg-transparent text-lg outline-none" />
+        {draft && <button type="button" aria-label="Clear" onClick={clear} className="grid h-11 w-10 shrink-0 place-items-center text-ink-faint"><X className="h-5 w-5" /></button>}
+        <button aria-label="Search" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent text-on-accent"><Search className="h-5 w-5" /></button>
+      </div>
+      <button type="button" aria-expanded={filtering} onClick={() => setFiltering(!filtering)} className="mt-1 flex min-h-[44px] max-w-full items-center gap-2 text-ink-soft">
+        <SlidersHorizontal className="h-4 w-4 shrink-0" /><span className={cx('truncate', set && 'font-semibold text-ink')}>{set || 'Filter'}</span>
+      </button>
+      {filtering && (
+        <div className="space-y-2 pb-2">
+          <select aria-label="Kind of item" className="input" value={category} onChange={(e) => change({ kind: e.target.value })}>
+            <option value="">Any kind</option>
+            {options?.categories.map((c) => <option key={c.name}>{c.name}</option>)}
+          </select>
+          <select aria-label="Desk that has it" className="input" value={building} onChange={(e) => change({ at: e.target.value })}>
+            <option value="">Any desk</option>
+            {options?.buildings.map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
+          </select>
+          <select aria-label="When you lost it" className="input" value={lost} onChange={(e) => change({ lost: e.target.value })}>
+            {WHEN.map(([days, label]) => <option key={days} value={days}>{days ? label : 'Lost any time'}</option>)}
+          </select>
+        </div>
+      )}
+    </form>
+  );
+
   return (
     <>
       <section className="pt-6 sm:pt-9">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h1 className="shout text-4xl sm:text-5xl">What did you lose?</h1>
-          <div className="mt-4 drop-shadow-[0_2px_6px_rgb(16_27_45/.12)] md:mt-6"><form onSubmit={submit} role="search" className="tag-wide grid grid-cols-2 rounded-b-xl md:mt-7 md:grid-cols-[1.7fr_1fr_1fr_auto] md:rounded-r-xl">
+          {phone ? small : <div className="mt-4 drop-shadow-[0_2px_6px_rgb(16_27_45/.12)] md:mt-6"><form onSubmit={submit} role="search" className="tag-wide grid grid-cols-2 rounded-b-xl md:mt-7 md:grid-cols-[1.7fr_1fr_1fr_auto] md:rounded-r-xl">
             <Cell label="Describe it" className="col-span-2 pt-3 md:col-span-1 md:pl-10 md:pt-4">
               {(look) => (
                 <div className="flex items-center">
                   <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Describe the item or type its tag number" enterKeyHint="search" maxLength={200} placeholder="Black headphones" className={cx(look, 'placeholder:font-medium')} />
-                  {draft && <button type="button" aria-label="Clear" onClick={() => { setDraft(''); change({ q: '' }); }} className="-my-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-shelf"><X className="h-5 w-5" /></button>}
+                  {draft && <button type="button" aria-label="Clear" onClick={clear} className="-my-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-shelf"><X className="h-5 w-5" /></button>}
                 </div>
               )}
             </Cell>
@@ -106,9 +140,9 @@ export default function SearchPage() {
               )}
             </Cell>
             <button className="col-span-2 min-h-[52px] bg-accent px-10 font-display text-xl font-bold text-on-accent transition-colors hover:bg-accent-soft focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Search</button>
-          </form></div>
+          </form></div>}
 
-          {!text && tiles.length > 0 && (
+          {!phone && !text && tiles.length > 0 && (
             <div role="group" aria-label="Kind of item" className="mt-3 grid grid-cols-4 gap-x-1 sm:mt-4 sm:grid-cols-8">
               {tiles.map(([name, label, picture]) => (
                 <button key={name} aria-pressed={category === name} onClick={() => pick(name)}
@@ -122,7 +156,7 @@ export default function SearchPage() {
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6 sm:pt-7">
         {results.error && !results.data && <LoadError message={results.error} retry={results.reload} />}
         {!results.data && results.loading && <Spinner label="Searching" />}
         {results.data && (
@@ -130,7 +164,7 @@ export default function SearchPage() {
             <p role="status" className="sr-only">{plural(items.length, 'item')} found</p>
             {best && (
               <section className="mb-6">
-                <h2 className="mb-4 text-2xl font-bold">Closest match</h2>
+                <h2 className="mb-2 text-lg font-bold md:mb-4 md:text-2xl">Closest match</h2>
                 <BigTag item={best} to={to(best)} />
               </section>
             )}
@@ -138,7 +172,7 @@ export default function SearchPage() {
             {asked && maybe.length > 0 && <Group title={good.length ? 'Less likely' : 'Nothing exact, but these are close'} items={maybe.slice(0, good.length ? 4 : shown)} campus={campus.slug} />}
             {!asked && items.length > 0 && (
               <Group title={narrowed ? plural(items.length, 'item') : 'Newest'} items={items.slice(0, shown)} campus={campus.slug}
-                aside={others.length > 0 && (
+                aside={!phone && others.length > 0 && (
                   <select aria-label="Other kinds of item" className="input !w-auto" value={others.some((c) => c.name === category) ? category : ''} onChange={(e) => change({ kind: e.target.value })}>
                     <option value="">Other kinds</option>
                     {others.map((c) => <option key={c.name}>{c.name}</option>)}
@@ -173,7 +207,7 @@ function Group({ title, aside, items, campus }: { title: string; aside?: ReactNo
   if (items.length === 0) return null;
   return (
     <section className="mb-6">
-      <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3"><h2 className="text-2xl font-bold">{title}</h2>{aside}</div>
+      <div className="flex items-center justify-between gap-3 md:mb-3 md:min-h-[44px]"><h2 className="text-lg font-bold md:text-2xl">{title}</h2>{aside}</div>
       <TagGrid items={items} campus={campus} />
     </section>
   );
@@ -181,6 +215,15 @@ function Group({ title, aside, items, campus }: { title: string; aside?: ReactNo
 
 function NotHere({ asked, none, narrowed, onAlert }: { asked: string; none: boolean; narrowed: boolean; onAlert: () => void }) {
   const title = none ? (narrowed ? 'Nothing at this desk or date' : 'No match yet') : asked ? 'None of these?' : 'Not here?';
+  const phone = usePhone();
+  if (phone && !none) {
+    return (
+      <section className="flex items-center justify-between gap-4 border-t border-line-strong/60 pt-4">
+        <h2 className="text-lg font-bold">{title}</h2>
+        <button className="btn-quiet" onClick={onAlert}><Bell className="h-4 w-4" /> Watch for it</button>
+      </section>
+    );
+  }
   return (
     <section className="panel flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center">
       <div className="flex-1">

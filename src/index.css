@@ -37,6 +37,8 @@
   /* An item is drawn as the paper tag the desk ties to it: clipped corners and a punched hole. */
   .tag { @apply relative bg-card; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px); }
   .tag::before { content: ''; @apply absolute left-1/2 top-2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-shelf; box-shadow: 0 0 0 3px rgb(var(--accent)); }
+  /* On a phone the punched hole on every tag is one thing too many. */
+  @media (max-width: 767px) { .tag::before { display: none; } }
   /* The same tag on its side, for the search. */
   .tag-wide { @apply bg-card; clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
   @media (min-width: 768px) { .tag-wide { clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); } }

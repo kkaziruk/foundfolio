@@ -124,7 +124,7 @@ export function Confirm({ title, children, action, busy, error, onConfirm, onClo
   );
 }
 
-interface Pictured { photo_url: string | null; description: string; category: string; sensitive: boolean }
+interface Pictured { photo_url: string | null; description: string; category: string; sensitive: boolean; photo_hidden?: boolean }
 export function ItemPicture({ item, className }: { item: Pictured; className?: string }) {
   const [broken, setBroken] = useState(false);
   return (
@@ -132,9 +132,9 @@ export function ItemPicture({ item, className }: { item: Pictured; className?: s
       {item.photo_url && !item.sensitive && !broken
         ? <img src={item.photo_url} alt={item.description} loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover" />
         : <ItemArt description={item.description} category={item.category} />}
-      {item.sensitive && (
+      {(item.sensitive || item.photo_hidden) && (
         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-deep px-2 py-1 text-xs font-semibold text-on-deep">
-          <Lock className="h-3 w-3" /> No photo
+          <Lock className="h-3 w-3" /> {item.sensitive ? 'No photo' : 'Photo hidden'}
         </span>
       )}
     </div>

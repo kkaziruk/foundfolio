@@ -45,10 +45,10 @@ export default function FoundPage() {
     );
   }
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6 md:pt-8">
       <h1 className="shout text-3xl sm:text-4xl">I found something</h1>
-      <p className="mt-2 text-lg text-ink-soft">Send a photo, then hand the item in at a desk. Keep wallets closed. Found a loose ID or bank card? Skip this form and just hand it in.</p>
-      <form onSubmit={submit} className="tag mt-6 grid items-start gap-6 rounded-b-xl px-4 pb-5 pt-10 md:grid-cols-2 md:px-6 md:pb-6">
+      <p className="mt-2 text-ink-soft md:text-lg">Send a photo, then hand the item in at a desk. <span className="max-md:mt-2 max-md:block max-md:text-base">Keep wallets closed. Found a loose ID or bank card? Skip this form and just hand it in.</span></p>
+      <form onSubmit={submit} className="md:tag mt-5 grid items-start gap-5 md:mt-6 md:grid-cols-2 md:gap-6 md:rounded-b-xl md:px-6 md:pt-10 md:pb-6">
         <PhotoPicker label="Take or choose a photo" photo={photo} onChange={setPhoto} />
         <div className="space-y-5">
         <Field label="What is it?">

@@ -68,7 +68,7 @@ export default function StaffLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center gap-3 border-b border-line px-4 md:h-auto md:justify-end md:border-0 md:px-8 md:pt-4">
+        <header className="flex h-14 items-center gap-3 border-b border-line px-4 md:h-auto md:justify-end md:border-0 md:px-8 md:pt-4">
           <Link to={base} className="flex min-w-0 items-center gap-2.5 md:hidden"><Mark className="h-9 w-auto shrink-0" /><span className="truncate font-display text-lg font-semibold">{session.building ? placeName(session.building.name) : session.campus.name}</span></Link>
           <div className="ml-auto">
             <AccountMenu><Link to={`/${session.campus.slug}`} className="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-shelf md:hidden">See what students see</Link></AccountMenu>
@@ -82,10 +82,10 @@ export default function StaffLayout() {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {tabs.map(({ icon: Icon, ...tab }) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end}
-            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-ink' : 'text-ink-faint')}>
+            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs', isActive ? 'font-semibold text-ink' : 'text-ink-faint')}>
             {tab.main
-              ? <span className="grid h-8 w-12 place-items-center rounded-lg bg-accent text-on-accent"><Icon className="h-5 w-5" /></span>
-              : <span className="relative grid h-8 place-items-center"><Icon className="h-5 w-5" />{!!tab.badge && <span className="absolute -right-3.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent">{tab.badge}</span>}</span>}
+              ? <span className="grid h-8 w-10 place-items-center rounded-lg bg-accent text-on-accent"><Icon className="h-5 w-5" /></span>
+              : <span className="relative grid h-8 place-items-center"><Icon className="h-5 w-5" />{!!tab.badge && <span className="absolute -right-1.5 top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-card" aria-label={`${tab.badge} waiting`} />}</span>}
             {tab.label}
           </NavLink>
         ))}
@@ -95,5 +95,5 @@ export default function StaffLayout() {
 }
 
 export function PageTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
-  return <div className="mb-5 flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-2 md:pr-16"><h1 className="shout text-3xl">{children}</h1>{aside}</div>;
+  return <div className="mb-3 flex min-h-[44px] md:mb-5 flex-wrap items-center gap-x-4 gap-y-2 md:pr-16"><h1 className="shout text-3xl">{children}</h1>{aside}</div>;
 }

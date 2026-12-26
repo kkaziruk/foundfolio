@@ -17,10 +17,10 @@ export default function MinePage() {
   const live = claims.filter((c) => c.status !== 'withdrawn');
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="shout text-3xl sm:text-4xl">My items</h1>
-        <button className="btn-primary" onClick={() => setAdding(true)}><Bell className="h-4 w-4" /> Watch for something</button>
+        <button className="btn-quiet md:border-0 md:bg-deep md:text-on-deep md:hover:bg-deep-soft" onClick={() => setAdding(true)}><Bell className="h-4 w-4" /> Watch for something</button>
       </div>
       {loading && <Spinner />}
       {error && <div className="mt-6"><LoadError message={error} retry={reload} /></div>}
@@ -33,7 +33,7 @@ export default function MinePage() {
               {open.length === 0 && <p className="panel p-5 text-ink-soft">Nothing yet.</p>}
             </div>
           </section>
-          <section>
+          <section className={cx(live.length === 0 && 'max-md:hidden')}>
             <h2 className="text-xl font-semibold">Claims</h2>
             <div className="mt-3 space-y-4">
               {live.map((claim) => <Claimed key={claim.id} claim={claim} reload={reload} />)}
@@ -54,20 +54,20 @@ function Watched({ report, reload }: { report: LostReport; reload: () => Promise
   const act = (action: () => Promise<void>) => run(async () => { await action(); await reload(); });
   return (
     <article className="panel overflow-hidden">
-      <div className="flex items-start justify-between gap-4 p-5">
+      <div className="items-start justify-between gap-4 p-4 md:flex md:p-5">
         <div>
           <h3 className="text-lg font-semibold">{report.description}</h3>
           <p className="text-ink-soft">Lost {when(report.lost_on)}{report.last_seen && `, ${report.last_seen}`}</p>
         </div>
-        <button className="btn-text shrink-0" disabled={busy} onClick={() => act(() => backend.closeLostReport(report.id))}>Stop watching</button>
+        <button className="btn-text -mb-2 shrink-0 max-md:!px-0 max-md:text-sm md:mb-0" disabled={busy} onClick={() => act(() => backend.closeLostReport(report.id))}>Stop watching</button>
       </div>
       {error && <div className="px-5 pb-4"><Notice>{error}</Notice></div>}
       {report.matches.length === 0 ? (
         <p className="border-t border-line bg-shelf px-5 py-3 text-ink-soft">No match so far.</p>
       ) : (
-        <ul className="divide-y divide-accent-tint border-t border-accent-tint bg-accent-wash">
+        <ul className="divide-y divide-line border-t border-line md:divide-accent-tint md:border-accent-tint md:bg-accent-wash">
           {report.matches.map(({ item, state }) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 px-5 py-3 sm:flex-nowrap">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-4 px-4 py-3 sm:flex-nowrap md:px-5">
               <ItemPicture item={item} className="h-20 w-24 shrink-0 sm:h-24 sm:w-32 rounded-md [&>span]:hidden" />
               <div className="min-w-0 flex-1 basis-[calc(100%-7rem)] sm:basis-0">
                 <Link to={`/${campus.slug}/item/${item.id}`} onClick={() => { if (state === 'new') void backend.markMatch(report.id, item.id, 'seen').then(reload); }}
@@ -102,7 +102,7 @@ function Claimed({ claim, reload }: { claim: MyClaim; reload: () => Promise<void
   const look = CLAIM[claim.status];
   const step = STEP[claim.status];
   return (
-    <article className="panel p-5">
+    <article className="panel p-4 md:p-5">
       <div className="flex gap-4">
       <ItemPicture item={claim.item} className="h-20 w-24 shrink-0 sm:h-24 sm:w-32 rounded-md [&>span]:hidden" />
       <div className="min-w-0 flex-1">

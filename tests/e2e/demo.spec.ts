@@ -11,7 +11,15 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(problems).toEqual([]));
 
-const as = (page: Page, who: 'Student' | 'Front desk' | 'Campus admin') => page.getByRole('button', { name: who, exact: true }).click();
+const isPhone = (page: Page) => page.viewportSize()!.width < 768;
+const as = async (page: Page, who: 'Student' | 'Front desk' | 'Campus admin') => {
+  if (isPhone(page)) await page.getByLabel('See the demo as').selectOption({ label: who });
+  else await page.getByRole('button', { name: who, exact: true }).click();
+};
+/** A phone shows the boxes to tick only when asked. */
+const startSelecting = async (page: Page) => {
+  if (isPhone(page)) await page.getByRole('button', { name: 'Select', exact: true }).click();
+};
 const tab = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
 const search = async (page: Page, text: string) => {
   await page.getByRole('textbox', { name: /Describe the item/ }).fill(text);
@@ -81,6 +89,7 @@ test('staff edit, move and delete items', async ({ page }) => {
   await expect(dialog.getByRole('heading', { name: 'Red golf umbrella' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
 
+  await startSelecting(page);
   await page.getByRole('checkbox', { name: 'Select Red golf umbrella' }).check();
   await page.getByRole('button', { name: 'Move', exact: true }).click();
   await dialog.getByLabel('Send to').selectOption('Rec Center');
@@ -195,14 +204,19 @@ test('the numbers lead to the items behind them', async ({ page }) => {
   await tab(page, /Insights/);
   await page.getByRole('link', { name: /^Main Library/ }).click();
   await expect(page.getByLabel('Building')).toHaveValue('Main Library');
-  await expect(page.getByRole('button', { name: /On the shelf/ })).toContainText('9');
+  const shown = page.getByLabel('Which items');
+  if (isPhone(page)) await expect(shown).toContainText('On the shelf (9)');
+  else await expect(page.getByRole('button', { name: /On the shelf/ })).toContainText('9');
   await page.goBack();
   await page.getByRole('link', { name: /^\d+ past 60 days$/ }).click();
-  await expect(page.getByRole('button', { name: /Past 60 days/ })).toHaveAttribute('aria-pressed', 'true');
+  if (isPhone(page)) await expect(shown).toHaveValue('past_hold');
+  else await expect(page.getByRole('button', { name: /Past 60 days/ })).toHaveAttribute('aria-pressed', 'true');
+  await startSelecting(page);
   await expect(page.getByRole('checkbox', { name: /^Select (?!all)/ })).toHaveCount(2);
 });
 
-test('the shelf can be a list, and stays one', async ({ page }) => {
+test('the shelf can be a list, and stays one', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'a phone always shows the list');
   await as(page, 'Front desk');
   await page.getByRole('button', { name: 'List', exact: true }).click();
   await tab(page, /Requests/);
@@ -218,4 +232,21 @@ test('each side of the app has its own color, and leaving it takes the color awa
   await expect.poll(side).toBe('staff');
   await page.getByRole('link', { name: /^Demo/ }).click();
   await expect.poll(side).toBe('front door');
+});
+
+test('on a phone, the filters wait behind one button', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'a desktop shows them beside the search');
+  await expect(page.getByLabel('Desk that has it')).toBeHidden();
+  await page.getByRole('button', { name: 'Filter' }).click();
+  await page.getByLabel('Desk that has it').selectOption('Rec Center');
+  await page.getByRole('button', { name: 'Rec Center' }).click();
+  await expect(page.getByLabel('Desk that has it')).toBeHidden();
+  await expect(page.getByRole('main').getByRole('link').first()).toContainText('Rec Center');
+});
+
+test('a photo of something valuable stays at the desk', async ({ page }) => {
+  await search(page, 'brown leather wallet');
+  await page.getByRole('link', { name: /Brown leather wallet/ }).click();
+  await expect(page.getByText('The desk keeps the photo back')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('img', { name: 'Brown leather wallet' }).and(page.locator('img'))).toHaveCount(0);
 });

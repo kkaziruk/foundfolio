@@ -42,6 +42,7 @@ Screens (React)
 
 - **The database decides who may do what.** Students cannot read the items table at all. They call functions that return public fields only. Status changes go through functions that also write the history, so an item cannot be handed over without a record of who took it. 100+ tests act as each role and try what it should not be able to do.
 - **Staff access comes from the invitation, not from the browser.** Removing an invitation removes access at once.
+- **Photos of valuables stay with staff.** Students see that a photo exists, so nobody can claim a wallet by describing its picture.
 - **Private items keep no photo.** IDs and anything showing personal details are listed without one. Every photo is redrawn in the browser before upload, which drops the location a phone hides in it.
 - **Photos stay in the campus's own storage.** The kind of item is worked out from the words staff type, in the browser. Photo suggestions from an outside AI model exist in the code and are off unless someone turns them on.
 

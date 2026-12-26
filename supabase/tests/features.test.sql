@@ -21,6 +21,16 @@ INSERT INTO item_events (item_id, campus_slug, kind) SELECT id, campus_slug, 'lo
 SELECT test.become('student');
 SELECT test.cannot('SELECT * FROM items', 'student read staff columns such as notes');
 SELECT test.ok((SELECT description FROM search_items('blue bookbag') LIMIT 1) = 'Navy blue backpack', 'search finds a synonym in another colour name');
+SELECT test.ok((SELECT count(*) FROM storage.objects) = 0, 'a student cannot list photos');
+SELECT test.become('admin');
+SELECT test.ok((SELECT count(*) FROM storage.objects) > 0, 'staff can list their photos');
+UPDATE items SET photo_url = 'https://example.test/pods.jpg', is_high_value = true WHERE description = 'White AirPods case';
+SELECT test.become('student');
+SELECT test.ok((SELECT photo_url IS NULL AND photo_hidden FROM search_items('airpods') LIMIT 1), 'the photo of a valuable item is kept from students');
+SELECT test.become('admin');
+UPDATE items SET is_high_value = false WHERE description = 'White AirPods case';
+SELECT test.become('student');
+SELECT test.ok((SELECT photo_url IS NOT NULL AND NOT photo_hidden FROM search_items('airpods') LIMIT 1), 'other photos are shown');
 SELECT test.ok((SELECT count(*) FROM search_items('red umbrella')) = 0, 'search stays on the student''s own campus');
 SELECT test.ok((SELECT description FROM search_items((SELECT tag FROM search_items('airpods')))) = 'White AirPods case', 'search by tag number');
 SELECT test.ok((SELECT count(*) FROM search_items('')) = 2, 'an empty search browses what is on the shelf');

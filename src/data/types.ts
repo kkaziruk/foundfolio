@@ -47,13 +47,15 @@ export interface PublicItem {
   building: string;
   date_found: string;
   photo_url: string | null;
+  /** The desk has a photo and keeps it back, because the item is valuable. */
+  photo_hidden: boolean;
   sensitive: boolean;
   status: ItemStatus;
   /** 0 to 1, how well it answers the search. 2 means the tag number was typed. */
   score: number;
 }
 
-export interface StaffItem extends Omit<PublicItem, 'score'> {
+export interface StaffItem extends Omit<PublicItem, 'score' | 'photo_hidden'> {
   specific_location: string;
   additional_notes: string | null;
   is_high_value: boolean;

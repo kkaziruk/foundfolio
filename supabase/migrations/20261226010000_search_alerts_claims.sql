@@ -379,12 +379,14 @@ CREATE INDEX IF NOT EXISTS idx_items_campus_status ON items (campus_slug, status
 DROP TYPE IF EXISTS public.public_item CASCADE;
 CREATE TYPE public.public_item AS (
   id uuid, tag text, description text, category text, building text, date_found date,
-  photo_url text, sensitive boolean, status text, score real);
+  photo_url text, photo_hidden boolean, sensitive boolean, status text, score real);
 
+-- A photo of something valuable would let anyone describe it, so students are told it exists and no more.
 CREATE OR REPLACE FUNCTION private.to_public(i public.items, p_score real) RETURNS public.public_item
 LANGUAGE sql STABLE SET search_path = '' AS $$
   SELECT ROW(i.id, i.tag, i.description, i.category, i.building, i.date_found,
-             CASE WHEN i.sensitive THEN NULL ELSE i.photo_url END, i.sensitive, i.status, p_score)::public.public_item
+             CASE WHEN i.sensitive OR i.is_high_value THEN NULL ELSE i.photo_url END,
+             i.is_high_value AND NOT i.sensitive AND i.photo_url IS NOT NULL, i.sensitive, i.status, p_score)::public.public_item
 $$;
 
 CREATE OR REPLACE FUNCTION public.search_items(
@@ -901,6 +903,19 @@ BEGIN
     EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', f);
   END LOOP;
+END $$;
+
+-- A photo opens by its address, which nobody can guess. Listing every photo would give the addresses away,
+-- so only staff can do that. Whoever sent a photo can still see their own.
+DO $$
+BEGIN
+  DROP POLICY IF EXISTS "item photos: anyone reads" ON storage.objects;
+  DROP POLICY IF EXISTS "item photos: staff list" ON storage.objects;
+  CREATE POLICY "item photos: staff list" ON storage.objects FOR SELECT TO authenticated
+    USING (bucket_id = 'item-photos' AND (owner_id = auth.uid()::text OR private.is_staff_of(split_part(name, '/', 1))
+           OR (split_part(name, '/', 1) = 'found-reports' AND private.is_staff_of(split_part(name, '/', 2)))));
+EXCEPTION WHEN insufficient_privilege OR undefined_table THEN
+  RAISE WARNING 'Photo rules were not changed (%). Set them under Storage > Policies.', SQLERRM;
 END $$;
 
 COMMIT;

@@ -61,11 +61,11 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
       {data && item && mode === 'view' && (
         <div className="space-y-6">
           <div className="-mx-5 -mt-5 bg-shelf px-5 pb-5 pt-4">
-            <div className="tag rounded-b-xl px-3.5 pb-4 pt-9">
+            <div className="tag rounded-b-xl px-3.5 pb-4 pt-3.5 md:pt-9">
               <ItemPicture item={item} className="aspect-[16/10] rounded" />
               <div className="mt-3 flex items-end justify-between gap-4">
                 <h3 className="text-2xl font-bold leading-tight">{item.description}</h3>
-                <span className="stamp shrink-0 text-[34px] leading-none">{item.tag}</span>
+                <span className="stamp shrink-0 text-2xl md:text-[34px] leading-none">{item.tag}</span>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -87,7 +87,7 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
           {item.status === 'available' && data.seekers.length > 0 && (
             <Part title="Students looking for something like this">
               <ul className="space-y-2">
-                {data.seekers.map((s, n) => <li key={n} className="rounded-lg bg-accent-wash px-3 py-2"><strong className="font-semibold">{s.description}</strong><br /><span className="text-sm text-ink-soft">Lost {when(s.lost_on)}{s.last_seen && `, ${s.last_seen}`}</span></li>)}
+                {data.seekers.map((s, n) => <li key={n} className="rounded-lg md:bg-accent-wash md:px-3 md:py-2"><strong className="font-semibold">{s.description}</strong><br /><span className="text-sm text-ink-soft">Lost {when(s.lost_on)}{s.last_seen && `, ${s.last_seen}`}</span></li>)}
               </ul>
             </Part>
           )}

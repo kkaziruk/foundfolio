@@ -42,7 +42,7 @@ export default function StudentLayout() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 md:h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to={base} className="flex min-w-0 items-center gap-2.5">
             <Mark className="h-10 w-auto shrink-0" />
             <span className="truncate font-display text-lg font-semibold">{session.campus.name}</span>
@@ -68,8 +68,8 @@ export default function StudentLayout() {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {tabs.map(({ icon: Icon, ...tab }) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end}
-            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-ink' : 'text-ink-faint')}>
-            <span className="relative"><Icon className="h-5 w-5" /><span className="absolute -right-5 -top-2"><Badge count={tab.badge} /></span></span>
+            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs', isActive ? 'font-semibold text-ink' : 'text-ink-faint')}>
+            <span className="relative"><Icon className="h-5 w-5" />{!!tab.badge && <span className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-card" aria-label={`${tab.badge} new`} />}</span>
             {tab.label}
           </NavLink>
         ))}

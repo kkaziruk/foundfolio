@@ -65,7 +65,8 @@ export function demoBackend(today = toDay()): DemoBackend {
   const described = (i: T.StaffItem) => describe(i.description, i.category);
   const toPublic = (i: T.StaffItem, score = 0): T.PublicItem => ({
     id: i.id, tag: i.tag, description: i.description, category: i.category, building: i.building, date_found: i.date_found,
-    photo_url: i.sensitive ? null : i.photo_url, sensitive: i.sensitive, status: i.status, score,
+    photo_url: i.sensitive || i.is_high_value ? null : i.photo_url, photo_hidden: i.is_high_value && !i.sensitive && !!i.photo_url,
+    sensitive: i.sensitive, status: i.status, score,
   });
 
   const lost: Lost[] = [

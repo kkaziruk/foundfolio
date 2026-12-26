@@ -21,7 +21,7 @@ const TOUR = [
 
 const QUESTIONS: [string, string][] = [
   ['How do students get in?', 'They sign in with their campus Google account in any browser. There is no app to install.'],
-  ['What can students see?', 'The description, photo, building and date of each item. Never who found it, where exactly it was, or the notes staff keep to check a claim. When staff mark an item private, such as an ID, its photo is deleted.'],
+  ['What can students see?', 'The description, photo, building and date of each item. Never who found it, where exactly it was, or the notes staff keep to check a claim. When staff mark an item valuable, its photo is hidden from students, so nobody can describe it from the picture. When they mark it private, such as an ID, its photo is deleted.'],
   ['Who can hand an item over?', 'Staff at the building that has it, and campus admins.'],
   ['Do we need new equipment?', 'Only paper tags. Staff log items on a phone or a computer, and each one gets a tag number to write on, such as 7A3F21.'],
   ['What does the pilot include?', 'Setup, staff training and support.'],

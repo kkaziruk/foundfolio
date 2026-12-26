@@ -15,7 +15,7 @@ export const BUILDINGS: Building[] = [
 const category = (name: string, is_high_value = false, is_sensitive = false): Category => ({ name, is_high_value, is_sensitive });
 export const CATEGORIES: Category[] = [
   category('Backpack'), category('Books / Notebooks'), category('Calculator'), category('Charger / Cable'), category('Clothing'), category('Glasses'),
-  category('Headphones / Earbuds', true), category('ID Card', false, true), category('Jewelry / Watch', true), category('Keys'), category('Laptop / Tablet', true),
+  category('Headphones / Earbuds'), category('ID Card', false, true), category('Jewelry / Watch', true), category('Keys'), category('Laptop / Tablet', true),
   category('Other / Unclassified'), category('Phone', true), category('Umbrella'), category('Wallet', true), category('Water Bottle'),
 ];
 

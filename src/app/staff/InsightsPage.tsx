@@ -7,6 +7,7 @@ import type { Overview } from '../../data/types';
 import { formatHours } from '../../lib/dates';
 import { placeName, plural } from '../../lib/display';
 import { useLoad } from '../../lib/useLoad';
+import { usePhone } from '../../lib/usePhone';
 import { cx, LoadError, Segmented, Spinner } from '../../ui';
 import { byWeek, TrendChart } from '../../ui/TrendChart';
 import { useSession } from '../session';
@@ -22,6 +23,7 @@ export default function InsightsPage() {
   const { buildings } = useDesk();
   const [params, setParams] = useSearchParams();
   const place = params.get('at') ?? '';
+  const phone = usePhone();
   const [period, setPeriod] = useState<Period>('30');
   const { data, error, loading, reload } = useLoad(() => backend.overview(Number(period), place || undefined), `${period}|${place}`);
   const weekly = period === '91';
@@ -45,18 +47,20 @@ export default function InsightsPage() {
       {error && !data && <LoadError message={error} retry={reload} />}
       {!data && loading && <Spinner />}
       {data && (
-        <div className={cx('grid grid-cols-1 gap-4 transition-opacity lg:grid-cols-12', loading && 'opacity-60')}>
+        <div className={cx('grid grid-cols-2 gap-3 transition-opacity md:gap-4 lg:grid-cols-12', loading && 'opacity-60')}>
           <Card className="lg:col-span-4" title="Handed over">
             <Big>{data.logged ? `${Math.round((data.returned / data.logged) * 100)}%` : 'None yet'}</Big>
-            <Parts label={`${data.returned} of ${data.logged} handed over`} parts={[[data.returned, 'bg-chart'], [data.logged - data.returned, 'bg-chart-soft']]} />
+            {!phone && <Parts label={`${data.returned} of ${data.logged} handed over`} parts={[[data.returned, 'bg-chart'], [data.logged - data.returned, 'bg-chart-soft']]} />}
             <p className="mt-2 text-sm text-ink-soft">{count(data.returned)} of the {plural(data.logged, 'item')} handed in</p>
           </Card>
           <Card className="lg:col-span-4" title="Typical time until handed over">
             <Big>{formatHours(data.median_hours)}</Big>
-            <Parts label="How long handed-over items waited" parts={[[data.speed.day, 'bg-chart'], [data.speed.week, 'bg-chart/60'], [data.speed.later, 'bg-chart-soft']]} />
-            <Legend rows={[['bg-chart', 'Within a day', data.speed.day], ['bg-chart/60', '1 to 7 days', data.speed.week], ['bg-chart-soft', 'Longer', data.speed.later]]} />
+            {!phone && <>
+              <Parts label="How long handed-over items waited" parts={[[data.speed.day, 'bg-chart'], [data.speed.week, 'bg-chart/60'], [data.speed.later, 'bg-chart-soft']]} />
+              <Legend rows={[['bg-chart', 'Within a day', data.speed.day], ['bg-chart/60', '1 to 7 days', data.speed.week], ['bg-chart-soft', 'Longer', data.speed.later]]} />
+            </>}
           </Card>
-          <Card className="lg:col-span-4" title="On the shelf now">
+          <Card className="col-span-2 lg:col-span-4" title="On the shelf now">
             <div className="flex h-full flex-wrap items-start justify-between gap-x-6 gap-y-2">
               <Big>{count(data.on_shelf)}</Big>
               <div className="min-w-[180px] flex-1 divide-y divide-line border-y border-line">
@@ -66,15 +70,15 @@ export default function InsightsPage() {
             </div>
           </Card>
 
-          <Card className="lg:col-span-7" title={`In and out, by ${weekly ? 'week' : 'day'}`}>
+          <Card className="col-span-2 lg:col-span-7" title={`In and out, by ${weekly ? 'week' : 'day'}`}>
             <p className="text-sm text-ink-soft"><Change data={data} span={SPAN[period]} /></p>
             <TrendChart points={weekly ? byWeek(data.by_day) : data.by_day} weekly={weekly} />
           </Card>
-          <Card className="lg:col-span-5" title={mine || place ? 'What is piling up' : 'Where it is piling up'}>
+          <Card className="col-span-2 lg:col-span-5" title={mine || place ? 'What is piling up' : 'Where it is piling up'}>
             <Shelf data={data} to={mine || place ? undefined : (name) => list('', name)} />
           </Card>
 
-          <Card className="lg:col-span-7" title="What is handed in">
+          <Card className="col-span-2 lg:col-span-7" title="What is handed in">
             {data.by_category.length === 0 ? <p className="text-ink-soft">Nothing handed in during this period.</p> : (
               <ul className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-6">
                 {data.by_category.slice(0, 6).map((row) => {
@@ -91,7 +95,7 @@ export default function InsightsPage() {
               </ul>
             )}
           </Card>
-          <Card className="lg:col-span-5" title="Looked for, not found">
+          <Card className="col-span-2 lg:col-span-5" title="Looked for, not found">
             {data.unmet_searches.length === 0
               ? <p className="text-ink-soft">No search came up empty.</p>
               : <ul className="flex flex-wrap gap-2">{data.unmet_searches.map((s) => <li key={s.term} className="flex items-center gap-2 rounded-lg bg-shelf px-3 py-1.5"><span>{s.term}</span><span className="font-semibold tabular-nums" title={plural(s.times, 'search', 'searches')}>{s.times}</span></li>)}</ul>}
@@ -104,9 +108,9 @@ export default function InsightsPage() {
 }
 
 const Card = ({ title, className, children }: { title: string; className?: string; children: ReactNode }) => (
-  <section className={cx('panel p-5', className)}><h2 className="mb-1.5 text-base font-semibold">{title}</h2>{children}</section>
+  <section className={cx('panel p-4 md:p-5', className)}><h2 className="mb-1.5 text-base font-semibold">{title}</h2>{children}</section>
 );
-const Big = ({ children }: { children: ReactNode }) => <p className="shout !leading-none text-[52px] tabular-nums">{children}</p>;
+const Big = ({ children }: { children: ReactNode }) => <p className="shout !leading-none text-4xl md:text-[52px] tabular-nums">{children}</p>;
 
 /** One bar split into parts. The numbers beside it say the same in words. */
 function Parts({ parts, label, className = 'mt-4 h-3' }: { parts: [number, string][]; label: string; className?: string }) {

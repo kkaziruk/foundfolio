@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import headphones from '../data/photos/headphones.webp';
 import bottle from '../data/photos/bottle.webp';
 import keys from '../data/photos/keys.webp';
+import scarf from '../data/photos/scarf.webp';
 import umbrella from '../data/photos/umbrella.webp';
 import wallet from '../data/photos/wallet.webp';
 import { cx } from '../ui';
@@ -16,6 +17,8 @@ const RAIL = [
   { photo: bottle, name: 'Blue steel water bottle', place: 'Rec Center', tag: 'B0D452', ask: 'blue bottle' },
   { photo: keys, name: 'Key on an oval tag', place: 'North Dining Hall', tag: '6E02A9', ask: 'room key' },
 ];
+/** What a student sees. A wallet is valuable, so its photo stays at the desk. */
+const SEEN = RAIL.map((item) => (item.photo === wallet ? { ...item, photo: scarf, name: 'Grey scarf with fringe' } : item));
 /** Each story runs once, in under five seconds, and rests on its last frame. */
 const LAST: Record<View, number> = { lost: 24, found: 27, desk: 20 };
 
@@ -70,7 +73,7 @@ function Lost({ step, onOpen }: { step: number; onOpen: () => void }) {
         <span className={cx('rounded-md px-4 py-2 text-[15px] font-semibold text-on-deep transition-colors', step === 14 || step === 15 ? 'bg-deep-soft' : 'bg-deep')}>Search</span>
       </div>
       <div className="absolute -left-4 -right-[50vw] top-[92px] h-[3px] bg-deep lg:left-0" />
-      {RAIL.map((item, n) => {
+      {SEEN.map((item, n) => {
         const away = n - front;
         return (
           <div key={item.tag} className="absolute left-1/2 top-[93px] lg:left-[42%] w-[250px] origin-top transition-[transform,opacity] duration-700 ease-[cubic-bezier(.3,.9,.3,1)] sm:w-[280px]"

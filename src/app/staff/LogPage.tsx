@@ -81,7 +81,7 @@ export default function LogPage() {
     return (
       <div className="mx-auto max-w-md pt-10 text-center">
         <div>
-          <div className="tag rounded-b-2xl px-6 pb-7 pt-12">
+          <div className="tag rounded-b-2xl px-6 pb-7 pt-8 md:pt-12">
             <p className="text-ink-soft">Write this on the tag</p>
             <p className="stamp mt-1 text-[88px] leading-none">{logged.item.tag}</p>
             <h1 className="shout mt-4 text-xl font-semibold">{logged.item.description}</h1>
@@ -102,9 +102,9 @@ export default function LogPage() {
       <form onSubmit={submit} className="grid max-w-6xl items-start gap-5 lg:grid-cols-[340px_1fr]">
         <div className="space-y-3">
           {/* The tag fills in as they type, so what gets printed is never a surprise. */}
-          <div className="tag rounded-b-xl px-3 pb-4 pt-9">
+          <div className="md:tag md:rounded-b-xl md:px-3 md:pb-4 md:pt-9">
             <PhotoPicker label="Take or choose a photo" photo={photo} onChange={choose} />
-            <div className="px-1 pt-3" aria-hidden="true">
+            <div className="hidden px-1 pt-3 md:block" aria-hidden="true">
               <p className={cx('line-clamp-2 font-display text-xl font-bold leading-snug', !fields.description && 'text-ink-faint/60')}>{fields.description || 'What is it?'}</p>
               <p className="mt-1 text-sm text-ink-soft">{fields.building ? placeName(fields.building) : 'Building'}{fields.specific_location && `, ${fields.specific_location}`}</p>
               <p className="mt-3 flex items-baseline justify-between text-sm text-ink-soft"><span>Tag number</span><span>Given when you save</span></p>
@@ -115,7 +115,7 @@ export default function LogPage() {
           {reading === 'failed' && <Notice tone="info">{readingNote}</Notice>}
           {fields.sensitive && photo && <Notice tone="info">This photo will be deleted because the item shows personal details.</Notice>}
         </div>
-        <div className="panel space-y-4 p-5 sm:p-6">
+        <div className="space-y-4 md:panel md:p-6">
           <ItemFields value={fields} onChange={setFields} categories={categories} buildings={building ? undefined : buildings} />
           {error && <Notice>{error}</Notice>}
           <button className="btn-primary w-full sm:w-auto sm:px-10" disabled={busy || reading === 'busy'}>{busy ? 'Saving' : 'Log item'}</button>

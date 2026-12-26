@@ -36,8 +36,9 @@ export function PhotoPicker({ label, photo, onChange }: { label: string; photo: 
       <label
         htmlFor={id}
         className={cx(
-          'relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl text-center font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link',
-          preview ? 'bg-deep' : 'border-2 border-dashed border-line-strong bg-shelf text-ink hover:border-link hover:bg-link-wash',
+          'relative flex w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl text-center font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link',
+          preview ? 'aspect-[4/3]' : 'aspect-[5/2] md:aspect-[4/3]',
+          preview ? 'bg-deep' : 'border border-line-strong bg-card md:border-2 md:border-dashed md:bg-shelf text-ink hover:border-link hover:bg-link-wash',
         )}
       >
         {preview ? (

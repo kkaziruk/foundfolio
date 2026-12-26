@@ -66,8 +66,8 @@ function ClaimGroup({ claims }: { claims: StaffClaim[] }) {
   const { item } = claims[0];
   return (
     <section className="grid items-start gap-4 lg:grid-cols-[280px_1fr]">
-      <div className="tag flex gap-4 rounded-b-xl px-3 pb-4 pt-8 lg:block">
-        <ItemPicture item={item} className="aspect-[4/3] w-32 shrink-0 rounded lg:w-full [&>span]:hidden" />
+      <div className="flex gap-4 md:tag md:rounded-b-xl md:px-3 md:pb-4 md:pt-8 lg:block">
+        <ItemPicture item={item} className="aspect-[4/3] w-24 self-start md:w-32 md:self-auto shrink-0 rounded lg:w-full [&>span]:hidden" />
         <div className="min-w-0 lg:px-1 lg:pt-3">
           <h2 className="text-lg font-bold leading-snug"><Link className="hover:underline" to={`/admin/${campus.slug}?item=${item.id}`}>{item.description}</Link></h2>
           <p className="text-sm text-ink-soft">{placeName(item.building)}, {item.specific_location}</p>
@@ -91,8 +91,8 @@ function Claim({ claim }: { claim: StaffClaim }) {
   const approved = claim.status === 'approved';
 
   return (
-    <article className="panel flex flex-col p-5">
-      <blockquote className="whitespace-pre-wrap text-pretty font-display text-xl font-semibold leading-snug">“{claim.proof}”</blockquote>
+    <article className="panel flex flex-col p-4 md:p-5">
+      <blockquote className="whitespace-pre-wrap text-pretty font-display text-lg font-semibold leading-snug md:text-xl md:leading-snug">“{claim.proof}”</blockquote>
       <div className="mt-3 text-sm text-ink-soft">
         <h3 className="text-base font-semibold text-ink">{claim.contact_name}</h3>
         <a href={`mailto:${claim.contact_email}`} className="text-link hover:underline">{claim.contact_email}</a><br />
@@ -148,9 +148,9 @@ function Report({ report }: { report: FoundReport }) {
   const dismiss = () => run(async () => { await backend.dismissReport(report.id); toast('Report closed'); await reload(); });
 
   return (
-    <article className="panel grid gap-6 p-4 sm:grid-cols-[280px_1fr] sm:p-5">
+    <article className="md:panel grid gap-4 sm:grid-cols-[280px_1fr] sm:gap-6 md:p-5">
       <div>
-        <ItemPicture className="aspect-[4/3] rounded-md" item={{ photo_url: report.photo_url, description: said, category: fields.category, sensitive: report.ai_sensitive }} />
+        <ItemPicture className="aspect-[16/10] rounded-md sm:aspect-[4/3]" item={{ photo_url: report.photo_url, description: said, category: fields.category, sensitive: report.ai_sensitive }} />
         <p className="mt-2 text-sm text-ink-soft">For {placeName(report.building)}, {formatMoment(report.created_at)}</p>
         {report.note && (!canManage(report.building) || report.note.length > 200) && <p className="mt-1">“{report.note}”</p>}
       </div>
