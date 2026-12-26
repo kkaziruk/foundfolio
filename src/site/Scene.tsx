@@ -113,7 +113,7 @@ function Desk({ step }: { step: number }) {
   const home = [false, step >= 8, step >= 16, false];
   return (
     <div className="flex h-full items-center">
-      <div className="w-full overflow-hidden rounded-xl bg-card text-ink border border-line-strong">
+      <div data-side="staff" className="w-full overflow-hidden rounded-xl bg-card text-ink border border-line-strong">
         <div className="flex items-center justify-between bg-side px-5 py-4 text-on-side"><span className="font-display text-lg font-bold">Main Library</span><span className="rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent">Log item</span></div>
         <ul className="divide-y divide-line">
           {[2, 1, 0, 3].map((n, row) => (

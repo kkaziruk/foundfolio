@@ -6,6 +6,7 @@ import { useLoad } from '../../lib/useLoad';
 import { placeName } from '../../lib/display';
 import { cx, LoadError, Mark, Spinner } from '../../ui';
 import { AccountMenu } from '../AccountMenu';
+import { useSide } from '../../lib/side';
 import { useSession } from '../session';
 
 /** What every staff screen needs. Loaded once and refreshed after each change. */
@@ -29,6 +30,7 @@ export default function StaffLayout() {
   const session = useSession();
   const { campus } = useParams();
   const { pathname } = useLocation();
+  useSide('staff');
   const { data, error, reload } = useLoad(async () => {
     const [buildings, categories, claims, reports] = await Promise.all([backend.buildings(), backend.categories(), backend.claims(), backend.foundReports()]);
     return { buildings, categories, claims, reports };

@@ -8,5 +8,5 @@ export function Mark({ className = 'h-9 w-auto' }: { className?: string }) {
 }
 
 export function Wordmark({ className = 'text-xl' }: { className?: string }) {
-  return <span className={`inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight ${className}`}><Mark className="h-[1.6em] w-auto" />FoundFolio</span>;
+  return <span className={`inline-flex items-center gap-2.5 font-display font-bold tracking-tight ${className}`}><Mark className="h-[1.6em] w-auto" />FoundFolio</span>;
 }

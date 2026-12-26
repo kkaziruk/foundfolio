@@ -29,7 +29,7 @@ export function BigTag({ item, to }: { item: PublicItem; to: string }) {
       <div className="tag grid rounded-b-xl pt-9 md:grid-cols-[440px_1fr]">
         <ItemPicture item={item} className="mx-3 aspect-[16/10] rounded md:mb-4 md:ml-4 md:mr-0 md:aspect-[4/3]" />
         <div className="flex flex-col px-4 pb-5 pt-4 md:px-9 md:pb-8 md:pt-3">
-          <h3 className="text-pretty text-3xl font-extrabold leading-none sm:text-[42px]">{item.description}</h3>
+          <h3 className="shout text-pretty text-3xl sm:text-[42px]">{item.description}</h3>
           <dl className="mt-4 divide-y divide-line-strong border-y border-line-strong">
             {[['Where it is', placeName(item.building)], ['Found', when(item.date_found)], ['Tag', item.tag]].map(([name, value]) => (
               <div key={name} className="flex items-baseline justify-between gap-4 py-2"><dt className="text-ink-soft">{name}</dt><dd className={name === 'Tag' ? 'stamp text-xl' : 'font-semibold first-letter:uppercase'}>{value}</dd></div>

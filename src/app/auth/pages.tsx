@@ -10,9 +10,9 @@ import { homeFor, landingFor, useAuth } from '../session';
 
 const HANGING = [[headphones, 'Main Library'], [umbrella, 'Science Hall'], [backpack, 'Student Center']];
 
-function Frame({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
+function Frame({ title, children, footer, side }: { side?: 'staff'; title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="grid flex-1 bg-shelf md:grid-cols-2">
+    <main data-side={side} className="grid flex-1 bg-shelf text-ink md:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-side text-on-side md:block" aria-hidden="true">
         <p className="shout max-w-md p-10 text-6xl lg:text-7xl">Somebody found it.</p>
         {/* Three things on the rail, waiting to be collected. */}
@@ -108,7 +108,7 @@ export function StaffLogin() {
     );
   }
   return (
-    <Frame title={forgot ? 'Reset your password' : 'Staff sign in'} footer={<>Looking for something you lost? <Link className={lightLink} to="/login">Student sign in</Link></>}>
+    <Frame side="staff" title={forgot ? 'Reset your password' : 'Staff sign in'} footer={<>Looking for something you lost? <Link className={lightLink} to="/login">Student sign in</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Work email">{(id) => <input id={id} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
         {!forgot && <Field label="Password">{(id) => <input id={id} className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>}

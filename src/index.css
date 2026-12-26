@@ -1,10 +1,5 @@
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/sora';
-@import '@fontsource-variable/figtree';
-@import '@fontsource/anton';
 @import '@fontsource-variable/public-sans';
 @import '@fontsource-variable/newsreader';
-@import '@fontsource-variable/rubik';
 @import './themes.css';
 @tailwind base;
 @tailwind components;
@@ -19,7 +14,7 @@
   #root { @apply flex min-h-dvh flex-col; }
   html { font-synthesis: none; }
   body { @apply bg-shelf font-sans text-[15px] leading-normal text-ink antialiased; }
-  h1, h2, h3, .font-display { font-stretch: var(--stretch); letter-spacing: calc(var(--tracking) / 2); }
+  h1, h2, h3, .font-display { letter-spacing: -.0175em; }
   h1, h2, h3 { @apply font-display text-pretty; }
   h1 { @apply text-balance; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-link; }
@@ -28,8 +23,8 @@
 }
 
 @layer components {
-  /* The largest words on a page, in the voice of the theme. */
-  .shout { font-family: var(--font-display); font-weight: var(--weight); letter-spacing: var(--tracking); line-height: var(--leading); text-transform: var(--case); }
+  /* The largest words on a page. */
+  .shout { font-family: var(--font-display); font-weight: 600; letter-spacing: -.035em; line-height: .95; }
   .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:opacity-50; }
   .btn-primary { @apply btn bg-deep text-on-deep hover:bg-deep-soft; }
   .btn-gold { @apply btn bg-accent text-on-accent hover:bg-accent-soft; }
@@ -45,8 +40,8 @@
   /* The same tag on its side, for the search. */
   .tag-wide { @apply bg-card; clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
   @media (min-width: 768px) { .tag-wide { clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); } }
-  /* The number, condensed the way it is printed on a tag. */
-  .stamp { font-stretch: 70%; font-weight: 700; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+  /* The number, spaced the way it is printed on a tag. */
+  .stamp { font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {

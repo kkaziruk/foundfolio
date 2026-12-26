@@ -5,6 +5,7 @@ import type { LostReport, MyClaim } from '../../data/types';
 import { useLoad } from '../../lib/useLoad';
 import { cx, Mark } from '../../ui';
 import { AccountMenu } from '../AccountMenu';
+import { useSide } from '../../lib/side';
 import { useSession } from '../session';
 
 /** What this person is waiting for. Loaded once here, since several screens and the badge use it. */
@@ -21,6 +22,7 @@ export default function StudentLayout() {
   const session = useSession();
   const { campus } = useParams();
   const { pathname } = useLocation();
+  useSide('student');
   const { data, error, loading, reload } = useLoad(async () => {
     const [reports, claims] = await Promise.all([backend.lostReports(), backend.myClaims()]);
     return { reports, claims };

@@ -1,4 +1,4 @@
-// Every color and typeface comes from src/themes.css, so a theme changes in one place.
+// Every color and typeface comes from src/themes.css, which gives each side of the app its own.
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */

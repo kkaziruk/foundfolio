@@ -205,3 +205,12 @@ test('the shelf can be a list, and stays one', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Black over-ear headphones' })).toBeVisible();
 });
+
+test('each side of the app has its own color, and leaving it takes the color away', async ({ page }) => {
+  const side = () => page.evaluate(() => document.documentElement.dataset.side ?? 'front door');
+  expect(await side()).toBe('student');
+  await as(page, 'Front desk');
+  await expect.poll(side).toBe('staff');
+  await page.getByRole('link', { name: 'Demo', exact: true }).click();
+  await expect.poll(side).toBe('front door');
+});

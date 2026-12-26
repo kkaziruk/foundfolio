@@ -8,21 +8,21 @@ import { cx, Field, Mark } from '../../ui';
 import { useSession } from '../session';
 
 const THEMES = [
-  { name: 'Ink and gold', paper: '#101B2D', accent: '#FFC42E' },
-  { name: 'Blue', paper: '#1F66D6', accent: '#F5BC33' },
-  { name: 'Green', paper: '#0B4A38', accent: '#F5BC33' },
-  { name: 'Gold', paper: '#FFC42E', accent: '#101B2D' },
+  { name: 'Navy and gold', paper: '#12233F', accent: '#F6BE3B' },
+  { name: 'Light blue', paper: '#DFEBF8', accent: '#F6BE3B' },
+  { name: 'Green', paper: '#14342A', accent: '#F6BE3B' },
+  { name: 'Gold', paper: '#F6BE3B', accent: '#12233F' },
 ];
 const FONTS = [
-  { name: 'Plain', family: '"Archivo Variable", sans-serif' },
-  { name: 'Serif', family: 'Georgia, "Times New Roman", serif' },
+  { name: 'Serif', family: '"Newsreader Variable", Georgia, serif' },
+  { name: 'Plain', family: '"Public Sans Variable", sans-serif' },
   { name: 'Mono', family: 'ui-monospace, Menlo, Consolas, monospace' },
 ];
 
 /** Dark letters on a light poster, white letters on a dark one, whatever color was picked. */
 function lettering(paper: string) {
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(paper.slice(at, at + 2), 16));
-  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#101B2D' : '#FFFFFF';
+  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#12233F' : '#FFFFFF';
 }
 
 /** A poster for the front desk. The QR code is drawn here, so no other service sees it. */
@@ -37,7 +37,7 @@ export function Flyer() {
   const [qr, setQr] = useState('');
   const url = isDemo ? `${SITE}/login` : `${window.location.origin}/${campus.slug}`;
   useEffect(() => {
-    void QRCode.toDataURL(url, { width: 900, margin: 0, color: { dark: '#101B2D', light: '#FFFFFF' } }).then(setQr);
+    void QRCode.toDataURL(url, { width: 900, margin: 0, color: { dark: '#12233F', light: '#FFFFFF' } }).then(setQr);
   }, [url]);
 
   return (
@@ -66,7 +66,7 @@ export function Flyer() {
 
       <div className="flyer flex aspect-[8.5/11] w-full max-w-[560px] flex-col items-center rounded-lg px-[8%] pb-[6%] pt-[7%] text-center shadow-lift [container-type:size]" style={{ background: colours.paper, color: lettering(colours.paper) }}>
         <p className="text-[3cqh] font-semibold">{building ? placeName(building.name) : campus.name}</p>
-        <p className="mt-[3cqh] text-balance text-[9cqh] font-extrabold leading-none" style={{ fontFamily: font }}>{headline}</p>
+        <p className="mt-[3cqh] text-balance text-[9cqh] font-bold leading-none" style={{ fontFamily: font }}>{headline}</p>
         <p className="mt-[2cqh] text-balance text-[3.2cqh] leading-snug">{line}</p>
         <div className="relative my-auto bg-card px-[3.5cqh] pb-[3.5cqh] pt-[8cqh]" style={{ clipPath: 'polygon(5cqh 0, calc(100% - 5cqh) 0, 100% 5cqh, 100% 100%, 0 100%, 0 5cqh)' }}>
           <span className="absolute left-1/2 top-[2.4cqh] h-[3.2cqh] w-[3.2cqh] -translate-x-1/2 rounded-full" style={{ background: colours.paper, boxShadow: `0 0 0 .7cqh ${colours.accent}` }} />
