@@ -113,6 +113,11 @@ export interface StaffClaim {
   contact_name: string;
   contact_email: string;
   created_at: string;
+  decided_at: string | null;
+  /** When they reported it lost, if that was before the item was logged. */
+  reported_lost_at: string | null;
+  /** How many other items they claimed in the 30 days before. */
+  other_claims: number;
   item: StaffItem;
 }
 
@@ -120,6 +125,8 @@ export interface FoundReport {
   id: string;
   building: string;
   photo_url: string | null;
+  /** What the finder says it is. */
+  description: string | null;
   note: string | null;
   status: 'pending_review' | 'converted' | 'dismissed';
   ai_description: string | null;

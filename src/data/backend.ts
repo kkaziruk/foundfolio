@@ -34,7 +34,7 @@ export interface Backend {
   myClaims(): Promise<T.MyClaim[]>;
   submitClaim(itemId: string, proof: string): Promise<void>;
   withdrawClaim(id: string): Promise<void>;
-  reportFound(photo: File, buildingId: string, note: string): Promise<void>;
+  reportFound(photo: File, buildingId: string, description: string, note: string): Promise<void>;
 
   // Staff
   inventory(query: T.InventoryQuery): Promise<{ items: T.StaffItem[]; total: number }>;
@@ -45,6 +45,8 @@ export interface Backend {
   seekers(itemId: string): Promise<T.Seeker[]>;
   uploadPhoto(photo: File): Promise<string>;
   deletePhoto(url: string): Promise<void>;
+  /** Whether a photo may be sent to an outside service that suggests details. Off unless the site is built with it on. */
+  readsPhotos: boolean;
   suggest(photoUrl: string): Promise<T.Suggestion>;
   logItem(draft: T.ItemDraft): Promise<T.StaffItem>;
   saveItem(id: string, patch: Partial<T.ItemDraft>): Promise<void>;

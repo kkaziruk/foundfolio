@@ -18,11 +18,18 @@ This is FoundFolio, a lost and found for university campuses. Desks log what peo
 
 ## How search works
 
-Keyword search fails at a lost and found because the student and the desk describe the same object differently. Each description is reduced to terms, and families of words count as near matches (`airpods` and `earbuds`, `navy` and `blue`). What the thing is counts for more than its color, a clashing color costs points, and sharing only a color is never a match.
+Keyword search fails at a lost and found because the student and the desk describe the same object differently. FoundFolio works out what a description is about and then compares the parts:
 
-The same score drives two features. Search asks how much of the *query* an item covers. Alerts ask both ways, so a vague report does not match everything.
+- **The thing counts most.** A "MacBook charger" is a charger, and a "backpack with a laptop sleeve" is a backpack.
+- **[A list of about 300 words](src/lib/lexicon.ts)** says which words mean the same thing, which are colors and which are brands. AirPods are earbuds, a rucksack is a backpack, and teal is both a blue and a green.
+- **Slips are put right.** One wrong, missing or swapped letter still finds the item, and so do "air pods" and "ti84".
+- **Whole sentences work.** Words that say nothing about the thing cost little, and details such as a red lanyard lift the right item.
 
-It is written in SQL for the real site and in TypeScript for the demo. Both are tested against [one file of examples](supabase/tests/match_cases.json), so they cannot drift apart. On 20,000 items a search takes under 200 ms in Postgres.
+The same score drives alerts, which compare both ways and are stricter about a second color or brand, so a watch for a red bag is not answered by a black one.
+
+On 120 test searches and 40 watch requests, written without seeing the code, the right item came first in 86 of the 100 searches that had one, against 68 for the simpler version before it, and alerts caught 24 of 25, against 18.
+
+It is written in SQL for the real site and in TypeScript for the demo. Both are tested against [one file of examples](supabase/tests/match_cases.json) and one list of words, so they cannot drift apart. On 20,000 items a search takes under 200 ms in Postgres.
 
 ## How it is built
 
@@ -36,7 +43,7 @@ Screens (React)
 - **The database decides who may do what.** Students cannot read the items table at all. They call functions that return public fields only. Status changes go through functions that also write the history, so an item cannot be handed over without a record of who took it. 100+ tests act as each role and try what it should not be able to do.
 - **Staff access comes from the invitation, not from the browser.** Removing an invitation removes access at once.
 - **Private items keep no photo.** IDs and anything showing personal details are listed without one. Every photo is redrawn in the browser before upload, which drops the location a phone hides in it.
-- **The AI suggests and people decide.** A photo can fill in the description and category. The model must pick from the campus's own categories, it can add a "valuable" or "private" flag but never remove one, and a failed call never loses a report.
+- **Photos stay in the campus's own storage.** The kind of item is worked out from the words staff type, in the browser. Photo suggestions from an outside AI model exist in the code and are off unless someone turns them on.
 
 | | |
 |---|---|
@@ -45,7 +52,7 @@ Screens (React)
 | `src/lib`, `src/ui` | Matching, dates, CSV; shared components and the drawn item art |
 | `src/site` | The public page |
 | `supabase/migrations` | Schema, access rules, search |
-| `supabase/functions` | Photo suggestions, student reports, invitations, pilot requests |
+| `supabase/functions` | Student reports, photo suggestions (off), invitations, pilot requests |
 
 React 18, TypeScript, Vite, Tailwind CSS, Supabase (Postgres, Auth, Storage, Deno edge functions), Vercel.
 

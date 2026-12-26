@@ -14,11 +14,11 @@
 5. Set the function secrets and deploy the functions:
 
    ```bash
-   supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... APP_URL=https://<site> PILOT_NOTIFY_TO=you@example.com MAIL_FROM='FoundFolio <noreply@<domain>>'
+   supabase secrets set RESEND_API_KEY=... APP_URL=https://<site> PILOT_NOTIFY_TO=you@example.com MAIL_FROM='FoundFolio <noreply@<domain>>'
    supabase functions deploy analyze-image submit-found-report invite-staff notify-pilot-request
    ```
 
-   Without `OPENAI_API_KEY` staff type details themselves. Resend sends only the pilot-request emails, and only from a domain verified there. Invitations and password resets are sent by Supabase itself: set its mail server under Authentication > Emails, because the built-in one allows only a few messages an hour.
+   Photo suggestions are off, so no photo is sent to OpenAI. To turn them on, tell the campus first, then set the secrets `PHOTO_SUGGESTIONS=on` and `OPENAI_API_KEY`, and build the site with `VITE_PHOTO_SUGGESTIONS=on`. Resend sends only the pilot-request emails, and only from a domain verified there. Invitations and password resets are sent by Supabase itself: set its mail server under Authentication > Emails, because the built-in one allows only a few messages an hour.
 
 ## Moving the current site to this version
 

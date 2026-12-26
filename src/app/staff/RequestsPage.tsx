@@ -1,12 +1,14 @@
+import { Check, Info } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
 import type { FoundReport, StaffClaim } from '../../data/types';
-import { formatMoment } from '../../lib/dates';
-import { placeName } from '../../lib/display';
+import { formatMoment, toDay } from '../../lib/dates';
+import { placeName, when } from '../../lib/display';
 import { useAction } from '../../lib/useLoad';
 import { Chip, cx, Empty, Field, ItemPicture, Notice, Segmented, useToast } from '../../ui';
 import { useSession } from '../session';
+import { guessCategory } from '../../lib/match';
 import { withCategory, type Fields } from './ItemFields';
 import { PageTitle, useCanManage, useDesk } from './StaffLayout';
 
@@ -96,7 +98,11 @@ function Claim({ claim }: { claim: StaffClaim }) {
         <a href={`mailto:${claim.contact_email}`} className="text-link hover:underline">{claim.contact_email}</a><br />
         {formatMoment(claim.created_at)}
       </div>
-      {approved && <p className="mt-3"><Chip tone="green">Approved, not picked up</Chip></p>}
+      <ul className="mt-2 space-y-1 text-pretty text-sm">
+        {claim.reported_lost_at && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-link" />Reported lost {when(toDay(new Date(claim.reported_lost_at)))}, before it came in</li>}
+        {claim.other_claims >= 2 && <li className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0" />{claim.other_claims} other claims in the past 30 days</li>}
+      </ul>
+      {approved && <p className="mt-3"><Chip tone="green">Approved{claim.decided_at && ` ${when(toDay(new Date(claim.decided_at)))}`}, not picked up</Chip></p>}
       {error && <div className="mt-3"><Notice>{error}</Notice></div>}
       {canManage(claim.item.building) && (
         <div className="mt-auto space-y-2 pt-4">
@@ -121,9 +127,14 @@ function Report({ report }: { report: FoundReport }) {
   const navigate = useNavigate();
   const { categories, reload } = useDesk();
   const { busy, error, run } = useAction();
-  const [fields, setFields] = useState<Fields>({
-    description: report.ai_description ?? '', category: categories.some((c) => c.name === report.ai_category) ? report.ai_category! : '', building: report.building,
-    specific_location: (report.note ?? '').slice(0, 200), date_found: '', additional_notes: null, sensitive: report.ai_sensitive, is_high_value: report.ai_high_value,
+  const said = report.description ?? report.ai_description ?? '';
+  const [fields, setFields] = useState<Fields>(() => {
+    const category = categories.some((c) => c.name === report.ai_category) ? report.ai_category! : guessCategory(said, categories);
+    const flags = withCategory({} as Fields, category, categories);
+    return {
+      description: said, category, building: report.building, specific_location: (report.note ?? '').slice(0, 200), date_found: '', additional_notes: null,
+      sensitive: flags.sensitive || report.ai_sensitive, is_high_value: flags.is_high_value || report.ai_high_value,
+    };
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -139,7 +150,7 @@ function Report({ report }: { report: FoundReport }) {
   return (
     <article className="panel grid gap-6 p-4 sm:grid-cols-[280px_1fr] sm:p-5">
       <div>
-        <ItemPicture className="aspect-[4/3] rounded-md" item={{ photo_url: report.photo_url, description: report.ai_description ?? '', category: report.ai_category ?? '', sensitive: report.ai_sensitive }} />
+        <ItemPicture className="aspect-[4/3] rounded-md" item={{ photo_url: report.photo_url, description: said, category: fields.category, sensitive: report.ai_sensitive }} />
         <p className="mt-2 text-sm text-ink-soft">For {placeName(report.building)}, {formatMoment(report.created_at)}</p>
         {report.note && (!canManage(report.building) || report.note.length > 200) && <p className="mt-1">“{report.note}”</p>}
       </div>

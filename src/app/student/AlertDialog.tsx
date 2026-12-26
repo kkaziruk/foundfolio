@@ -44,7 +44,7 @@ export function AlertDialog({ description = '', category = '', onClose, onSaved 
         </Field>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>Start watching</button>
-        <p className="text-center text-sm text-ink-soft">Staff see what you lost, not your name.</p>
+        <p className="text-center text-sm text-ink-soft">Staff see what you lost. They see your name only if you claim something.</p>
       </form>
     </Dialog>
   );

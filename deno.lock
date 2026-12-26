@@ -73,8 +73,8 @@
     "packageJson": {
       "dependencies": [
         "npm:@eslint/js@^9.9.1",
-        "npm:@fontsource-variable/figtree@6",
-        "npm:@fontsource-variable/gabarito@6",
+        "npm:@fontsource-variable/newsreader@6",
+        "npm:@fontsource-variable/public-sans@6",
         "npm:@playwright/test@^1.66.1",
         "npm:@supabase/supabase-js@^2.57.4",
         "npm:@types/node@^22.20.8",

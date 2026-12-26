@@ -32,6 +32,7 @@ serve(async (req) => {
     building_id: buildingId,
     reported_by_user_id: caller.id,
     photo_url: photoUrl,
+    description: text(body.description, 300) || null,
     note: text(body.note, 500) || null,
   }).select("id").single();
   if (error) throw error;

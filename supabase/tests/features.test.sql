@@ -1,20 +1,21 @@
 -- Search, alerts, claims, hand-over, history and insights.
-CREATE TEMP TABLE cases AS SELECT * FROM jsonb_to_recordset(:'cases'::jsonb) AS c(why text, query text, item text, coverage real);
-SELECT test.ok(abs(private.coverage(private.terms(query), private.terms(item)) - coverage) < 0.01, 'match: ' || why,
-               private.coverage(private.terms(query), private.terms(item)) || ' vs ' || coverage) FROM cases;
+CREATE TEMP TABLE cases AS SELECT c.*, a.terms AS q, a.kinds AS qk, b.terms AS d, b.kinds AS dk, private.coverage(a.terms, a.kinds, b.terms, b.kinds) AS got
+  FROM jsonb_to_recordset(:'cases'::jsonb) AS c(why text, query text, item text, category text, coverage real),
+       private.describe(c.query) a, private.describe(c.item, c.category) b;
+SELECT test.ok(abs(got - coverage) < 0.01, 'match: ' || why, got || ' vs ' || coverage) FROM cases;
 
 -- search_items scores in bulk; it must agree with private.coverage item by item.
 INSERT INTO items (description, category, building, specific_location, date_found, campus_slug)
-SELECT DISTINCT item, 'Parity', 'Hesburgh Library', 'x', current_date, 'nd' FROM cases;
+SELECT DISTINCT item, category, 'Parity', 'x', current_date, 'nd' FROM cases;
 GRANT SELECT ON cases TO authenticated;
 SELECT test.become('student');
-SELECT test.ok(bool_and(abs(coalesce(r.score, 0) - private.coverage(private.terms(c.query), private.terms(i.item || ' Parity'))) < 0.001),
-               'bulk search agrees with the item-by-item score, all ' || count(*) || ' pairs')
-FROM cases c CROSS JOIN (SELECT DISTINCT item FROM cases) i
-LEFT JOIN LATERAL (SELECT * FROM search_items(c.query, 'Parity')) r ON r.description = i.item
-WHERE private.terms(c.query) <> '{}'
-  AND (r.score IS NOT NULL OR private.coverage(private.terms(c.query), private.terms(i.item || ' Parity')) >= 0.15);
-RESET ROLE; DELETE FROM items WHERE category = 'Parity'; DELETE FROM item_events;
+SELECT test.ok(bool_and(abs(coalesce(r.score, 0) - s.score) < 0.001), 'bulk search agrees with the item-by-item score, all ' || count(*) || ' pairs',
+               string_agg(c.query || ' / ' || i.item || ': ' || coalesce(r.score, 0) || ' vs ' || s.score, '; ') FILTER (WHERE abs(coalesce(r.score, 0) - s.score) >= 0.001))
+FROM cases c CROSS JOIN (SELECT DISTINCT item, category, d, dk FROM cases) i
+CROSS JOIN LATERAL (SELECT private.coverage(c.q, c.qk, i.d, i.dk) AS score) s
+LEFT JOIN LATERAL (SELECT * FROM search_items(c.query, NULL, 'Parity')) r ON r.description = i.item
+WHERE c.q <> '{}' AND (r.score IS NOT NULL OR s.score >= 0.15);
+RESET ROLE; DELETE FROM items WHERE building = 'Parity'; DELETE FROM item_events;
 INSERT INTO item_events (item_id, campus_slug, kind) SELECT id, campus_slug, 'logged' FROM items;
 
 SELECT test.become('student');
@@ -67,7 +68,44 @@ SELECT test.ok((SELECT string_agg(status, ',' ORDER BY contact_email) FROM claim
 SELECT undo_hand_over(md5('i:pack')::uuid);
 SELECT test.ok((SELECT status FROM items WHERE id = md5('i:pack')::uuid) = 'available', 'a mistaken hand-over can be undone');
 
+-- What a claim tells staff, and what a hand-over settles
+INSERT INTO items (description, category, building, specific_location, date_found, campus_slug)
+VALUES ('Green umbrella', 'Umbrella', 'Hesburgh Library', 'x', current_date, 'nd');
+SELECT test.become('student');
+SELECT create_lost_report('Purple umbrella', 'Umbrella', '', current_date - 1);
+RESET ROLE; UPDATE lost_reports SET created_at = now() - interval '1 day' WHERE description = 'Purple umbrella';
+SELECT test.become('manager');
+INSERT INTO items (description, category, building, specific_location, date_found, campus_slug)
+VALUES ('Purple umbrella', 'Umbrella', 'Hesburgh Library', 'x', current_date, 'nd');
+RESET ROLE;
+CREATE TEMP TABLE brolly AS SELECT id FROM items WHERE description = 'Purple umbrella';
+GRANT SELECT ON brolly TO authenticated;
+SELECT test.become('student');
+SELECT submit_claim((SELECT id FROM brolly), 'It has a wooden handle with a dent');
+SELECT test.become('other');
+SELECT submit_claim((SELECT id FROM brolly), 'It is purple and I want it');
+SELECT test.become('manager');
+SELECT test.ok((SELECT reported_lost_at IS NOT NULL AND other_claims = 1 FROM claims WHERE item_id = (SELECT id FROM brolly) AND contact_email = 'sam@nd.example'),
+               'staff see that the claimant reported it lost before it was logged, and their other claims');
+SELECT test.ok((SELECT reported_lost_at IS NULL FROM claims WHERE item_id = (SELECT id FROM brolly) AND contact_email = 'ola@nd.example'), 'and that the other claimant did not');
+SELECT hand_over_item((SELECT id FROM brolly), 'Sam Student', 'SAM@nd.example');
+SELECT test.ok((SELECT string_agg(status, ',' ORDER BY contact_email) FROM claims WHERE item_id = (SELECT id FROM brolly)) = 'declined,collected',
+               'a hand-over at the desk settles the owner''s own claim');
+RESET ROLE;
+SELECT test.ok((SELECT status FROM lost_reports WHERE description = 'Purple umbrella') = 'closed', 'and stops the watch for it');
+SELECT test.become('manager');
+SELECT undo_hand_over((SELECT id FROM brolly));
+SELECT test.ok((SELECT bool_and(status = 'pending' AND staff_note IS NULL) FROM claims WHERE item_id = (SELECT id FROM brolly)), 'undoing it opens the claims again');
+SELECT decide_claim((SELECT id FROM claims WHERE item_id = (SELECT id FROM brolly) AND contact_email = 'ola@nd.example'), false);
+SELECT test.become('other');
+SELECT submit_claim((SELECT id FROM brolly), 'Second guess: a metal handle');
+SELECT test.become('manager');
+SELECT decide_claim((SELECT id FROM claims WHERE status = 'pending' AND item_id = (SELECT id FROM brolly) AND contact_email = 'ola@nd.example'), false);
+SELECT test.become('other');
+SELECT test.cannot($$SELECT submit_claim((SELECT id FROM brolly), 'Third guess: a plastic handle')$$, 'student keep guessing at the proof');
+
 -- History
+SELECT test.become('manager');
 UPDATE items SET additional_notes = 'Torn strap' WHERE id = md5('i:pack')::uuid;
 UPDATE items SET building = 'NDPD', specific_location = 'Locker 4' WHERE id = md5('i:pack')::uuid;
 SELECT test.ok((SELECT string_agg(kind, ',' ORDER BY id) FROM item_events WHERE item_id = md5('i:pack')::uuid)

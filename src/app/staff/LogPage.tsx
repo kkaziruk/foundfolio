@@ -40,7 +40,7 @@ export default function LogPage() {
   const choose = async (file: File | null) => {
     setPhoto(file);
     discard();
-    if (!file) return setReading('');
+    if (!file || !backend.readsPhotos) return setReading('');
     setReading('busy');
     try {
       const url = await backend.uploadPhoto(file);

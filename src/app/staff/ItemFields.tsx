@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { PICTURED } from '../../data/kinds';
 import type { Building, Category, ItemDraft } from '../../data/types';
 import { toDay } from '../../lib/dates';
 import { placeName } from '../../lib/display';
+import { guessCategory } from '../../lib/match';
 import { cx, Field } from '../../ui';
 
 export type Fields = Omit<ItemDraft, 'photo_url'>;
@@ -21,10 +23,18 @@ export function ItemFields({ value, onChange, buildings, categories, narrow }: {
   narrow?: boolean;
 }) {
   const set = (patch: Partial<Fields>) => onChange({ ...value, ...patch });
+  /** The kind worked out from the words. It follows them until someone chooses a kind. */
+  const guessed = useRef('');
+  const describe = (description: string) => {
+    const guess = guessCategory(description, categories);
+    if (!guess || guess === value.category || (value.category && value.category !== guessed.current)) return set({ description });
+    guessed.current = guess;
+    onChange(withCategory({ ...value, description }, guess, categories));
+  };
   return (
     <div className="space-y-4">
       <Field label="Description" hint="Students see this. Leave out marks and contents.">
-        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black over-ear headphones" />}
+        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => describe(e.target.value)} placeholder="Black over-ear headphones" />}
       </Field>
       <div role="group" aria-label="Common kinds" className={cx('-mx-1 grid grid-cols-4 gap-1', !narrow && 'sm:grid-cols-8')}>
         {PICTURED.filter(([name]) => categories.some((c) => c.name === name)).slice(0, 8).map(([name, label, picture]) => (

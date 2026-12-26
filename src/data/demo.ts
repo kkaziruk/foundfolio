@@ -1,5 +1,5 @@
 import { addDays, daysBetween, toDay } from '../lib/dates';
-import { ALERT_FLOOR, coverage, likeness, SEARCH_FLOOR, terms } from '../lib/match';
+import { ALERT_FLOOR, coverage, describe, GOOD_MATCH, likeness, SEARCH_FLOOR } from '../lib/match';
 import type { Backend } from './backend';
 import { BUILDINGS, CATEGORIES, photoOf, seedItems, type SeedItem } from './demoSeed';
 import type * as T from './types';
@@ -11,7 +11,7 @@ import type * as T from './types';
  */
 
 type DemoRole = T.Role;
-interface Lost { id: string; mine: boolean; draft: T.LostReportDraft; status: 'open' | 'closed' }
+interface Lost { id: string; mine: boolean; draft: T.LostReportDraft; status: 'open' | 'closed'; at: string }
 interface Claim extends Omit<T.StaffClaim, 'item'> { itemId: string; mine: boolean }
 
 const wait = () => new Promise((r) => setTimeout(r, 120));
@@ -62,38 +62,40 @@ export function demoBackend(today = toDay()): DemoBackend {
     if (!item) throw new Error('That item no longer exists.');
     return item;
   };
-  const itemTerms = (i: T.StaffItem) => terms(`${i.description} ${i.category}`);
+  const described = (i: T.StaffItem) => describe(i.description, i.category);
   const toPublic = (i: T.StaffItem, score = 0): T.PublicItem => ({
     id: i.id, tag: i.tag, description: i.description, category: i.category, building: i.building, date_found: i.date_found,
     photo_url: i.sensitive ? null : i.photo_url, sensitive: i.sensitive, status: i.status, score,
   });
 
   const lost: Lost[] = [
-    { id: id(), mine: true, status: 'open', draft: { description: 'Black over-ear headphones', category: 'Headphones / Earbuds', last_seen: 'Main Library, third floor', lost_on: addDays(today, -3) } },
-    { id: id(), mine: false, status: 'open', draft: { description: 'Blue metal water bottle', category: 'Water Bottle', last_seen: 'Rec Center', lost_on: addDays(today, -2) } },
+    { id: id(), mine: true, status: 'open', at: now(), draft: { description: 'Black over-ear headphones', category: 'Headphones / Earbuds', last_seen: 'Main Library, third floor', lost_on: addDays(today, -3) } },
+    { id: id(), mine: false, status: 'open', at: now(), draft: { description: 'Blue metal water bottle', category: 'Water Bottle', last_seen: 'Rec Center', lost_on: addDays(today, -2) } },
   ];
   const seen = new Map<string, 'seen' | 'dismissed'>();
   const matchesFor = (l: Lost) =>
     items
       .filter((i) => i.status === 'available' && i.date_found >= addDays(l.draft.lost_on, -1) && seen.get(`${l.id}/${i.id}`) !== 'dismissed')
-      .map((i) => ({ item: i, score: likeness(terms(`${l.draft.description} ${l.draft.category}`), itemTerms(i)) }))
+      .map((i) => ({ item: i, score: likeness(describe(l.draft.description, l.draft.category), described(i)) }))
       .filter((m) => m.score >= ALERT_FLOOR)
       .sort((a, b) => b.score - a.score);
 
   const claims: Claim[] = [
     {
       id: id(), itemId: 'item-wallet', mine: false, status: 'pending', staff_note: null, contact_name: 'Priya Patel', contact_email: 'priya@lakeside.edu',
-      proof: 'There is a photo booth strip behind the cards and a punch card for Lakeside Coffee with six stamps.', created_at: new Date(Date.now() - 5 * 3_600_000).toISOString(),
+      proof: 'There is a photo booth strip behind the cards and a punch card for Lakeside Coffee with six stamps.',
+      decided_at: null, reported_lost_at: new Date(Date.now() - 30 * 3_600_000).toISOString(), other_claims: 0, created_at: new Date(Date.now() - 5 * 3_600_000).toISOString(),
     },
     {
       id: id(), itemId: 'item-wallet', mine: false, status: 'pending', staff_note: null, contact_name: 'Chris Doyle', contact_email: 'chris@lakeside.edu',
-      proof: 'Brown wallet, I lost it this week.', created_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+      proof: 'Brown wallet, I lost it this week.',
+      decided_at: null, reported_lost_at: null, other_claims: 3, created_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
     },
   ];
   const reports: T.FoundReport[] = [
     {
-      id: id(), building: 'Main Library', photo_url: photoOf('scarf'), note: 'It was on a chair by the printers.', status: 'pending_review', ai_description: 'Grey scarf with fringe',
-      ai_category: 'Clothing', ai_high_value: false, ai_sensitive: false, created_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
+      id: id(), building: 'Main Library', photo_url: photoOf('scarf'), description: 'Grey scarf with fringe', note: 'On a chair by the printers', status: 'pending_review', ai_description: null,
+      ai_category: null, ai_high_value: false, ai_sensitive: false, created_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
     },
   ];
   const unmet = new Map([['retainer case', 9], ['ti-84 cover', 6], ['airpod left', 5], ['blue raincoat', 3]]);
@@ -152,16 +154,16 @@ export function demoBackend(today = toDay()): DemoBackend {
 
     async search(q, submitted) {
       await wait();
-      const asked = terms(q.text);
+      const asked = describe(q.text);
       const tag = q.text.replace(/[^0-9a-z]/gi, '').toUpperCase();
       const pool = items.filter((i) => i.status === 'available' && (!q.category || i.category === q.category) && (!q.building || i.building === q.building));
       const newest = (a: T.PublicItem, b: T.PublicItem) => b.date_found.localeCompare(a.date_found);
-      if (asked.length === 0) return pool.map((i) => toPublic(i)).sort(newest);
+      if (asked.terms.length === 0) return pool.map((i) => toPublic(i)).sort(newest);
       const found = pool
-        .map((i) => toPublic(i, i.tag === tag ? 2 : coverage(asked, itemTerms(i))))
+        .map((i) => toPublic(i, i.tag === tag ? 2 : coverage(asked, described(i))))
         .filter((i) => i.score >= SEARCH_FLOOR)
         .sort((a, b) => b.score - a.score || newest(a, b));
-      if (submitted && found.length === 0) unmet.set(q.text.trim().toLowerCase(), (unmet.get(q.text.trim().toLowerCase()) ?? 0) + 1);
+      if (submitted && !found.some((i) => i.score >= GOOD_MATCH)) unmet.set(q.text.trim().toLowerCase(), (unmet.get(q.text.trim().toLowerCase()) ?? 0) + 1);
       return found;
     },
     async item(itemId) {
@@ -175,7 +177,7 @@ export function demoBackend(today = toDay()): DemoBackend {
       })),
     async addLostReport(draft) {
       if (draft.description.trim().length < 3) throw new Error('Describe what you lost.');
-      lost.unshift({ id: id(), mine: true, status: 'open', draft });
+      lost.unshift({ id: id(), mine: true, status: 'open', at: now(), draft });
     },
     async closeLostReport(reportId) {
       const report = lost.find((l) => l.id === reportId);
@@ -192,19 +194,25 @@ export function demoBackend(today = toDay()): DemoBackend {
       if (claims.some((c) => c.mine && c.itemId === itemId && (c.status === 'pending' || c.status === 'approved'))) {
         throw new Error('You already have a claim on this item');
       }
+      if (claims.filter((c) => c.mine && c.itemId === itemId && c.status === 'declined').length >= 2) {
+        throw new Error('The desk could not confirm two claims on this item. Please visit the desk.');
+      }
+      const item = find(itemId);
+      const report = lost.find((l) => l.mine && l.at < item.created_at && matchesFor(l).some((m) => m.item.id === itemId));
       claims.unshift({
         id: id(), itemId, mine: true, status: 'pending', proof: proof.trim(), staff_note: null,
-        contact_name: PEOPLE.student.name, contact_email: PEOPLE.student.email, created_at: now(),
+        contact_name: PEOPLE.student.name, contact_email: PEOPLE.student.email, created_at: now(), decided_at: null,
+        reported_lost_at: report?.at ?? null, other_claims: claims.filter((c) => c.mine && c.itemId !== itemId && c.status !== 'withdrawn').length,
       });
     },
     async withdrawClaim(claimId) {
       const claim = claims.find((c) => c.id === claimId);
       if (claim) claim.status = 'withdrawn';
     },
-    async reportFound(photo, buildingId, note) {
+    async reportFound(photo, buildingId, description, note) {
       await wait();
       reports.unshift({
-        id: id(), building: buildings.find((b) => b.id === buildingId)?.name ?? '', photo_url: URL.createObjectURL(photo), note: note || null,
+        id: id(), building: buildings.find((b) => b.id === buildingId)?.name ?? '', photo_url: URL.createObjectURL(photo), description, note: note || null,
         status: 'pending_review', ai_description: null, ai_category: null, ai_high_value: false, ai_sensitive: false, created_at: now(),
       });
     },
@@ -233,6 +241,7 @@ export function demoBackend(today = toDay()): DemoBackend {
     async deletePhoto(url) {
       URL.revokeObjectURL(url);
     },
+    readsPhotos: false,
     async suggest() {
       throw new Error('Photo suggestions are off in the demo. Fill in the details yourself.');
     },
@@ -272,16 +281,26 @@ export function demoBackend(today = toDay()): DemoBackend {
       manage(item.building);
       if (item.status !== 'available') throw new Error('That item has already been handed over');
       if (name.trim().length < 2) throw new Error('Enter the name of the person picking it up');
-      pickups.set(itemId, { owner_name: name.trim(), owner_email: email.trim().toLowerCase(), created_at: now() });
+      const at = now();
+      const owner = email.trim().toLowerCase();
+      const open = claims.filter((c) => c.itemId === itemId && (c.status === 'pending' || c.status === 'approved'));
+      // Someone may walk in without mentioning their claim. It is still theirs.
+      const own = open.find((c) => (claimId ? c.id === claimId : c.contact_email === owner));
+      if (own?.mine) lost.forEach((l) => { if (l.mine && matchesFor(l).some((m) => m.item.id === itemId)) l.status = 'closed'; });
+      pickups.set(itemId, { owner_name: name.trim(), owner_email: owner, created_at: at });
       update(itemId, { status: 'picked_up' });
       record(itemId, 'handed_over');
-      claims.filter((c) => c.itemId === itemId && (c.status === 'pending' || c.status === 'approved')).forEach((c) => {
-        c.status = c.id === claimId ? 'collected' : 'declined';
-        if (c.id !== claimId) c.staff_note = 'Someone else picked this up.';
+      open.forEach((c) => {
+        c.status = c === own ? 'collected' : 'declined';
+        c.decided_at = at;
+        if (c !== own) c.staff_note = 'Someone else picked this up.';
       });
     },
     async undoHandOver(itemId) {
       manage(find(itemId).building);
+      const at = pickups.get(itemId)?.created_at;
+      claims.filter((c) => c.itemId === itemId && c.decided_at === at && (c.status === 'collected' || c.status === 'declined'))
+        .forEach((c) => Object.assign(c, { status: 'pending', staff_note: null, decided_at: null }));
       pickups.delete(itemId);
       update(itemId, { status: 'available' });
       record(itemId, 'returned_to_desk');
@@ -297,6 +316,7 @@ export function demoBackend(today = toDay()): DemoBackend {
       }
       claim.status = approve ? 'approved' : 'declined';
       claim.staff_note = note.trim() || null;
+      claim.decided_at = now();
     },
     foundReports: async () => reports.filter((r) => inScope(r.building)).map((r) => ({ ...r })),
     async acceptReport(report, draft) {

@@ -65,8 +65,13 @@ export function isOwnPhoto(url: string, campus: string, supabaseUrl: string): bo
   return !path.includes("..") && (path.startsWith(`${campus}/items/`) || path.startsWith(`found-reports/${campus}/`));
 }
 
-/** Asks the model about a photo. Returns null on any failure: a suggestion is never required. */
+/**
+ * Asks the model about a photo. Returns null on any failure: a suggestion is never required.
+ * Off unless the secret PHOTO_SUGGESTIONS is "on", so no photo leaves the campus's own
+ * storage by accident. Tell campuses before turning it on.
+ */
 export async function describePhoto(db: SupabaseClient, photoUrl: string, campus: Caller["campus"]): Promise<Suggestion | null> {
+  if (Deno.env.get("PHOTO_SUGGESTIONS") !== "on") return null;
   try {
     const { data } = await db.from("categories").select("name, is_high_value, is_sensitive").eq("campus_slug", campus);
     const categories = (data ?? []) as Category[];

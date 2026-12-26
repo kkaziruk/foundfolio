@@ -98,6 +98,7 @@ test('a found item goes from photo to shelf', async ({ page }) => {
   const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   await page.getByLabel('Take or choose a photo').setInputFiles({ name: 'hat.png', mimeType: 'image/png', buffer: Buffer.from(pixel, 'base64') });
   await expect(page.getByAltText('Your photo')).toBeVisible();
+  await page.getByLabel('What is it?').fill('Blue bucket hat');
   await page.getByLabel('Which desk are you taking it to?').selectOption('Main Library');
   await page.getByLabel(/Where was it/).fill('Under a bench');
   await page.getByRole('button', { name: 'Send photo' }).click();
@@ -107,8 +108,9 @@ test('a found item goes from photo to shelf', async ({ page }) => {
   await tab(page, /Requests/);
   await page.getByRole('button', { name: /Coming to the desk/ }).click();
   const report = page.getByRole('article').filter({ has: page.locator('input[value="Under a bench"]') });
-  await report.getByLabel('Description').fill('Blue bucket hat');
-  await report.getByLabel('Kind of item').selectOption('Clothing');
+  // The finder's words are filled in, and the kind follows from them.
+  await expect(report.getByLabel('Description')).toHaveValue('Blue bucket hat');
+  await expect(report.getByLabel('Kind of item')).toHaveValue('Clothing');
   await report.getByRole('button', { name: 'It arrived, log it' }).click();
   // The new item opens, so its number can go on the tag.
   await expect(page.getByRole('dialog', { name: 'Item' })).toBeVisible();

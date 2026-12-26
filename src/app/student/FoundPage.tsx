@@ -15,6 +15,7 @@ export default function FoundPage() {
   const { busy, error, run, setError } = useAction();
   const [photo, setPhoto] = useState<File | null>(null);
   const [building, setBuilding] = useState('');
+  const [description, setDescription] = useState('');
   const [note, setNote] = useState('');
   const [done, setDone] = useState(false);
   const place = buildings.find((b) => b.id === building);
@@ -22,10 +23,11 @@ export default function FoundPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!photo) return setError('Add a photo so the desk knows what to expect.');
-    if (await run(() => backend.reportFound(photo, building, note.trim()))) setDone(true);
+    if (await run(() => backend.reportFound(photo, building, description.trim(), note.trim()))) setDone(true);
   };
   const again = () => {
     setPhoto(null);
+    setDescription('');
     setNote('');
     setDone(false);
   };
@@ -49,6 +51,9 @@ export default function FoundPage() {
       <form onSubmit={submit} className="tag mt-6 grid items-start gap-6 rounded-b-xl px-4 pb-5 pt-10 md:grid-cols-2 md:px-6 md:pb-6">
         <PhotoPicker label="Take or choose a photo" photo={photo} onChange={setPhoto} />
         <div className="space-y-5">
+        <Field label="What is it?">
+          {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Grey scarf" />}
+        </Field>
         <Field label="Which desk are you taking it to?">
           {(id) => (
             <select id={id} className="input" required value={building} onChange={(e) => setBuilding(e.target.value)}>

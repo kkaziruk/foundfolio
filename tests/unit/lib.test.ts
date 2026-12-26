@@ -1,16 +1,31 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import cases from '../../supabase/tests/match_cases.json';
 import { toCsv } from '../../src/lib/csv';
 import { addDays, daysBetween, formatDay, formatHours, toDay } from '../../src/lib/dates';
 import { when } from '../../src/lib/display';
-import { coverage, terms } from '../../src/lib/match';
+import { LEXICON, NOT_SLIPS, PHRASES } from '../../src/lib/lexicon';
+import { coverage, describe as read, guessCategory } from '../../src/lib/match';
+import { CATEGORIES } from '../../src/data/demoSeed';
 import { axis, byWeek } from '../../src/ui/TrendChart';
 
 describe('matching', () => {
   // The database runs the same file, so both sides of the product rank alike.
-  it.each(cases)('$why', ({ query, item, coverage: expected }) => {
-    expect(coverage(terms(query), terms(item))).toBeCloseTo(expected, 2);
+  it.each(cases)('$why', ({ query, item, category, coverage: expected }) => {
+    expect(coverage(read(query), read(item, category))).toBeCloseTo(expected, 2);
   });
+
+  it('knows the same words as the database', () => {
+    const sql = readFileSync('supabase/migrations/20261226010000_search_alerts_claims.sql', 'utf8');
+    expect(sql).toContain(`$lexicon$${LEXICON.join('\n')}$lexicon$`);
+    expect(sql).toContain(`$phrases$${PHRASES.join('\n')}$phrases$`);
+    expect(sql).toContain(`'${[...NOT_SLIPS].join(' ')}'`);
+  });
+
+  it.each([
+    ['White AirPods case', 'Headphones / Earbuds'], ['MacBook charger', 'Charger / Cable'], ['Red wool scarf', 'Clothing'], ['Visa debit card', 'ID Card'],
+    ['Silver ring', 'Jewelry / Watch'], ['Black bag', 'Backpack'], ['Something odd', ''],
+  ])('files "%s" under "%s"', (words, category) => expect(guessCategory(words, CATEGORIES)).toBe(category));
 });
 
 describe('dates', () => {

@@ -69,4 +69,26 @@ describe('demo campus', () => {
     expect((await demo.history('item-0')).map((e) => e.kind)).toEqual(['returned_to_desk', 'handed_over', 'logged']);
     expect((await demo.staffItem('item-0'))?.status).toBe('available');
   });
+
+  it('settles a claim when its owner walks in, and opens it again on undo', async () => {
+    await demo.submitClaim(wallet, 'My library card is behind the coins');
+    demo.become('building_manager');
+    await demo.handOver(wallet, 'Sam Rivera', 'SAM@lakeside.edu');
+    const settled = (await demo.claims()).filter((c) => c.item.id === wallet);
+    expect(settled.map((c) => [c.contact_name, c.status])).toContainEqual(['Sam Rivera', 'collected']);
+    await demo.undoHandOver(wallet);
+    expect((await demo.claims()).filter((c) => c.item.id === wallet).every((c) => c.status === 'pending' && !c.staff_note)).toBe(true);
+  });
+
+  it('stops a student from guessing at the proof', async () => {
+    for (const proof of ['It has cards in it', 'It has coins in it']) {
+      demo.become('student');
+      await demo.submitClaim(wallet, proof);
+      demo.become('building_manager');
+      const mine = (await demo.claims()).find((c) => c.contact_name === 'Sam Rivera' && c.status === 'pending')!;
+      await demo.decideClaim(mine.id, false, '');
+    }
+    demo.become('student');
+    await expect(demo.submitClaim(wallet, 'It has a zip on it')).rejects.toThrow('visit the desk');
+  });
 });

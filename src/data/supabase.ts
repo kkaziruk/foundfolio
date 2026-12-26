@@ -176,9 +176,9 @@ export function supabaseBackend(url: string, key: string): Backend {
       await rpc('submit_claim', { p_item: item, p_proof: proof });
     },
     withdrawClaim: (id) => rpc('withdraw_claim', { p_claim: id }),
-    async reportFound(photo, buildingId, note) {
+    async reportFound(photo, buildingId, description, note) {
       const photoUrl = await upload(photo, `found-reports/${me().campus.slug}`);
-      await call('submit-found-report', { building_id: buildingId, photo_url: photoUrl, note });
+      await call('submit-found-report', { building_id: buildingId, photo_url: photoUrl, description, note });
     },
 
     async inventory({ view, building, text, page }) {
@@ -213,6 +213,7 @@ export function supabaseBackend(url: string, key: string): Backend {
     seekers: (id) => rpc('people_looking_for', { p_item: id }),
     uploadPhoto: (photo) => upload(photo, `${me().campus.slug}/items`),
     deletePhoto: (photoUrl) => removePhotos([photoUrl]),
+    readsPhotos: import.meta.env.VITE_PHOTO_SUGGESTIONS === 'on',
     suggest: (photoUrl) => call('analyze-image', { imageUrl: photoUrl }),
     async logItem(draft) {
       const row = { ...draft, campus_slug: me().campus.slug, logged_by_name: me().name };
@@ -234,14 +235,14 @@ export function supabaseBackend(url: string, key: string): Backend {
     claims: async () =>
       take(
         await db.from('claims')
-          .select(`id, status, proof, staff_note, contact_name, contact_email, created_at, item:items(${STAFF_COLUMNS})`)
+          .select(`id, status, proof, staff_note, contact_name, contact_email, created_at, decided_at, reported_lost_at, other_claims, item:items(${STAFF_COLUMNS})`)
           .eq('campus_slug', me().campus.slug).neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(200),
       ),
     decideClaim: (id, approve, note) => rpc('decide_claim', { p_claim: id, p_approve: approve, p_note: note }),
     async foundReports() {
       const rows = take<(Omit<T.FoundReport, 'building'> & { building: { name: string } | null })[]>(
         await db.from('found_item_reports')
-          .select('id, photo_url, note, status, ai_description, ai_category, ai_high_value, ai_sensitive, created_at, building:buildings(name)')
+          .select('id, photo_url, description, note, status, ai_description, ai_category, ai_high_value, ai_sensitive, created_at, building:buildings(name)')
           .eq('campus_slug', me().campus.slug).order('created_at', { ascending: false }).limit(200),
       );
       return rows.map((r) => ({ ...r, building: r.building?.name ?? 'Unknown building' }));
