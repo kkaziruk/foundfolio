@@ -28,6 +28,12 @@ export interface Item {
   updated_at: string;
 }
 
+/** The columns students may see. Staff-only fields such as notes are left out. */
+export type StudentItem = Pick<
+  Item,
+  'id' | 'photo_url' | 'description' | 'category' | 'building' | 'date_found' | 'status' | 'campus_slug'
+>;
+
 /* =======================
    Pickups
    ======================= */

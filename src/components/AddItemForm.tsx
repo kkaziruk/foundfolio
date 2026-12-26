@@ -85,136 +85,6 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-/**
- * SnapPager (Option A)
- * - No horizontal scrolling. We move pages with translateX.
- * - Pointer capture keeps the gesture from being stolen by children.
- * - touchAction: pan-y so vertical scroll inside pages still works.
- * - overflow-hidden ensures nothing can "spill" outside the viewport.
- */
-function SnapPager({
-  step,
-  setStep,
-  children,
-}: {
-  step: number;
-  setStep: (n: number) => void;
-  children: React.ReactNode[];
-}) {
-  const pages = children.length;
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  const startX = useRef(0);
-  const startY = useRef(0);
-  const dragXRef = useRef(0);
-  const dragging = useRef(false);
-  const axis = useRef<"none" | "h" | "v">("none");
-
-  const [dragX, setDragX] = useState(0);
-
-  const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    if ((e as any).button != null && (e as any).button !== 0) return;
-
-    dragging.current = true;
-    axis.current = "none";
-    startX.current = e.clientX;
-    startY.current = e.clientY;
-    dragXRef.current = 0;
-    setDragX(0);
-
-    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!dragging.current) return;
-
-    const dx = e.clientX - startX.current;
-    const dy = e.clientY - startY.current;
-
-    if (axis.current === "none") {
-      const adx = Math.abs(dx);
-      const ady = Math.abs(dy);
-      if (adx < 6 && ady < 6) return;
-      axis.current = adx > ady ? "h" : "v";
-    }
-
-    if (axis.current === "v") return;
-
-    const wrap = wrapRef.current;
-    const width = wrap?.clientWidth || 1;
-
-    let next = dx;
-    if (step === 0 && dx > 0) next = dx * 0.25;
-    if (step === pages - 1 && dx < 0) next = dx * 0.25;
-
-    next = clamp(next, -width, width);
-
-    dragXRef.current = next;
-    setDragX(next);
-  };
-
-  const finishDrag = () => {
-    const wrap = wrapRef.current;
-    const width = wrap?.clientWidth || 1;
-
-    const dx = dragXRef.current;
-    const thresholdPx = Math.max(60, width * 0.18);
-
-    let nextStep = step;
-    if (dx <= -thresholdPx) nextStep = step + 1;
-    else if (dx >= thresholdPx) nextStep = step - 1;
-
-    nextStep = clamp(nextStep, 0, pages - 1);
-
-    dragging.current = false;
-    axis.current = "none";
-    dragXRef.current = 0;
-    setDragX(0);
-
-    if (nextStep !== step) setStep(nextStep);
-  };
-
-  const onPointerUp = () => {
-    if (!dragging.current) return;
-    finishDrag();
-  };
-
-  const onPointerCancel = () => {
-    if (!dragging.current) return;
-    finishDrag();
-  };
-
-  const isDragging = dragging.current && axis.current === "h";
-
-  return (
-    <div
-      ref={wrapRef}
-      className="w-full overflow-hidden"
-      style={{ touchAction: "pan-y", overscrollBehavior: "contain" }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerCancel}
-    >
-      <div
-        className={`flex w-full ${isDragging ? "" : "transition-transform duration-300 ease-out"}`}
-        style={{
-          transform: `translateX(calc(${-step * 100}% + ${dragX}px))`,
-          willChange: "transform",
-        }}
-      >
-        {children.map((child, i) => (
-          <div key={i} className="w-full shrink-0 min-w-0 max-w-full">
-            <div className="px-5 py-5 min-w-0 max-w-full box-border">{child}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function FieldLabel({
   icon: Icon,
   text,
@@ -684,7 +554,7 @@ export default function AddItemForm({ onSuccess, campus, building }: AddItemForm
                         src={photoPreview}
                         alt="Preview"
                         className="h-72 w-full object-cover select-none"
-                        style={{ WebkitUserDrag: "none" }}
+                        style={{ WebkitUserDrag: "none" } as React.CSSProperties}
                         draggable={false}
                       />
 
@@ -916,7 +786,7 @@ export default function AddItemForm({ onSuccess, campus, building }: AddItemForm
                       src={photoPreview}
                       alt="Preview"
                       className="w-full object-cover"
-                      style={{ maxHeight: "240px", WebkitUserDrag: "none", userSelect: "none" }}
+                      style={{ maxHeight: "240px", WebkitUserDrag: "none", userSelect: "none" } as React.CSSProperties}
                       draggable={false}
                     />
                     <button

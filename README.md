@@ -1,137 +1,67 @@
 # FoundFolio
 
-**FoundFolio** is a modern digital lost-and-found system designed for universities and large institutions.
+A lost-and-found system for university campuses. Staff log found items with a photo, students search for what they lost, and administrators see what is being found, claimed and missed.
 
-It replaces fragmented physical lost-and-found desks with a centralized platform where students can quickly search for lost items and staff can manage found items across campus buildings.
+**Live:** [foundfolio.co](https://www.foundfolio.co/login)
 
-The goal is simple: **make recovering lost items fast, transparent, and scalable across institutions.**
+![FoundFolio](public/foundfolio-og.png)
 
----
+## What it does
 
-# Key Features
+| For | |
+|---|---|
+| **Students** | Search found items by description, category and building. See where to collect an item and when. Report something they found, with a photo. |
+| **Building staff** | Log an item in a few taps, review student reports, record a pickup, move items between buildings, export to a spreadsheet. |
+| **Campus admins** | Manage buildings, staff invitations and pickup hours. See claim rates, category breakdowns and trends. |
 
-## Student Search
-Students can search items found across campus using natural descriptions like:
-
-```
-black water bottle
-airpods
-silver ring
-```
-
-Each item displays:
-
-- photo
-- item category
-- building location
-- time since it was found
-
-Students can quickly determine whether their item has been recovered.
-
----
-
-## Staff Item Logging
-Building managers can log found items in seconds:
-
-1. take a photo
-2. add item description
-3. select building + category
-4. save
-
-The item instantly becomes searchable for students.
-
----
-
-## Claim Management
-
-Admins can manage claim workflows:
-
-- track claims
-- verify ownership
-- mark items returned
-- maintain an audit trail
-
----
-
-## Campus-Level Administration
-
-Campus administrators can:
-
-- manage buildings
-- manage staff access
-- monitor activity across campus
-- review analytics
-
----
-
-# Tech Stack
-
-## Frontend
-
-- React
-- TypeScript
-- Vite
-- TailwindCSS
-
-## Backend
-
-- Supabase (PostgreSQL + Auth + Storage)
-- Supabase Edge Functions
-
-## Infrastructure
-
-- Vercel (deployment)
-- GitHub (source control)
-
----
-
-# Authentication
-
-FoundFolio supports:
-
-- Google OAuth for students
-- staff authentication via Supabase
-
-Permissions are enforced using **Postgres Row Level Security (RLS)** to ensure users only access the data appropriate to their role.
-
----
-
-# Architecture
+## How it works
 
 ```
-Frontend (React / Vite)
-        ↓
-Supabase Auth (OAuth)
-        ↓
-Postgres Database (RLS enforced)
-        ↓
-Supabase Storage (item images)
-        ↓
-Edge Functions (invites / admin flows)
+React + Vite ──► Supabase Auth (Google for students, invitations for staff)
+     │
+     ├────────► Postgres  (items, buildings, reports, searches, claims)
+     ├────────► Storage   (item photos)
+     └────────► Edge Functions (Deno)
+                  ├─ submit-found-report   validate, rate-limit, save, then enrich
+                  ├─ analyze-image         describe and categorise a photo
+                  ├─ invite-staff          create the invitation and send it
+                  └─ export-items          spreadsheet export
 ```
 
----
+### Design decisions
 
-# Current Deployment
+- **The AI never decides alone.** A photo is sent to GPT-4o mini with the campus's own category list. The reply must be valid JSON and name a category that exists; otherwise the item falls back to "Other / Unclassified". Staff approve every student report before it becomes an item.
+- **A failed AI call never loses a report.** The report is saved first and enriched afterwards, with an 8 second timeout. If enrichment fails, only the suggested fields stay empty.
+- **Sensitive items are flagged twice.** Each category carries high-value and sensitive flags, and the model can raise a flag but never lower one.
+- **Reports are rate-limited** per student, on the server, to 3 an hour and 10 a day.
 
-Production:
+## Run it
 
-https://foundfolio.co
+```bash
+npm install
+cat > .env <<EOF
+VITE_SUPABASE_URL=https://<project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon key>
+EOF
+npm run dev
+```
 
----
+The schema is in `supabase/migrations`. The edge functions also need `OPENAI_API_KEY`.
 
-# Roadmap
+```bash
+npm run typecheck
+npm run build
+```
 
-Planned improvements include:
+## Layout
 
-- student "report found item" flow
-- improved mobile UX
-- analytics dashboards for administrators
-- campus branding customization
-- AI-assisted item matching
+```
+src/pages         routes: student search, staff login, admin
+src/components    search, item detail, item form, report queue, dashboard
+src/lib           Supabase client, types, campus and date helpers
+supabase          migrations and edge functions
+```
 
----
+## Stack
 
-# License
-
-MIT License
+React 18, TypeScript, Vite, Tailwind CSS, Recharts, Supabase (Postgres, Auth, Storage, Edge Functions), Vercel.

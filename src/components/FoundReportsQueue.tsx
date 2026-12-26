@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Inbox, X, CheckCircle, XCircle, ChevronRight, Loader2,
   AlertTriangle, ImageIcon, MapPin, Calendar, RefreshCw, Sparkles

@@ -22,3 +22,6 @@ dist-ssr
 *.sw?
 .env
 .env.local
+supabase/.temp
+supabase/supabase
+attached_assets

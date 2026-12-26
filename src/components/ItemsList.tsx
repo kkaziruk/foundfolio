@@ -9,7 +9,6 @@ import {
   Search,
   MoveRight,
   MoreHorizontal,
-  ImageIcon,
   Eye,
   MapPin,
   Tag,

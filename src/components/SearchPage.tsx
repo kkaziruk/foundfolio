@@ -1,13 +1,13 @@
 // src/pages/SearchPage.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { Search, SlidersHorizontal, X, MapPin, ImageIcon, ChevronDown, HandHeart } from "lucide-react";
-import { supabase, Item } from "../lib/supabase";
+import { supabase, StudentItem } from "../lib/supabase";
 import ReportFoundItem from "./ReportFoundItem";
 
 interface SearchPageProps {
   campus: string;
   campusName?: string;
-  onViewItem: (item: Item) => void;
+  onViewItem: (item: StudentItem) => void;
 }
 
 // Quick-launch chips shown before first search
@@ -68,7 +68,7 @@ export default function SearchPage({ campus, campusName, onViewItem }: SearchPag
   const [buildings, setBuildings] = useState<string[]>(["All Buildings"]);
   const [buildingsLoading, setBuildingsLoading] = useState(false);
 
-  const [results, setResults] = useState<Item[]>([]);
+  const [results, setResults] = useState<StudentItem[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -132,7 +132,7 @@ export default function SearchPage({ campus, campusName, onViewItem }: SearchPag
     try {
       let query = supabase
         .from("items")
-        .select("id, photo_url, description, category, building, date_found")
+        .select("id, photo_url, description, category, building, date_found, status, campus_slug")
         .eq("status", "available")
         .eq("campus_slug", campus);
 
@@ -400,7 +400,7 @@ export default function SearchPage({ campus, campusName, onViewItem }: SearchPag
               {results.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => onViewItem(item as Item)}
+                    onClick={() => onViewItem(item)}
                     className="text-left bg-white rounded-xl border border-slate-200 overflow-hidden group transition-all duration-150 hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     style={{ boxShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)" }}
                   >

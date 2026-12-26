@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, MapPin, Tag, Calendar, CheckCircle, ArrowRight, Circle, X, Copy, Check } from "lucide-react";
-import { Item, supabase } from "../lib/supabase";
+import { StudentItem, supabase } from "../lib/supabase";
 import ItemPhoto from "./ItemPhoto";
 
 interface ItemDetailProps {
-  item: Item;
+  item: StudentItem;
   onBack: () => void;
 }
 
@@ -17,7 +17,7 @@ function formatDate(dateStr: string | null | undefined): string {
 
 export default function ItemDetail({ item, onBack }: ItemDetailProps) {
   const dateFormatted = formatDate(item.date_found as string | null | undefined);
-  const isClaimed = item.status === "claimed" || item.status === "picked_up";
+  const isClaimed = item.status === "picked_up";
 
   const [showClaimModal, setShowClaimModal] = useState(false);
   const [copied, setCopied] = useState(false);

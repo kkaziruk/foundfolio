@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Camera, ChevronRight, CheckCircle, AlertCircle, Loader2, ImageIcon } from "lucide-react";
+import { X, Camera, ChevronRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 
@@ -51,7 +51,7 @@ export default function ReportFoundItem({ campus, onClose }: Props) {
 
   useEffect(() => {
     const load = async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("buildings")
         .select("id, name")
         .eq("campus_slug", campus)

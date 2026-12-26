@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { LogOut, LayoutDashboard } from "lucide-react";
 import SearchPage from "../components/SearchPage";
 import ItemDetail from "../components/ItemDetail";
-import { Item, supabase } from "../lib/supabase";
+import { StudentItem, supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 
 export default function HomePage() {
@@ -12,7 +12,7 @@ export default function HomePage() {
   const campus = (campusParam ?? "").toLowerCase();
 
   const { user, loading, profile } = useAuth();
-  const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [selectedItem, setSelectedItem] = useState<StudentItem | null>(null);
   const [campusName, setCampusName] = useState<string>("");
 
   const isStaff =

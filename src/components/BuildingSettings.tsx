@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Clock, CheckCircle, Loader2, MapPin } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
