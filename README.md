@@ -1,67 +1,67 @@
-# FoundFolio
+![FoundFolio, lost and found for university campuses](docs/header.png)
 
-A lost-and-found system for university campuses. Staff log found items with a photo, students search for what they lost, and administrators see what is being found, claimed and missed.
+One place to look for everything lost on campus. Desks log what turns up, students search every desk at once, and anyone who is still missing something is shown a match as soon as it is logged.
 
-**Live:** [foundfolio.co](https://www.foundfolio.co/login)
+**[foundfolio.co](https://www.foundfolio.co)** · try it without an account at [foundfolio.co/demo](https://www.foundfolio.co/demo), or run `npm install && npm run dev`
 
-![FoundFolio](public/foundfolio-og.png)
+| Search as a student | Review claims at the desk |
+|---|---|
+| ![Search results for "black sony headset"](src/site/search.webp) | ![Two students claim the same wallet](src/site/desk.webp) |
 
 ## What it does
 
-| For | |
+**Students** describe what they lost in their own words, keep watch for things that have not turned up, claim an item by saying something only its owner would know, and tell a desk what they are bringing in.
+
+**Desk staff** log items from a phone, compare competing claims, record who collected what, and move items between buildings. Every item keeps its history.
+
+**Campus admins** manage buildings, opening hours and staff, and see what comes in, what goes home, how long it takes, and what people searched for and did not find.
+
+## How search works
+
+Keyword search fails at a lost and found because the student and the desk describe the same object differently. Each description is reduced to terms, and families of words count as near matches (`airpods` and `earbuds`, `navy` and `blue`). What the thing is counts for more than its color, a clashing color costs points, and sharing only a color is never a match.
+
+The same score drives two features. Search asks how much of the *query* an item covers. Alerts ask both ways, so a vague report does not match everything.
+
+It is written in SQL for the real site and in TypeScript for the demo. Both are tested against [one file of examples](supabase/tests/match_cases.json), so they cannot drift apart. On 20,000 items a search takes under 200 ms in Postgres.
+
+## How it is built
+
+```
+Screens (React)
+   │  know only the Backend interface: src/data/backend.ts
+   ├── Supabase       Postgres, sign-in, photos, edge functions
+   └── In the browser the demo: an invented campus with the same rules
+```
+
+- **The database decides who may do what.** Students cannot read the items table at all. They call functions that return public fields only. Status changes go through functions that also write the history, so an item cannot be handed over without a record of who took it. 100+ tests act as each role and try what it should not be able to do.
+- **Staff access comes from the invitation, not from the browser.** Removing an invitation removes access at once.
+- **Private items keep no photo.** IDs and anything showing personal details are listed without one. Every photo is redrawn in the browser before upload, which drops the location a phone hides in it.
+- **The AI suggests and people decide.** A photo can fill in the description and category. The model must pick from the campus's own categories, it can add a "valuable" or "private" flag but never remove one, and a failed call never loses a report.
+
+| | |
 |---|---|
-| **Students** | Search found items by description, category and building. See where to collect an item and when. Report something they found, with a photo. |
-| **Building staff** | Log an item in a few taps, review student reports, record a pickup, move items between buildings, export to a spreadsheet. |
-| **Campus admins** | Manage buildings, staff invitations and pickup hours. See claim rates, category breakdowns and trends. |
+| `src/app` | Student, staff and sign-in screens |
+| `src/data` | The `Backend` interface and its two implementations |
+| `src/lib`, `src/ui` | Matching, dates, CSV; shared components and the drawn item art |
+| `src/site` | The public page |
+| `supabase/migrations` | Schema, access rules, search |
+| `supabase/functions` | Photo suggestions, student reports, invitations, pilot requests |
 
-## How it works
-
-```
-React + Vite ──► Supabase Auth (Google for students, invitations for staff)
-     │
-     ├────────► Postgres  (items, buildings, reports, searches, claims)
-     ├────────► Storage   (item photos)
-     └────────► Edge Functions (Deno)
-                  ├─ submit-found-report   validate, rate-limit, save, then enrich
-                  ├─ analyze-image         describe and categorise a photo
-                  ├─ invite-staff          create the invitation and send it
-                  └─ export-items          spreadsheet export
-```
-
-### Design decisions
-
-- **The AI never decides alone.** A photo is sent to GPT-4o mini with the campus's own category list. The reply must be valid JSON and name a category that exists; otherwise the item falls back to "Other / Unclassified". Staff approve every student report before it becomes an item.
-- **A failed AI call never loses a report.** The report is saved first and enriched afterwards, with an 8 second timeout. If enrichment fails, only the suggested fields stay empty.
-- **Sensitive items are flagged twice.** Each category carries high-value and sensitive flags, and the model can raise a flag but never lower one.
-- **Reports are rate-limited** per student, on the server, to 3 an hour and 10 a day.
+React 18, TypeScript, Vite, Tailwind CSS, Supabase (Postgres, Auth, Storage, Deno edge functions), Vercel.
 
 ## Run it
 
 ```bash
 npm install
-cat > .env <<EOF
-VITE_SUPABASE_URL=https://<project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon key>
-EOF
-npm run dev
+npm run dev          # opens the demo at localhost:5000/demo
 ```
 
-The schema is in `supabase/migrations`. The edge functions also need `OPENAI_API_KEY`.
+To use a real database, put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`. [docs/deploy.md](docs/deploy.md) covers setting one up.
 
 ```bash
-npm run typecheck
-npm run build
+npm run typecheck && npm run lint
+npm test             # matching, dates, export, demo rules
+npm run test:e2e     # drives the demo in Chrome, desktop and phone
+npm run test:db      # rebuilds the database from nothing and tests it as every role
+npm run test:functions
 ```
-
-## Layout
-
-```
-src/pages         routes: student search, staff login, admin
-src/components    search, item detail, item form, report queue, dashboard
-src/lib           Supabase client, types, campus and date helpers
-supabase          migrations and edge functions
-```
-
-## Stack
-
-React 18, TypeScript, Vite, Tailwind CSS, Recharts, Supabase (Postgres, Auth, Storage, Edge Functions), Vercel.

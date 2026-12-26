@@ -1,0 +1,40 @@
+import { useNavigate } from 'react-router-dom';
+import { useBackend } from '../data/backend';
+import type { DemoBackend } from '../data/demo';
+import type { Role } from '../data/types';
+import { cx } from '../ui';
+import { useAuth } from './session';
+
+const VIEWS: { role: Role; label: string; home: string }[] = [
+  { role: 'student', label: 'Student', home: '/lakeside' },
+  { role: 'building_manager', label: 'Front desk', home: '/admin/lakeside' },
+  { role: 'campus_admin', label: 'Campus admin', home: '/admin/lakeside' },
+];
+
+/** Shown only in the demo: which person you are looking through, and a way to change it. */
+export function DemoBar() {
+  const backend = useBackend();
+  const navigate = useNavigate();
+  const { auth } = useAuth();
+  if (!backend.isDemo) return null;
+  const demo = backend as DemoBackend;
+  const current = auth?.kind === 'ready' ? auth.session.role : null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-ink px-4 py-1.5 text-sm text-white print:hidden">
+      <span className="hidden text-white/80 sm:inline">Demo with an invented campus. Nothing is saved.</span>
+      <div role="group" aria-label="See the demo as" className="flex items-center gap-1">
+        {VIEWS.map((view) => (
+          <button
+            key={view.role}
+            aria-pressed={current === view.role}
+            onClick={() => { demo.become(view.role); navigate(view.home); }}
+            className={cx('min-h-[36px] rounded-md px-3 font-semibold', current === view.role ? 'bg-gold-400 text-ink' : 'text-white hover:bg-white/15')}
+          >
+            {view.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

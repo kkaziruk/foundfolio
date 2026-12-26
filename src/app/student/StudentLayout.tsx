@@ -1,0 +1,82 @@
+import { Archive, HandHeart, Search } from 'lucide-react';
+import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
+import { useBackend } from '../../data/backend';
+import type { LostReport, MyClaim } from '../../data/types';
+import { useLoad } from '../../lib/useLoad';
+import { cx, Logo } from '../../ui';
+import { AccountMenu } from '../AccountMenu';
+import { useSession } from '../session';
+
+/** What this person is waiting for. Loaded once here, since several screens and the badge use it. */
+export interface Mine {
+  reports: LostReport[];
+  claims: MyClaim[];
+  loading: boolean;
+  error?: string;
+  reload: () => Promise<void>;
+}
+
+export default function StudentLayout() {
+  const backend = useBackend();
+  const session = useSession();
+  const { campus } = useParams();
+  const { pathname } = useLocation();
+  const { data, error, loading, reload } = useLoad(async () => {
+    const [reports, claims] = await Promise.all([backend.lostReports(), backend.myClaims()]);
+    return { reports, claims };
+  }, campus ?? '');
+  if (campus !== session.campus.slug) return <Navigate to={pathname.replace(`/${campus}`, `/${session.campus.slug}`)} replace />;
+
+  const mine: Mine = { reports: data?.reports ?? [], claims: data?.claims ?? [], loading: loading && !data, error, reload };
+  const news = mine.reports.filter((r) => r.status === 'open').flatMap((r) => r.matches).filter((m) => m.state === 'new').length
+    + mine.claims.filter((c) => c.status === 'approved').length;
+  const base = `/${session.campus.slug}`;
+  const tabs = [
+    { to: base, end: true, icon: Search, label: 'Search' },
+    { to: `${base}/mine`, icon: Archive, label: 'My items', badge: news },
+    { to: `${base}/found`, icon: HandHeart, label: 'I found something' },
+  ];
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <Link to={base} className="flex min-w-0 items-center gap-2.5">
+            <Logo />
+            <span className="truncate font-display text-lg font-semibold">{session.campus.name}</span>
+          </Link>
+          <nav aria-label="Main" className="ml-auto hidden h-full items-stretch gap-1 md:flex">
+            {tabs.map((tab) => (
+              <NavLink key={tab.to} to={tab.to} end={tab.end}
+                className={({ isActive }) => cx('relative flex items-center gap-2 px-3 font-semibold', isActive ? 'text-brand-700 after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-brand-600' : 'text-ink-soft hover:text-ink')}>
+                {tab.label}<Badge count={tab.badge} />
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto md:ml-2">
+            <AccountMenu>
+              {session.role !== 'student' && <Link to={`/admin/${session.campus.slug}`} className="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-shelf">Back to the desk</Link>}
+            </AccountMenu>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 pb-24 md:pb-12"><Outlet context={mine} /></main>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        {tabs.map(({ icon: Icon, ...tab }) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.end}
+            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-brand-700' : 'text-ink-soft')}>
+            <span className="relative"><Icon className="h-5 w-5" /><span className="absolute -right-5 -top-2"><Badge count={tab.badge} /></span></span>
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function Badge({ count }: { count?: number }) {
+  if (!count) return null;
+  return <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold-400 px-1 text-xs font-bold tabular-nums text-ink" aria-label={`${count} new`}>{count}</span>;
+}

@@ -1,0 +1,72 @@
+-- Who can do what. The first block is the hole this project shipped with.
+
+SELECT test.become(NULL);
+SELECT test.cannot('SELECT * FROM pickups', 'signed-out visitor read owners'' names and emails');
+SELECT test.cannot('SELECT * FROM items', 'signed-out visitor read items');
+SELECT test.cannot($$UPDATE items SET description = 'x'$$, 'signed-out visitor edit items');
+SELECT test.cannot($$INSERT INTO items (description, category, building, specific_location, date_found, campus_slug) VALUES ('x','x','Smith Center','x',current_date,'nd')$$, 'signed-out visitor add items');
+SELECT test.cannot('DELETE FROM pickups', 'signed-out visitor delete hand-over records');
+SELECT test.cannot('DELETE FROM buildings', 'signed-out visitor delete buildings');
+SELECT test.cannot('DELETE FROM searches', 'signed-out visitor delete usage records');
+SELECT test.cannot('SELECT * FROM staff_invites', 'signed-out visitor read the staff list');
+SELECT test.cannot('SELECT * FROM campus_requests', 'signed-out visitor read pilot requests');
+SELECT test.can('SELECT * FROM buildings', 'signed-out visitor see buildings on the staff sign-in page');
+SELECT test.can($$INSERT INTO campus_requests (university_name, contact_name, contact_email) VALUES ('U','N','n@u.edu')$$, 'signed-out visitor request a pilot');
+SELECT test.cannot($$INSERT INTO campus_requests (university_name, contact_name, contact_email, status) VALUES ('U','N','n@u.edu','approved')$$, 'signed-out visitor approve their own pilot');
+SELECT test.cannot($$INSERT INTO storage.objects (bucket_id, name) VALUES ('item-photos','nd/items/x.jpg')$$, 'signed-out visitor upload photos');
+
+SELECT test.become('student');
+SELECT test.cannot('SELECT * FROM pickups', 'student read owners'' names and emails');
+SELECT test.cannot($$UPDATE profiles SET role = 'campus_admin'$$, 'student make themselves an admin');
+SELECT test.cannot($$UPDATE items SET status = 'picked_up'$$, 'student mark items collected');
+SELECT test.cannot('DELETE FROM items', 'student delete items');
+SELECT test.cannot($$SELECT * FROM items WHERE campus_slug = 'smc'$$, 'student read another campus');
+SELECT test.cannot($$UPDATE campuses SET policy_note = 'x'$$, 'student edit campus settings');
+SELECT test.cannot($$INSERT INTO staff_invites (email, campus_slug, role) VALUES ('sam@nd.edu','nd','campus_admin')$$, 'student invite themselves');
+SELECT test.cannot($$INSERT INTO found_item_reports (campus_slug, building_id, reported_by_user_id, photo_url) VALUES ('nd', md5('b:lib')::uuid, test.uid('student'), 'x')$$, 'student skip the report rate limit');
+SELECT test.can('SELECT * FROM found_item_reports', 'student see their own report');
+SELECT test.can($$INSERT INTO storage.objects (bucket_id, name) VALUES ('item-photos','found-reports/nd/x.jpg')$$, 'student upload a report photo');
+SELECT test.cannot($$INSERT INTO storage.objects (bucket_id, name) VALUES ('item-photos','nd/items/x.jpg')$$, 'student upload as staff');
+SELECT test.become('other');
+SELECT test.cannot('SELECT * FROM found_item_reports', 'student see someone else''s report');
+
+SELECT test.become('new');
+SELECT test.can($$INSERT INTO profiles (user_id, role, campus_slug) VALUES (test.uid('new'),'student','nd')$$, 'new student join by campus email');
+SELECT test.become('outsider');
+SELECT test.cannot($$INSERT INTO profiles (user_id, role, campus_slug) VALUES (test.uid('outsider'),'student','nd')$$, 'outside email join a campus');
+SELECT test.cannot($$INSERT INTO profiles (user_id, role, campus_slug) VALUES (test.uid('outsider'),'campus_admin','nd')$$, 'outside email become admin');
+SELECT test.become('unconfirmed');
+SELECT test.cannot($$INSERT INTO profiles (user_id, role, campus_slug) VALUES (test.uid('unconfirmed'),'campus_admin','nd')$$, 'unconfirmed email use an invitation');
+SELECT test.become('invited');
+SELECT test.cannot($$INSERT INTO profiles (user_id, role, campus_slug) VALUES (test.uid('invited'),'campus_admin','nd')$$, 'invited manager take the admin role');
+SELECT test.cannot($$INSERT INTO profiles (user_id, role, campus_slug, building_id) VALUES (test.uid('invited'),'building_manager','nd',md5('b:gym')::uuid)$$, 'invited manager take another building');
+SELECT test.can($$INSERT INTO profiles (user_id, role, campus_slug, building_id) VALUES (test.uid('invited'),'building_manager','nd',md5('b:lib')::uuid)$$, 'invited manager accept their invitation');
+
+SELECT test.become('manager');
+SELECT test.can($$INSERT INTO items (description, category, building, specific_location, date_found, campus_slug) VALUES ('Black scarf','Scarf','Hesburgh Library','Desk',current_date,'nd')$$, 'manager log an item in their building');
+SELECT test.cannot($$INSERT INTO items (description, category, building, specific_location, date_found, campus_slug) VALUES ('x','x','Smith Center','x',current_date,'nd')$$, 'manager log into another building');
+SELECT test.cannot($$UPDATE items SET description = 'x' WHERE building = 'Smith Center'$$, 'manager edit another building''s item');
+SELECT test.cannot($$UPDATE items SET campus_slug = 'smc' WHERE building = 'Hesburgh Library'$$, 'manager move an item off campus');
+SELECT test.can('SELECT * FROM pickups', 'manager read hand-over records');
+SELECT test.cannot('DELETE FROM pickups', 'manager erase hand-over records');
+SELECT test.can($$UPDATE buildings SET claim_hours = 'Mon-Fri 9-5' WHERE name = 'Hesburgh Library'$$, 'manager set their opening hours');
+SELECT test.cannot($$UPDATE buildings SET name = 'Mine' WHERE name = 'Hesburgh Library'$$, 'manager rename their building');
+SELECT test.cannot($$UPDATE buildings SET claim_hours = 'x' WHERE name = 'Smith Center'$$, 'manager set another building''s hours');
+SELECT test.can($$UPDATE items SET building = 'NDPD' WHERE description = 'Black scarf'$$, 'manager send an item to campus police');
+SELECT test.can('SELECT * FROM found_item_reports', 'manager see reports for their building');
+SELECT test.become('gym');
+SELECT test.cannot('SELECT * FROM found_item_reports', 'manager see reports for another building');
+
+SELECT test.become('admin');
+SELECT test.can($$UPDATE items SET specific_location = 'Safe' WHERE building = 'Smith Center'$$, 'admin edit any building''s item');
+SELECT test.can($$UPDATE campuses SET policy_note = 'Bring ID' WHERE slug = 'nd'$$, 'admin edit their campus settings');
+SELECT test.cannot($$UPDATE campuses SET policy_note = 'x' WHERE slug = 'smc'$$, 'admin edit another campus');
+SELECT test.cannot($$UPDATE campuses SET allowed_domains = '{gmail.com}'$$, 'admin change which emails get in');
+SELECT test.can($$INSERT INTO buildings (name, campus_slug) VALUES ('Duncan','nd')$$, 'admin add a building');
+SELECT test.cannot($$DELETE FROM buildings WHERE is_system$$, 'admin delete a system building');
+SELECT test.can($$DELETE FROM staff_invites WHERE email = 'gus@nd.edu'$$, 'admin remove a staff member');
+SELECT test.become('gym');
+SELECT test.cannot('SELECT * FROM pickups', 'removed staff member keep their access');
+SELECT test.become('smcadmin');
+SELECT test.cannot($$SELECT * FROM items WHERE campus_slug = 'nd'$$, 'another campus''s admin read items here');
+SELECT test.cannot($$SELECT * FROM pickups WHERE campus_slug = 'nd'$$, 'another campus''s admin read owners here');

@@ -1,46 +1,91 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import MarketingPage from "./pages/MarketingPage";
-import LoginPage from "./pages/LoginPage";
-import HomePage from "./pages/HomePage";
-import AdminPage from "./pages/AdminPage";
-import PostLoginRouter from "./pages/PostLoginRouter";
-import NotOnboardedPage from "./pages/NotOnboardedPage";
-import UnauthorizedPage from "./pages/UnauthorizedPage";
-import StaffSelectPage from "./pages/StaffSelectPage";
-import StaffLoginPage from "./pages/StaffLoginPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { DemoBar } from './app/DemoBar';
+import { landingFor, Require, SessionProvider, useAuth } from './app/session';
+import { Login, NotFound, NotOnboarded, ResetPassword, StaffLogin } from './app/auth/pages';
+import { useBackend } from './data/backend';
+import { Spinner, ToastProvider } from './ui';
 
-function App() {
+const Site = lazy(() => import('./site/Site'));
+const StudentLayout = lazy(() => import('./app/student/StudentLayout'));
+const SearchPage = lazy(() => import('./app/student/SearchPage'));
+const ItemPage = lazy(() => import('./app/student/ItemPage'));
+const MinePage = lazy(() => import('./app/student/MinePage'));
+const FoundPage = lazy(() => import('./app/student/FoundPage'));
+const StaffLayout = lazy(() => import('./app/staff/StaffLayout'));
+const InventoryPage = lazy(() => import('./app/staff/InventoryPage'));
+const LogPage = lazy(() => import('./app/staff/LogPage'));
+const RequestsPage = lazy(() => import('./app/staff/RequestsPage'));
+const InsightsPage = lazy(() => import('./app/staff/InsightsPage'));
+const SettingsPage = lazy(() => import('./app/staff/SettingsPage'));
+
+export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Root → login; authenticated users are routed by PostLoginRouter */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/about" element={<MarketingPage />} />
+    <SessionProvider>
+      <ToastProvider>
+        <DemoBar />
+        <ScrollToTop />
+        <Suspense fallback={<Spinner />}>
+          <Routes>
+            <Route path="/" element={<Front />} />
+            <Route path="/about" element={<Site />} />
+            <Route path="/app" element={<GoHome />} />
+            <Route path="/login" element={<Login />} />
+            {/* Old links and printed flyers may still point at a campus or building sign-in. */}
+            <Route path="/staff/*" element={<StaffLogin />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/not-onboarded" element={<NotOnboarded />} />
+            <Route path="/search/:campus" element={<OldSearch />} />
 
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route element={<Require roles={['building_manager', 'campus_admin']} />}>
+              <Route path="/admin/:campus" element={<StaffLayout />}>
+                <Route index element={<InventoryPage />} />
+                <Route path="log" element={<LogPage />} />
+                <Route path="requests" element={<RequestsPage />} />
+                <Route path="insights" element={<InsightsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
 
-        {/* staff selection */}
-        <Route path="/staff" element={<Navigate to="/staff/nd" replace />} />
-        <Route path="/staff/:campus" element={<StaffSelectPage />} />
-        <Route path="/staff/:campus/login" element={<StaffLoginPage />} />
-
-        {/* decides where a logged-in user belongs */}
-        <Route path="/app" element={<PostLoginRouter />} />
-
-        {/* dynamic campus routes — both /nd and /search/nd work */}
-        <Route path="/:campus" element={<HomePage />} />
-        <Route path="/search/:campus" element={<HomePage />} />
-        <Route path="/admin/:campus" element={<AdminPage />} />
-
-        <Route path="/not-onboarded" element={<NotOnboardedPage />} />
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
-
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </BrowserRouter>
+            <Route element={<Require roles={['student', 'building_manager', 'campus_admin']} />}>
+              <Route path="/:campus" element={<StudentLayout />}>
+                <Route index element={<SearchPage />} />
+                <Route path="item/:id" element={<ItemPage />} />
+                <Route path="mine" element={<MinePage />} />
+                <Route path="found" element={<FoundPage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ToastProvider>
+    </SessionProvider>
   );
 }
 
-export default App;
+/** Signed-in people go straight to work. Everyone else sees what FoundFolio is. */
+function Front() {
+  const { auth } = useAuth();
+  const backend = useBackend();
+  if (!auth) return <Spinner />;
+  return auth.kind === 'signed-out' && !backend.isDemo ? <Site /> : <GoHome />;
+}
+
+function GoHome() {
+  const { auth } = useAuth();
+  if (!auth) return <Spinner />;
+  if (auth.kind === 'signed-out') return <Navigate to="/login" replace />;
+  if (auth.kind === 'no-campus') return <Navigate to="/not-onboarded" replace />;
+  return <Navigate to={landingFor(auth.session)} replace />;
+}
+
+function OldSearch() {
+  return <Navigate to={`/${useParams().campus}`} replace />;
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
