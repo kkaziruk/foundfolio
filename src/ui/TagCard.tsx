@@ -35,7 +35,7 @@ export function BigTag({ item, to }: { item: PublicItem; to: string }) {
               <div key={name} className="flex items-baseline justify-between gap-4 py-2"><dt className="text-ink-soft">{name}</dt><dd className={name === 'Tag' ? 'stamp text-xl' : 'font-semibold first-letter:uppercase'}>{value}</dd></div>
             ))}
           </dl>
-          <span className="btn-primary mt-5 w-full group-hover:bg-[#26364F] md:mt-auto">Is this yours?</span>
+          <span className="btn-primary mt-5 w-full group-hover:bg-deep-soft md:mt-auto">Is this yours?</span>
         </div>
       </div>
     </Link>

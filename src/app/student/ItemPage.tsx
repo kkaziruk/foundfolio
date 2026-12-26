@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock, Link2, MapPin } from 'lucide-react';
+import { ArrowLeft, Link2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
@@ -47,21 +47,21 @@ export default function ItemPage() {
         <div>
           <div className="tag rounded-b-xl px-4 pb-4 pt-9">
             <ItemPicture item={item} className="aspect-[4/3] rounded-md" />
-            <div className="flex items-baseline justify-between pt-3 text-ink-soft"><span>{item.category}</span><span className="stamp text-base text-ink">{item.tag}</span></div>
+            <div className="flex items-baseline justify-between pt-3 text-ink-soft"><span>{item.category}</span><span className="stamp text-2xl text-ink">{item.tag}</span></div>
           </div>
         </div>
         <div>
-          <h1 className="text-pretty text-4xl font-extrabold leading-none sm:text-5xl">{item.description}</h1>
-          <p className="mt-2 text-lg text-ink-soft">Found {when(item.date_found)}</p>
-          <dl className="mt-5 space-y-3">
-            <div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0" /><div><dt className="sr-only">Where it is</dt><dd className="font-semibold">{placeName(item.building)}</dd></div></div>
-            {data.hours && <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0" /><div><dt className="sr-only">Collection hours</dt><dd>{data.hours}</dd></div></div>}
+          <h1 className="shout text-pretty text-4xl sm:text-5xl">{item.description}</h1>
+          <dl className="mt-5 divide-y divide-line-strong border-y border-line-strong">
+            {[['Pick it up at', placeName(item.building)], ['Open', data.hours], ['Found', when(item.date_found)]].map(([name, value]) => value && (
+              <div key={name} className="flex items-baseline justify-between gap-6 py-2.5"><dt className="shrink-0 text-ink-soft">{name}</dt><dd className="text-right font-semibold first-letter:uppercase">{value}</dd></div>
+            ))}
           </dl>
           {item.sensitive && <p className="mt-4 text-ink-soft">Photo hidden for privacy.</p>}
           <div className="panel mt-6 p-5"><Claim item={item} claim={claims.find((c) => c.item.id === item.id && c.status !== 'withdrawn')} onChange={reloadMine} /></div>
           {(campus.policy_note || campus.contact_email) && (
             <p className="mt-4 text-sm text-ink-soft">
-              {campus.policy_note} {campus.contact_email && <>Questions: <a className="font-semibold text-brand-700 underline" href={`mailto:${campus.contact_email}`}>{campus.contact_email}</a></>}
+              {campus.policy_note} {campus.contact_email && <>Questions: <a className="font-semibold text-link underline" href={`mailto:${campus.contact_email}`}>{campus.contact_email}</a></>}
             </p>
           )}
         </div>

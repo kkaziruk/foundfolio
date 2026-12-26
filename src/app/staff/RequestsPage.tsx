@@ -5,7 +5,7 @@ import type { FoundReport, StaffClaim } from '../../data/types';
 import { formatMoment } from '../../lib/dates';
 import { placeName } from '../../lib/display';
 import { useAction } from '../../lib/useLoad';
-import { Chip, Empty, Field, ItemPicture, Notice, Segmented, useToast } from '../../ui';
+import { Chip, cx, Empty, Field, ItemPicture, Notice, Segmented, useToast } from '../../ui';
 import { useSession } from '../session';
 import { withCategory, type Fields } from './ItemFields';
 import { PageTitle, useCanManage, useDesk } from './StaffLayout';
@@ -23,7 +23,7 @@ export default function RequestsPage() {
   const closed = claims.filter((c) => c.status === 'declined' || c.status === 'collected').slice(0, 20);
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageTitle>Requests</PageTitle>
       <div className="max-w-md">
         <Segmented label="Which requests" value={tab} onChange={(t) => setParams(t === 'claims' ? {} : { tab: t }, { replace: true })} options={[
@@ -32,12 +32,12 @@ export default function RequestsPage() {
         ]} />
       </div>
       {tab === 'claims' ? (
-        <div className="mt-6 space-y-6">
+        <div className="mt-5 space-y-5">
           {groups.size === 0 && <Empty title="No claims waiting" />}
           {[...groups.values()].map((group) => <ClaimGroup key={group[0].item.id} claims={group} />)}
           {closed.length > 0 && (
-            <details className="border-t border-line pt-2">
-              <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand-700">Closed claims</summary>
+            <details className="panel px-5 py-1">
+              <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-link">Closed claims</summary>
               <ul className="divide-y divide-line">
                 {closed.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-x-3 py-3">
@@ -50,7 +50,7 @@ export default function RequestsPage() {
           )}
         </div>
       ) : (
-        <div className="mt-6 space-y-6">
+        <div className="mt-5 space-y-5">
           {pendingReports.length === 0 && <Empty title="Nothing on its way" />}
           {pendingReports.map((report) => <Report key={report.id} report={report} />)}
         </div>
@@ -63,16 +63,17 @@ function ClaimGroup({ claims }: { claims: StaffClaim[] }) {
   const { campus } = useSession();
   const { item } = claims[0];
   return (
-    <section className="overflow-hidden rounded-xl border border-line">
-      <div className="flex items-center gap-4 bg-shelf p-4">
-        <ItemPicture item={item} className="h-20 w-[104px] shrink-0 rounded-md [&>span]:hidden" />
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold"><Link className="hover:text-brand-700 hover:underline" to={`/admin/${campus.slug}?item=${item.id}`}>{item.description}</Link></h2>
-          <p className="text-sm text-ink-soft"><span className="tabular-nums">{item.tag}</span>, {placeName(item.building)}, {item.specific_location}</p>
-          {item.additional_notes && <p className="mt-1 text-sm"><span className="font-semibold">Your notes:</span> {item.additional_notes}</p>}
+    <section className="grid items-start gap-4 lg:grid-cols-[280px_1fr]">
+      <div className="tag flex gap-4 rounded-b-xl px-3 pb-4 pt-8 lg:block">
+        <ItemPicture item={item} className="aspect-[4/3] w-32 shrink-0 rounded lg:w-full [&>span]:hidden" />
+        <div className="min-w-0 lg:px-1 lg:pt-3">
+          <h2 className="text-lg font-bold leading-snug"><Link className="hover:underline" to={`/admin/${campus.slug}?item=${item.id}`}>{item.description}</Link></h2>
+          <p className="text-sm text-ink-soft">{placeName(item.building)}, {item.specific_location}</p>
+          <p className="stamp mt-1 text-lg">{item.tag}</p>
+          {item.additional_notes && <p className="mt-2 border-t border-line pt-2 text-sm"><span className="font-semibold">Your notes:</span> {item.additional_notes}</p>}
         </div>
       </div>
-      <div className="divide-y divide-line">{claims.map((claim) => <Claim key={claim.id} claim={claim} />)}</div>
+      <div className={cx('grid gap-4', claims.length > 1 && 'md:grid-cols-2')}>{claims.map((claim) => <Claim key={claim.id} claim={claim} />)}</div>
     </section>
   );
 }
@@ -88,26 +89,24 @@ function Claim({ claim }: { claim: StaffClaim }) {
   const approved = claim.status === 'approved';
 
   return (
-    <article className="p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 className="text-base font-semibold">{claim.contact_name}</h3>
-        <a href={`mailto:${claim.contact_email}`} className="text-sm text-brand-700 hover:underline">{claim.contact_email}</a>
-        <span className="text-sm text-ink-soft">{formatMoment(claim.created_at)}</span>
-        {approved && <Chip tone="green">Approved, not collected</Chip>}
+    <article className="panel flex flex-col p-5">
+      <blockquote className="whitespace-pre-wrap text-pretty font-display text-xl font-semibold leading-snug">“{claim.proof}”</blockquote>
+      <div className="mt-3 text-sm text-ink-soft">
+        <h3 className="text-base font-semibold text-ink">{claim.contact_name}</h3>
+        <a href={`mailto:${claim.contact_email}`} className="text-link hover:underline">{claim.contact_email}</a><br />
+        {formatMoment(claim.created_at)}
       </div>
-      <blockquote className="mt-2 max-w-prose whitespace-pre-wrap text-base">“{claim.proof}”</blockquote>
+      {approved && <p className="mt-3"><Chip tone="green">Approved, not collected</Chip></p>}
       {error && <div className="mt-3"><Notice>{error}</Notice></div>}
       {canManage(claim.item.building) && (
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          {approved ? (
-            <button className="btn-primary" disabled={busy} onClick={() => act(() => backend.handOver(claim.item.id, claim.contact_name, claim.contact_email, claim.id), 'Handed over')}>ID checked, hand over</button>
-          ) : (
-            <>
-              <input className="input sm:max-w-xs" aria-label={`Note to ${claim.contact_name}`} maxLength={500} placeholder="Note to them (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
-              <button className="btn-primary" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, true, note), 'Approved. They can see it is ready to collect.')}>Approve</button>
-            </>
-          )}
-          <button className="btn-quiet" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, false, note), 'Declined')}>Decline</button>
+        <div className="mt-auto space-y-2 pt-4">
+          {!approved && <input className="input" aria-label={`Note to ${claim.contact_name}`} maxLength={500} placeholder="Note to them (optional)" value={note} onChange={(e) => setNote(e.target.value)} />}
+          <div className="flex gap-2">
+            {approved
+              ? <button className="btn-primary flex-1" disabled={busy} onClick={() => act(() => backend.handOver(claim.item.id, claim.contact_name, claim.contact_email, claim.id), 'Handed over')}>ID checked, hand over</button>
+              : <button className="btn-primary flex-1" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, true, note), 'Approved. They can see it is ready to collect.')}>Approve</button>}
+            <button className="btn-quiet flex-1" disabled={busy} onClick={() => act(() => backend.decideClaim(claim.id, false, note), 'Declined')}>Decline</button>
+          </div>
         </div>
       )}
     </article>
@@ -131,7 +130,7 @@ function Report({ report }: { report: FoundReport }) {
   const dismiss = () => run(async () => { await backend.dismissReport(report.id); toast('Dismissed'); await reload(); });
 
   return (
-    <article className="grid gap-5 rounded-xl border border-line p-4 sm:grid-cols-[220px_1fr] sm:p-5">
+    <article className="panel grid gap-6 p-4 sm:grid-cols-[280px_1fr] sm:p-5">
       <div>
         <ItemPicture className="aspect-[4/3] rounded-md" item={{ photo_url: report.photo_url, description: report.ai_description ?? '', category: report.ai_category ?? '', sensitive: report.ai_sensitive }} />
         <p className="mt-2 text-sm text-ink-soft">For {placeName(report.building)}, {formatMoment(report.created_at)}</p>

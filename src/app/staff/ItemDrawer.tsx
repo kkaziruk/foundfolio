@@ -60,29 +60,23 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
       )}
       {data && item && mode === 'view' && (
         <div className="space-y-6">
-          <div>
-            <ItemPicture item={item} className="aspect-[16/10] rounded-xl" />
-            <h3 className="mt-4 text-2xl font-semibold">{item.description}</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
+          <div className="-mx-5 -mt-5 bg-shelf px-5 pb-5 pt-4">
+            <div className="tag rounded-b-xl px-3.5 pb-4 pt-9">
+              <ItemPicture item={item} className="aspect-[16/10] rounded" />
+              <div className="mt-3 flex items-end justify-between gap-4">
+                <h3 className="text-2xl font-bold leading-tight">{item.description}</h3>
+                <span className="stamp shrink-0 text-[34px] leading-none">{item.tag}</span>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <Chip tone={item.status === 'available' ? 'blue' : 'plain'}>{item.status === 'available' ? 'On the shelf' : 'Handed over'}</Chip>
-              <Chip>{item.category}</Chip>
+              <span className="text-ink-soft">{item.category}</span>
               {item.is_high_value && <Chip tone="gold">Valuable</Chip>}
               {item.sensitive && <Chip tone="red">Private</Chip>}
             </div>
           </div>
 
           {data.pickup && item.status === 'picked_up' && <Collected pickup={data.pickup} />}
-          {canManage(item.building) ? (
-            <div className="grid grid-cols-2 gap-2">
-              {item.status === 'available' ? (
-                <>
-                  <button className="btn-primary col-span-2" onClick={() => setMode('hand-over')}>Hand over</button>
-                  <button className="btn-quiet" onClick={() => setMode('edit')}>Edit</button>
-                  <button className="btn-quiet" onClick={() => setMode('move')}>Move</button>
-                </>
-              ) : <button className="btn-quiet col-span-2" disabled={busy} onClick={undo}>Put back on the shelf</button>}
-            </div>
-          ) : <Notice tone="info">Only staff at {placeName(item.building)} and campus admins can change this item.</Notice>}
           {actionError && <Notice>{actionError}</Notice>}
 
           {open.length > 0 && (
@@ -93,7 +87,7 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
           {item.status === 'available' && data.seekers.length > 0 && (
             <Part title="Students looking for something like this">
               <ul className="space-y-2">
-                {data.seekers.map((s, n) => <li key={n} className="rounded-lg bg-gold-50 px-3 py-2"><strong className="font-semibold">{s.description}</strong><br /><span className="text-sm text-ink-soft">Lost {when(s.lost_on)}{s.last_seen && `, ${s.last_seen}`}</span></li>)}
+                {data.seekers.map((s, n) => <li key={n} className="rounded-lg bg-accent-wash px-3 py-2"><strong className="font-semibold">{s.description}</strong><br /><span className="text-sm text-ink-soft">Lost {when(s.lost_on)}{s.last_seen && `, ${s.last_seen}`}</span></li>)}
               </ul>
             </Part>
           )}
@@ -105,7 +99,21 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
             </dl>
           </Part>
           <Part title="History"><History events={data.history} /></Part>
-          {canManage(item.building) && <button className="btn-text !text-red-700" onClick={() => setMode('delete')}>Delete item</button>}
+          {canManage(item.building) ? (
+            <>
+              <button className="btn-text !text-red-700" onClick={() => setMode('delete')}>Delete item</button>
+              {/* The desk's next step stays in reach however long the history is. */}
+              <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex gap-2 border-t border-line bg-card p-4">
+                {item.status === 'available' ? (
+                  <>
+                    <button className="btn-primary flex-1" onClick={() => setMode('hand-over')}>Hand over</button>
+                    <button className="btn-quiet" onClick={() => setMode('edit')}>Edit</button>
+                    <button className="btn-quiet" onClick={() => setMode('move')}>Move</button>
+                  </>
+                ) : <button className="btn-quiet flex-1" disabled={busy} onClick={undo}>Put back on the shelf</button>}
+              </div>
+            </>
+          ) : <Notice tone="info">Only staff at {placeName(item.building)} and campus admins can change this item.</Notice>}
         </div>
       )}
     </Dialog>
@@ -113,7 +121,7 @@ export function ItemDrawer({ id, onClose, onChanged }: { id: string; onClose: ()
 }
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="border-t border-line pt-4"><h4 className="mb-2 font-display text-lg font-semibold">{title}</h4>{children}</section>
+  <section className="border-b border-line pb-5 last-of-type:border-0"><h4 className="mb-2 font-display text-lg font-bold">{title}</h4>{children}</section>
 );
 
 const Collected = ({ pickup }: { pickup: Pickup }) => (
@@ -139,7 +147,7 @@ function History({ events }: { events: ItemEvent[] }) {
   return (
     <ol className="relative space-y-4 pl-5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line-strong">
       {events.map((event) => (
-        <li key={event.id} className="relative before:absolute before:-left-5 before:top-1.5 before:h-[11px] before:w-[11px] before:rounded-full before:border-2 before:border-brand-600 before:bg-white">
+        <li key={event.id} className="relative before:absolute before:-left-5 before:top-1.5 before:h-[11px] before:w-[11px] before:rounded-full before:border-2 before:border-link before:bg-card">
           <p className="font-medium">{describe(event)}</p>
           <p className="text-sm text-ink-soft">{formatMoment(event.created_at)}{event.actor_name && `, ${event.actor_name}`}</p>
         </li>
@@ -171,7 +179,7 @@ function Edit({ item, onSaved }: { item: StaffItem; onSaved: () => Promise<void>
   };
   return (
     <form onSubmit={submit} className="space-y-5">
-      <ItemFields value={fields} onChange={setFields} categories={categories} />
+      <ItemFields narrow value={fields} onChange={setFields} categories={categories} />
       {fields.sensitive
         ? item.photo_url && <Notice tone="info">Saving will delete the current photo, because the item shows personal details.</Notice>
         : <PhotoPicker label={item.photo_url ? 'Replace the photo' : 'Add a photo'} photo={photo} onChange={setPhoto} />}
@@ -203,8 +211,8 @@ function HandOver({ item, claims, onDone }: { item: StaffItem; claims: StaffClai
         <fieldset className="space-y-2">
           <legend className="mb-2 font-semibold">Who is collecting it?</legend>
           {[...claims, undefined].map((c) => (
-            <label key={c?.id ?? 'other'} className="flex cursor-pointer gap-3 rounded-lg border border-line-strong p-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="claim" className="mt-1 h-4 w-4 accent-brand-600" checked={claim === c} onChange={() => choose(c)} />
+            <label key={c?.id ?? 'other'} className="flex cursor-pointer gap-3 rounded-lg border border-line-strong p-3 has-[:checked]:border-link has-[:checked]:bg-link-wash">
+              <input type="radio" name="claim" className="mt-1 h-4 w-4 accent-link" checked={claim === c} onChange={() => choose(c)} />
               <span>{c ? <><strong className="font-semibold">{c.contact_name}</strong>{c.status === 'approved' && ' (approved)'}<br /><span className="text-sm text-ink-soft">{c.proof}</span></> : 'Someone else'}</span>
             </label>
           ))}

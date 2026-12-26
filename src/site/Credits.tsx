@@ -6,7 +6,7 @@ const link = 'font-semibold underline underline-offset-2 hover:no-underline';
 export default function Credits() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="text-4xl font-extrabold">Photo credits</h1>
+      <h1 className="shout text-4xl">Photo credits</h1>
       <p className="mt-4 text-ink-soft">The example items use these photos, cut out and placed on a plain background. The people and companies who made them have no connection to FoundFolio.</p>
       <ul className="mt-8 divide-y divide-line-strong border-y border-line-strong">
         {credits.map((credit) => (

@@ -33,7 +33,7 @@ export default function FoundPage() {
   if (done) {
     return (
       <div className="mx-auto max-w-lg px-4 pt-16 text-center">
-        <h1 className="text-3xl font-bold">Thank you</h1>
+        <h1 className="shout text-3xl">Thank you</h1>
         <p className="mt-3 text-lg text-ink-soft">
           Now hand it in at <strong className="text-ink">{place && placeName(place.name)}</strong>{place?.claim_hours && ` (${place.claim_hours})`}. 
         </p>
@@ -45,11 +45,12 @@ export default function FoundPage() {
     );
   }
   return (
-    <div className="mx-auto max-w-lg px-4 pt-8">
-      <h1 className="text-3xl font-bold sm:text-4xl">I found something</h1>
+    <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
+      <h1 className="shout text-3xl sm:text-4xl">I found something</h1>
       <p className="mt-2 text-lg text-ink-soft">Take a photo, then drop it at a desk.</p>
-      <form onSubmit={submit} className="panel mt-6 space-y-5 p-5">
+      <form onSubmit={submit} className="tag mt-6 grid items-start gap-6 rounded-b-xl px-4 pb-5 pt-10 md:grid-cols-2 md:px-6 md:pb-6">
         <PhotoPicker label="Take or choose a photo" photo={photo} onChange={setPhoto} />
+        <div className="space-y-5">
         <Field label="Which desk are you taking it to?">
           {(id) => (
             <select id={id} className="input" required value={building} onChange={(e) => setBuilding(e.target.value)}>
@@ -63,6 +64,7 @@ export default function FoundPage() {
         </Field>
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending' : 'Send to the desk'}</button>
+        </div>
       </form>
     </div>
   );

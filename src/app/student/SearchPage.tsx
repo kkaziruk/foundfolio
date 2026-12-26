@@ -13,7 +13,7 @@ import { cx, LoadError, Spinner } from '../../ui';
 import { BigTag, TagGrid } from '../../ui/TagCard';
 import { useSession } from '../session';
 import { AlertDialog } from './AlertDialog';
-import { PICTURED } from './kinds';
+import { PICTURED } from '../../data/kinds';
 import type { Mine } from './StudentLayout';
 
 const FIRST_PAGE = 4;
@@ -80,7 +80,7 @@ export default function SearchPage() {
     <>
       <section className="pt-6 sm:pt-9">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">What did you lose?</h1>
+          <h1 className="shout text-4xl sm:text-5xl">What did you lose?</h1>
           <div className="mt-4 drop-shadow-[0_2px_6px_rgb(16_27_45/.12)] md:mt-6"><form onSubmit={submit} role="search" className="tag-wide grid grid-cols-2 rounded-b-xl md:mt-7 md:grid-cols-[1.7fr_1fr_1fr_auto] md:rounded-r-xl">
             <Cell label="Describe it" className="col-span-2 pt-3 md:col-span-1 md:pl-10 md:pt-4">
               {(look) => (
@@ -105,14 +105,14 @@ export default function SearchPage() {
                 </select>
               )}
             </Cell>
-            <button className="col-span-2 min-h-[52px] bg-gold-400 px-10 font-display text-xl font-bold transition-colors hover:bg-gold-300 focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Look</button>
+            <button className="col-span-2 min-h-[52px] bg-accent px-10 font-display text-xl font-bold text-on-accent transition-colors hover:bg-accent-soft focus-visible:-outline-offset-4 focus-visible:outline-ink md:col-span-1">Look</button>
           </form></div>
 
           {!text && tiles.length > 0 && (
             <div role="group" aria-label="Kind of item" className="mt-3 grid grid-cols-4 gap-x-1 sm:mt-4 sm:grid-cols-8">
               {tiles.map(([name, label, picture]) => (
                 <button key={name} aria-pressed={category === name} onClick={() => pick(name)}
-                  className={cx('group flex flex-col items-center gap-1.5 rounded-xl px-1 pb-2 pt-2 text-sm font-semibold transition-colors', category === name ? 'bg-ink text-white' : 'hover:bg-white')}>
+                  className={cx('group flex flex-col items-center gap-1.5 rounded-xl px-1 pb-2 pt-2 text-sm font-semibold transition-colors', category === name ? 'bg-deep text-on-deep' : 'hover:bg-card')}>
                   <img src={picture} alt="" className="h-11 w-11 object-contain transition-transform duration-200 group-hover:-translate-y-1 sm:h-14 sm:w-14" />
                   {label}
                 </button>
@@ -161,7 +161,7 @@ export default function SearchPage() {
 /** One ruled box on the tag: a small label with a large answer. */
 function Cell({ label, className, pick, children }: { label: string; className?: string; pick?: boolean; children: (look: string) => ReactNode }) {
   return (
-    <div className={cx('relative min-w-0 px-4 py-2.5 focus-within:bg-brand-50 md:px-6 md:py-4', className)}>
+    <div className={cx('relative min-w-0 px-4 py-2.5 focus-within:bg-link-wash md:px-6 md:py-4', className)}>
       <span aria-hidden="true" className="block text-sm text-ink-soft">{label}</span>
       {children('block min-h-[36px] w-full min-w-0 appearance-none truncate bg-transparent pr-6 font-display text-xl font-bold text-ink outline-none md:text-2xl')}
       {pick && <ChevronDown aria-hidden="true" className="pointer-events-none absolute bottom-4 right-3 h-5 w-5 md:bottom-6 md:right-4" />}

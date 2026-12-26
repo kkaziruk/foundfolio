@@ -330,6 +330,17 @@ export function demoBackend(today = toDay()): DemoBackend {
         });
         return [...rows.values()].sort((a, b) => b.logged - a.logged || a.name.localeCompare(b.name));
       };
+      const waiting = (list: T.StaffItem[], key: 'building' | 'category') => {
+        const rows = new Map<string, T.Overview['shelf'][number]>();
+        list.forEach((i) => {
+          const row = rows.get(i[key]) ?? { name: i[key], week: 0, older: 0, past: 0 };
+          const age = daysBetween(i.date_found, today);
+          row[age > campus.hold_days ? 'past' : age < 7 ? 'week' : 'older']++;
+          rows.set(i[key], row);
+        });
+        const all = (r: T.Overview['shelf'][number]) => r.week + r.older + r.past;
+        return [...rows.values()].sort((a, b) => all(b) - all(a) || a.name.localeCompare(b.name));
+      };
       const mid = hours.length / 2;
       return {
         logged: period.length, returned: returned.length,
@@ -337,6 +348,12 @@ export function demoBackend(today = toDay()): DemoBackend {
         on_shelf: shelf.length, past_hold: shelf.filter((i) => daysBetween(i.date_found, today) > campus.hold_days).length,
         needs_attention: shelf.filter((i) => (i.is_high_value || i.sensitive) && Date.now() - Date.parse(i.created_at) > 72 * 3_600_000).length,
         hold_days: campus.hold_days, open_alerts: lost.filter((l) => l.status === 'open').length,
+        speed: { day: hours.filter((h) => h <= 24).length, week: hours.filter((h) => h > 24 && h <= 168).length, later: hours.filter((h) => h > 168).length },
+        before: {
+          logged: scope.filter((i) => { const day = dayOf(i.created_at); return day >= addDays(from, -days) && day < from; }).length,
+          handed_back: scope.filter((i) => { const day = i.status === 'picked_up' ? dayOf(pickups.get(i.id)?.created_at ?? '') : ''; return day >= addDays(from, -days) && day < from; }).length,
+        },
+        shelf: waiting(shelf, building || role === 'building_manager' ? 'category' : 'building'),
         by_day: Array.from({ length: days }, (_, n) => {
           const day = addDays(from, n);
           return {

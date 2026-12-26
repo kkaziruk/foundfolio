@@ -1,21 +1,37 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import backpack from '../../data/photos/cut/backpack-navy.webp';
+import headphones from '../../data/photos/cut/headphones.webp';
+import umbrella from '../../data/photos/cut/umbrella.webp';
 import { useBackend } from '../../data/backend';
 import { useAction } from '../../lib/useLoad';
-import { Field, Mark, Notice, Spinner } from '../../ui';
+import { cx, Field, Mark, Notice, Spinner } from '../../ui';
 import { homeFor, landingFor, useAuth } from '../session';
+
+const HANGING = [[headphones, 'Main Library'], [umbrella, 'Science Hall'], [backpack, 'Student Center']];
 
 function Frame({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-shelf px-4 py-10">
-      <div className="w-full max-w-[400px]">
-        <div className="tag rounded-b-2xl px-7 pb-8 pt-12 ">
-          <Link to="/about" className="mx-auto mb-4 block w-fit"><Mark className="h-12 w-auto" /></Link>
-          <h1 className="mb-6 text-center text-2xl font-bold">{title}</h1>
-          {children}
+    <main className="grid flex-1 bg-shelf md:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-side text-on-side md:block" aria-hidden="true">
+        <p className="shout max-w-md p-10 text-6xl lg:text-7xl">Somebody found it.</p>
+        {/* Three things on the rail, waiting to be collected. */}
+        <div className="absolute inset-x-0 bottom-0 top-[46%] border-t-2 border-on-side/40">
+          {HANGING.map(([picture, place], n) => (
+            <div key={place} className={cx('absolute top-7 w-[220px] text-ink before:absolute before:-top-7 before:left-1/2 before:h-9 before:w-0.5 before:bg-on-side/40', ['left-10', 'left-[290px]', 'left-[540px]'][n])}>
+              <div className="tag rounded-b-xl px-3 pb-3 pt-9"><img src={picture} alt="" className="mx-auto h-36 object-contain" /><p className="mt-3 text-sm text-ink-soft">{place}</p></div>
+            </div>
+          ))}
         </div>
       </div>
-      {footer && <div className="mt-6 text-center text-ink">{footer}</div>}
+      <div className="flex flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-[380px]">
+          <Link to="/about" aria-label="FoundFolio" className="mb-6 block w-fit"><Mark className="h-12 w-auto" /></Link>
+          <h1 className="shout mb-6 text-4xl">{title}</h1>
+          {children}
+          {footer && <div className="mt-8 border-t border-line-strong pt-4 text-ink-soft">{footer}</div>}
+        </div>
+      </div>
     </main>
   );
 }
@@ -55,7 +71,6 @@ export function Login() {
   return (
     <Frame title="Find what you lost" footer={<>Work at a lost and found desk? <Link className={lightLink} to="/staff">Staff sign in</Link></>}>
       <GoogleButton label="Continue with campus Google" />
-      
     </Frame>
   );
 }
@@ -87,8 +102,8 @@ export function StaffLogin() {
   if (sent) {
     return (
       <Frame title="Check your email">
-        <p className="text-center text-ink-soft">If {email} has an account, a link to set a new password is on its way.</p>
-        <button className="btn-text mx-auto mt-4 flex" onClick={() => { setSent(false); setForgot(false); }}>Back to sign in</button>
+        <p className="text-ink-soft">If {email} has an account, a link to set a new password is on its way.</p>
+        <button className="btn-text mt-4 flex" onClick={() => { setSent(false); setForgot(false); }}>Back to sign in</button>
       </Frame>
     );
   }
@@ -100,7 +115,7 @@ export function StaffLogin() {
         {error && <Notice>{error}</Notice>}
         <button className="btn-primary w-full" disabled={busy}>{forgot ? 'Email me a link' : 'Sign in'}</button>
       </form>
-      <button className="btn-text mx-auto mt-1 flex" onClick={() => setForgot(!forgot)}>{forgot ? 'Back to sign in' : 'Forgot your password?'}</button>
+      <button className="btn-text mt-1 flex" onClick={() => setForgot(!forgot)}>{forgot ? 'Back to sign in' : 'Forgot your password?'}</button>
       {!forgot && <div className="mt-3 border-t border-line pt-5"><GoogleButton label="Continue with Google" /></div>}
     </Frame>
   );
@@ -124,7 +139,7 @@ export function ResetPassword() {
   if (!valid) {
     return (
       <Frame title="This link has expired">
-        <p className="text-center text-ink-soft">Ask for a new one from the sign-in page.</p>
+        <p className="text-ink-soft">Ask for a new one from the sign-in page.</p>
         <Link to="/staff" className="btn-primary mt-5 w-full">Go to sign in</Link>
       </Frame>
     );
@@ -152,7 +167,7 @@ export function NotOnboarded() {
   if (auth?.kind === 'ready') return <Navigate to={homeFor(auth.session)} replace />;
   return (
     <Frame title="Your campus isn't here yet">
-      <p className="text-center text-ink-soft">
+      <p className="text-ink-soft">
         {auth?.kind === 'no-campus' ? <>No campus uses <strong className="text-ink">{auth.email}</strong>. If you have a university account, sign in with that one.</> : 'Sign in with your university account.'}
       </p>
       <div className="mt-6 space-y-3">
@@ -166,7 +181,7 @@ export function NotOnboarded() {
 export function NotFound() {
   return (
     <Frame title="This page is lost too">
-      <p className="text-center text-ink-soft">Check the address and try again.</p>
+      <p className="text-ink-soft">Check the address and try again.</p>
       <Link to="/" className="btn-primary mt-6 w-full">Go to the start</Link>
     </Frame>
   );

@@ -1,7 +1,9 @@
+import { ArrowRight } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
-import type { Tally } from '../../data/types';
+import { PICTURED } from '../../data/kinds';
+import type { Overview } from '../../data/types';
 import { formatHours } from '../../lib/dates';
 import { placeName, plural } from '../../lib/display';
 import { useLoad } from '../../lib/useLoad';
@@ -11,6 +13,8 @@ import { useSession } from '../session';
 import { PageTitle, useDesk } from './StaffLayout';
 
 type Period = '7' | '30' | '91';
+const SPAN: Record<Period, string> = { 7: 'the 7 days before', 30: 'the 30 days before', 91: 'the 13 weeks before' };
+const count = (n: number) => n.toLocaleString('en-US');
 
 export default function InsightsPage() {
   const backend = useBackend();
@@ -21,78 +25,145 @@ export default function InsightsPage() {
   const [period, setPeriod] = useState<Period>('30');
   const { data, error, loading, reload } = useLoad(() => backend.overview(Number(period), place || undefined), `${period}|${place}`);
   const weekly = period === '91';
+  const list = (view: string, at = place) => `/admin/${campus.slug}?${new URLSearchParams({ ...(view && { view }), ...(at && { at }) })}`;
 
   return (
-    <div className="max-w-5xl">
-      <PageTitle>Insights</PageTitle>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="sm:w-[340px]">
-          <Segmented<Period> label="Period" value={period} onChange={setPeriod} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '91', label: '13 weeks' }]} />
+    <div className="max-w-6xl">
+      <PageTitle aside={(
+        <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
+          <div className="sm:w-[280px]">
+            <Segmented<Period> label="Period" value={period} onChange={setPeriod} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '91', label: '13 weeks' }]} />
+          </div>
+          {!mine && (
+            <select className="input sm:!w-52" aria-label="Building" value={place} onChange={(e) => setParams(e.target.value ? { at: e.target.value } : {}, { replace: true })}>
+              <option value="">All buildings</option>
+              {buildings.map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
+            </select>
+          )}
         </div>
-        {!mine && (
-          <select className="input sm:!w-60" aria-label="Building" value={place} onChange={(e) => setParams(e.target.value ? { at: e.target.value } : {}, { replace: true })}>
-            <option value="">All buildings</option>
-            {buildings.map((b) => <option key={b.id} value={b.name}>{placeName(b.name)}</option>)}
-          </select>
-        )}
-      </div>
-      {error && !data && <div className="mt-6"><LoadError message={error} retry={reload} /></div>}
+      )}>Insights</PageTitle>
+      {error && !data && <LoadError message={error} retry={reload} />}
       {!data && loading && <Spinner />}
       {data && (
-        <div className={cx('mt-7 space-y-10 transition-opacity', loading && 'opacity-60')}>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
-            <Figure label="Logged" value={data.logged.toLocaleString('en-US')} />
-            <Figure label="Returned to owners" value={data.logged ? `${Math.round((data.returned / data.logged) * 100)}%` : 'None yet'} note={`${data.returned.toLocaleString('en-US')} of ${data.logged.toLocaleString('en-US')}`} />
-            <Figure label="Typical time to return" value={formatHours(data.median_hours)} note="Half take less" />
-            <Figure label="On the shelf now" value={data.on_shelf.toLocaleString('en-US')}
-              note={data.past_hold > 0 ? <Link className="font-semibold text-brand-700 underline" to={`/admin/${campus.slug}?view=past_hold${place ? `&at=${encodeURIComponent(place)}` : ''}`}>{data.past_hold} past {data.hold_days} days</Link> : `None past ${data.hold_days} days`} />
-          </dl>
-          <section>
-            <h2 className="mb-2 text-xl font-semibold">Logged and returned, by {weekly ? 'week' : 'day'}</h2>
+        <div className={cx('grid grid-cols-1 gap-4 transition-opacity lg:grid-cols-12', loading && 'opacity-60')}>
+          <Card className="lg:col-span-4" title="Went home">
+            <Big>{data.logged ? `${Math.round((data.returned / data.logged) * 100)}%` : 'None yet'}</Big>
+            <Parts label={`${data.returned} of ${data.logged} went home`} parts={[[data.returned, 'bg-chart'], [data.logged - data.returned, 'bg-chart-soft']]} />
+            <p className="mt-2 text-sm text-ink-soft">{count(data.returned)} of the {plural(data.logged, 'item')} handed in</p>
+          </Card>
+          <Card className="lg:col-span-4" title="Typical wait before pickup">
+            <Big>{formatHours(data.median_hours)}</Big>
+            <Parts label="How long returned items waited" parts={[[data.speed.day, 'bg-chart'], [data.speed.week, 'bg-chart/60'], [data.speed.later, 'bg-chart-soft']]} />
+            <Legend rows={[['bg-chart', 'Within a day', data.speed.day], ['bg-chart/60', 'In a week', data.speed.week], ['bg-chart-soft', 'Longer', data.speed.later]]} />
+          </Card>
+          <Card className="lg:col-span-4" title="On the shelf now">
+            <div className="flex h-full flex-wrap items-start justify-between gap-x-6 gap-y-2">
+              <Big>{count(data.on_shelf)}</Big>
+              <div className="min-w-[180px] flex-1 divide-y divide-line border-y border-line">
+                <Todo n={data.past_hold} to={list('past_hold')}>past {data.hold_days} days</Todo>
+                <Todo n={data.needs_attention} to={list('attention')}>valuable or private, over 3 days</Todo>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="lg:col-span-7" title={`In and out, by ${weekly ? 'week' : 'day'}`}>
+            <p className="text-sm text-ink-soft"><Change data={data} span={SPAN[period]} /></p>
             <TrendChart points={weekly ? byWeek(data.by_day) : data.by_day} weekly={weekly} />
-          </section>
-          <div className="grid gap-10 lg:grid-cols-2">
-            <Ranking title="What turns up" rows={data.by_category} />
-            {!mine && !place && <Ranking title="Where" rows={data.by_building.map((b) => ({ ...b, name: placeName(b.name) }))} />}
-            <section>
-              <h2 className="text-xl font-semibold">Searches that found nothing</h2>
-              <p className="text-ink-soft">Across campus. {plural(data.open_alerts, 'student')} waiting for an item to turn up.</p>
-              {data.unmet_searches.length === 0
-                ? <p className="mt-3 text-ink-soft">None in this period.</p>
-                : <ul className="mt-3 divide-y divide-line">{data.unmet_searches.map((s) => <li key={s.term} className="flex justify-between py-2"><span>{s.term}</span><span className="tabular-nums text-ink-soft">{plural(s.times, 'time')}</span></li>)}</ul>}
-            </section>
-          </div>
+          </Card>
+          <Card className="lg:col-span-5" title={mine || place ? 'What is piling up' : 'Where it is piling up'}>
+            <Shelf data={data} to={mine || place ? undefined : (name) => list('', name)} />
+          </Card>
+
+          <Card className="lg:col-span-7" title="What turns up">
+            {data.by_category.length === 0 ? <p className="text-ink-soft">Nothing handed in during this period.</p> : (
+              <ul className="grid grid-cols-3 gap-x-1 gap-y-4 sm:grid-cols-6">
+                {data.by_category.slice(0, 6).map((row) => {
+                  const kind = PICTURED.find(([category]) => category === row.name);
+                  return (
+                    <li key={row.name} className="text-center">
+                      <span className="grid h-16 place-items-center">{kind ? <img src={kind[2]} alt="" className="max-h-16 max-w-full" /> : <span className="grid h-12 w-12 place-items-center rounded-full bg-shelf font-display text-lg font-bold">{row.name[0]}</span>}</span>
+                      <span className="mt-1.5 block font-display text-2xl font-bold leading-none tabular-nums">{row.logged}</span>
+                      <span className="mt-0.5 block truncate text-[13px] leading-snug" title={row.name}>{kind?.[1] ?? row.name}</span>
+                      <span className="block text-sm text-ink-soft">{Math.round((row.returned / row.logged) * 100)}% home</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+          <Card className="lg:col-span-5" title="Looked for, not found">
+            {data.unmet_searches.length === 0
+              ? <p className="text-ink-soft">Every search found something.</p>
+              : <ul className="flex flex-wrap gap-2">{data.unmet_searches.map((s) => <li key={s.term} className="flex items-center gap-2 rounded-lg bg-shelf px-3 py-1.5"><span>{s.term}</span><span className="font-semibold tabular-nums" title={plural(s.times, 'search', 'searches')}>{s.times}</span></li>)}</ul>}
+            <p className="mt-3 text-sm text-ink-soft">Across campus. {plural(data.open_alerts, 'student is', 'students are')} watching for an item to turn up.</p>
+          </Card>
         </div>
       )}
     </div>
   );
 }
 
-const Figure = ({ label, value, note }: { label: string; value: string; note?: ReactNode }) => (
-  <div className="border-t-2 border-ink pt-3"><dt className="text-ink-soft">{label}</dt><dd className="font-display text-3xl font-semibold">{value}</dd>{note && <dd className="text-sm text-ink-soft">{note}</dd>}</div>
+const Card = ({ title, className, children }: { title: string; className?: string; children: ReactNode }) => (
+  <section className={cx('panel p-5', className)}><h2 className="mb-1.5 text-base font-semibold">{title}</h2>{children}</section>
+);
+const Big = ({ children }: { children: ReactNode }) => <p className="shout !leading-none text-[52px] tabular-nums">{children}</p>;
+
+/** One bar split into parts. The numbers beside it say the same in words. */
+function Parts({ parts, label, className = 'mt-4 h-3' }: { parts: [number, string][]; label: string; className?: string }) {
+  const shown = parts.filter(([n]) => n > 0);
+  return (
+    <div role="img" aria-label={label} className={cx('flex gap-0.5 overflow-hidden rounded', className, shown.length === 0 && 'bg-shelf')}>
+      {shown.map(([n, color]) => <span key={color} className={color} style={{ flex: `${n} 0 0` }} />)}
+    </div>
+  );
+}
+
+const Legend = ({ rows }: { rows: [color: string, label: string, n?: number][] }) => (
+  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft">
+    {rows.map(([color, label, n]) => <li key={label} className="flex items-center gap-1.5"><span className={cx('h-2.5 w-2.5 rounded-sm', color)} />{label}{n !== undefined && <strong className="font-semibold tabular-nums text-ink">{n}</strong>}</li>)}
+  </ul>
 );
 
-function Ranking({ title, rows }: { title: string; rows: Tally[] }) {
-  const most = Math.max(...rows.map((r) => r.logged), 1);
+function Todo({ n, to, children }: { n: number; to: string; children: ReactNode }) {
+  if (n === 0) return <p className="flex min-h-[44px] items-center text-sm text-ink-soft"><span>None {children}</span></p>;
   return (
-    <section>
-      <h2 className="text-xl font-semibold">{title}</h2>
-      {rows.length === 0 ? <p className="mt-3 text-ink-soft">Nothing logged in this period.</p> : (
-        <table className="mt-2 w-full text-left">
-          <thead><tr className="text-sm text-ink-soft"><th className="py-1 font-medium">Items logged</th><th className="text-right font-medium">Returned</th></tr></thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.name}>
-                <td className="py-1.5 pr-4">
-                  <span className="block">{row.name}</span>
-                  <span className="flex items-center gap-2"><span className="h-2.5 rounded-r bg-brand-600" style={{ width: `${(row.logged / most) * 85}%` }} /><span className="text-sm tabular-nums">{row.logged}</span></span>
-                </td>
-                <td className="text-right align-bottom tabular-nums text-ink-soft">{Math.round((row.returned / row.logged) * 100)}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+    <Link to={to} className="group flex min-h-[44px] items-center gap-2 py-1 text-sm font-semibold hover:text-link">
+      <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-accent px-1.5 tabular-nums text-on-accent">{count(n)}</span>
+      <span className="flex-1 leading-tight">{children}</span>
+      <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+    </Link>
+  );
+}
+
+function Change({ data, span }: { data: Overview; span: string }) {
+  const back = data.by_day.reduce((n, d) => n + d.returned, 0);
+  const net = data.logged - back;
+  const against = (now: number, then: number) => (now === then ? 'same as' : `${count(Math.abs(now - then))} ${now > then ? 'more' : 'fewer'} than`);
+  return <>{net === 0 ? 'As many came in as went home.' : <>The shelf {net > 0 ? 'grew' : 'shrank'} by <strong className="font-semibold text-ink">{count(Math.abs(net))}</strong>.</>} {count(back)} given back, {against(back, data.before.handed_back)} {span}.</>;
+}
+
+function Shelf({ data, to }: { data: Overview; to?: (name: string) => string }) {
+  const rows = data.shelf.slice(0, 7);
+  const most = Math.max(...rows.map((r) => r.week + r.older + r.past), 1);
+  if (rows.length === 0) return <p className="text-ink-soft">The shelf is empty.</p>;
+  return (
+    <>
+      <Legend rows={[['bg-chart-soft', 'This week'], ['bg-chart', 'Older'], ['bg-accent', `Past ${data.hold_days} days`]]} />
+      <ul className="mt-2">
+        {rows.map((row) => {
+          const all = row.week + row.older + row.past;
+          const line = (
+            <>
+              <span className="truncate">{to ? placeName(row.name) : row.name}</span>
+              <span style={{ width: `${(all / most) * 100}%` }}><Parts className="h-4 min-w-1" label={`${row.week} this week, ${row.older} older, ${row.past} past ${data.hold_days} days`} parts={[[row.week, 'bg-chart-soft'], [row.older, 'bg-chart'], [row.past, 'bg-accent']]} /></span>
+              <span className="text-right font-semibold tabular-nums">{all}</span>
+            </>
+          );
+          const look = 'grid min-h-[42px] grid-cols-[minmax(0,8.5rem)_1fr_1.75rem] items-center gap-3';
+          return <li key={row.name} title={`${row.week} this week, ${row.older} older, ${row.past} past ${data.hold_days} days`}>{to ? <Link to={to(row.name)} className={cx(look, '-mx-2 rounded-lg px-2 hover:bg-shelf')}>{line}</Link> : <div className={look}>{line}</div>}</li>;
+        })}
+      </ul>
+      {data.shelf.length > rows.length && <p className="mt-1 text-sm text-ink-soft">and {data.shelf.length - rows.length} more</p>}
+    </>
   );
 }

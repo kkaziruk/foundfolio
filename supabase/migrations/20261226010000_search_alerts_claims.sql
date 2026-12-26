@@ -496,12 +496,13 @@ END $$;
 CREATE OR REPLACE FUNCTION public.campus_overview(p_days integer DEFAULT 30, p_building text DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE v_campus text := private.my_campus(); v_tz text; v_hold integer; v_from date; v_today date; v jsonb;
+  v_length integer := least(greatest(p_days, 7), 366);
 BEGIN
   IF NOT private.is_staff_of(v_campus) THEN RAISE EXCEPTION 'Staff only' USING ERRCODE = '42501'; END IF;
   IF private.my_role() = 'building_manager' THEN p_building := private.my_building_name(); END IF;
   SELECT timezone, hold_days INTO v_tz, v_hold FROM public.campuses WHERE slug = v_campus;
   v_today := private.today(v_campus);
-  v_from := v_today - (least(greatest(p_days, 7), 366) - 1);
+  v_from := v_today - (v_length - 1);
 
   WITH scope AS MATERIALIZED (
     SELECT i.*, (i.created_at AT TIME ZONE v_tz)::date AS day,
@@ -521,6 +522,19 @@ BEGIN
                         AND created_at < now() - interval '72 hours'),
     'hold_days', v_hold,
     'open_alerts', (SELECT count(*) FROM public.lost_reports WHERE campus_slug = v_campus AND status = 'open'),
+    'speed', (SELECT jsonb_build_object('day', count(*) FILTER (WHERE wait <= interval '24 hours'),
+                'week', count(*) FILTER (WHERE wait > interval '24 hours' AND wait <= interval '168 hours'),
+                'later', count(*) FILTER (WHERE wait > interval '168 hours'))
+              FROM (SELECT returned_at - created_at AS wait FROM period WHERE returned_at IS NOT NULL) w),
+    'before', jsonb_build_object(
+      'logged', (SELECT count(*) FROM scope WHERE day >= v_from - v_length AND day < v_from),
+      'handed_back', (SELECT count(*) FROM scope WHERE returned_day >= v_from - v_length AND returned_day < v_from)),
+    'shelf', (SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.week + s.older + s.past DESC, s.name), '[]') FROM
+      (SELECT CASE WHEN p_building IS NULL THEN building ELSE category END AS name,
+              count(*) FILTER (WHERE date_found > v_today - 7 AND date_found >= v_today - v_hold) AS week,
+              count(*) FILTER (WHERE date_found <= v_today - 7 AND date_found >= v_today - v_hold) AS older,
+              count(*) FILTER (WHERE date_found < v_today - v_hold) AS past
+       FROM scope WHERE status = 'available' GROUP BY 1) s),
     'by_day', (SELECT jsonb_agg(jsonb_build_object('day', d::date,
                  'logged', (SELECT count(*) FROM scope WHERE day = d::date),
                  'returned', (SELECT count(*) FROM scope WHERE returned_day = d::date)) ORDER BY d)

@@ -5,7 +5,7 @@ import { useBackend } from '../../data/backend';
 import type { ClaimStatus, LostReport, MyClaim } from '../../data/types';
 import { placeName, when } from '../../lib/display';
 import { useAction } from '../../lib/useLoad';
-import { Chip, ItemPicture, LoadError, Notice, Spinner } from '../../ui';
+import { Chip, cx, ItemPicture, LoadError, Notice, Spinner } from '../../ui';
 import { useSession } from '../session';
 import { AlertDialog } from './AlertDialog';
 import type { Mine } from './StudentLayout';
@@ -17,30 +17,30 @@ export default function MinePage() {
   const live = claims.filter((c) => c.status !== 'withdrawn');
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold sm:text-4xl">My items</h1>
+        <h1 className="shout text-3xl sm:text-4xl">My items</h1>
         <button className="btn-primary" onClick={() => setAdding(true)}><Bell className="h-4 w-4" /> Watch for something</button>
       </div>
       {loading && <Spinner />}
       {error && <div className="mt-6"><LoadError message={error} retry={reload} /></div>}
       {!loading && !error && (
-        <>
-          <section className="mt-8">
+        <div className="mt-6 grid items-start gap-x-6 gap-y-8 lg:grid-cols-2">
+          <section>
             <h2 className="text-xl font-semibold">Watching for</h2>
             <div className="mt-3 space-y-4">
               {open.map((report) => <Watched key={report.id} report={report} reload={reload} />)}
               {open.length === 0 && <p className="panel p-5 text-ink-soft">Nothing yet.</p>}
             </div>
           </section>
-          <section className="mt-10">
+          <section>
             <h2 className="text-xl font-semibold">Claims</h2>
-            <div className="panel mt-3 divide-y divide-line">
+            <div className="mt-3 space-y-4">
               {live.map((claim) => <Claimed key={claim.id} claim={claim} reload={reload} />)}
-              {live.length === 0 && <p className="p-5 text-ink-soft">None yet.</p>}
+              {live.length === 0 && <p className="panel p-5 text-ink-soft">None yet.</p>}
             </div>
           </section>
-        </>
+        </div>
       )}
       {adding && <AlertDialog onClose={() => setAdding(false)} onSaved={() => { setAdding(false); void reload(); }} />}
     </div>
@@ -65,18 +65,18 @@ function Watched({ report, reload }: { report: LostReport; reload: () => Promise
       {report.matches.length === 0 ? (
         <p className="border-t border-line bg-shelf px-5 py-3 text-ink-soft">No match so far.</p>
       ) : (
-        <ul className="divide-y divide-gold-100 border-t border-gold-100 bg-gold-50">
+        <ul className="divide-y divide-accent-tint border-t border-accent-tint bg-accent-wash">
           {report.matches.map(({ item, state }) => (
             <li key={item.id} className="flex items-center gap-4 px-5 py-3">
-              <ItemPicture item={item} className="h-16 w-20 shrink-0 rounded-md [&>span]:hidden" />
+              <ItemPicture item={item} className="h-24 w-32 shrink-0 rounded-md [&>span]:hidden" />
               <div className="min-w-0 flex-1">
                 <Link to={`/${campus.slug}/item/${item.id}`} onClick={() => { if (state === 'new') void backend.markMatch(report.id, item.id, 'seen').then(reload); }}
-                  className="font-semibold text-brand-700 underline-offset-2 hover:underline">{item.description}</Link>
+                  className="font-semibold text-link underline-offset-2 hover:underline">{item.description}</Link>
                 <p className="text-sm text-ink-soft">{placeName(item.building)}, {when(item.date_found)}</p>
                 {state === 'new' && <Chip tone="gold">New</Chip>}
               </div>
               <button aria-label={`${item.description} is not mine`} title="Not mine" disabled={busy} onClick={() => act(() => backend.markMatch(report.id, item.id, 'dismissed'))}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-gold-100"><X className="h-5 w-5" /></button>
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-accent-tint"><X className="h-5 w-5" /></button>
             </li>
           ))}
         </ul>
@@ -93,18 +93,22 @@ const CLAIM: Record<ClaimStatus, { label: string; tone: 'gold' | 'green' | 'red'
   withdrawn: { label: 'Withdrawn', tone: 'plain' },
 };
 
+const STEP: Partial<Record<ClaimStatus, number>> = { pending: 1, approved: 2, collected: 3 };
+
 function Claimed({ claim, reload }: { claim: MyClaim; reload: () => Promise<void> }) {
   const backend = useBackend();
   const { campus } = useSession();
   const { busy, error, run } = useAction();
   const look = CLAIM[claim.status];
+  const step = STEP[claim.status];
   return (
-    <article className="flex gap-4 p-4 sm:p-5">
-      <ItemPicture item={claim.item} className="h-16 w-20 shrink-0 rounded-md [&>span]:hidden" />
+    <article className="panel p-5">
+      <div className="flex gap-4">
+      <ItemPicture item={claim.item} className="h-24 w-32 shrink-0 rounded-md [&>span]:hidden" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link to={`/${campus.slug}/item/${claim.item.id}`} className="font-semibold hover:text-brand-700 hover:underline">{claim.item.description}</Link>
-          <Chip tone={look.tone}>{look.label}</Chip>
+          <Link to={`/${campus.slug}/item/${claim.item.id}`} className="font-semibold hover:text-link hover:underline">{claim.item.description}</Link>
+          {step === undefined && <Chip tone={look.tone}>{look.label}</Chip>}
         </div>
         <p className="mt-0.5 text-ink-soft">
           {claim.status === 'approved' ? `Bring a photo ID to ${placeName(claim.item.building)}.` : placeName(claim.item.building)}
@@ -115,6 +119,14 @@ function Claimed({ claim, reload }: { claim: MyClaim; reload: () => Promise<void
           <button className="btn-text -ml-1" disabled={busy} onClick={() => run(async () => { await backend.withdrawClaim(claim.id); await reload(); })}>Withdraw claim</button>
         )}
       </div>
+      </div>
+      {step !== undefined && (
+        <ol className="mt-4 grid grid-cols-3 gap-1.5 text-sm" aria-label={look.label}>
+          {['Being checked', 'Ready to collect', 'Collected'].map((name, n) => (
+            <li key={name} aria-current={n + 1 === step ? 'step' : undefined} className={cx('border-t-4 pt-1.5', n + 1 < step ? 'border-deep text-ink-soft' : n + 1 === step ? 'border-accent font-semibold' : 'border-line text-ink-faint')}>{name}</li>
+          ))}
+        </ol>
+      )}
     </article>
   );
 }

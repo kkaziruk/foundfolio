@@ -37,9 +37,9 @@ export default function Campuses() {
       <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-4 sm:px-6 sm:pt-8">
         <div className="grid items-center gap-x-14 gap-y-6 lg:grid-cols-[1fr_1.5fr]">
           <div>
-            <h1 className="text-5xl font-extrabold leading-[.92] sm:text-6xl">One lost and found for the whole campus.</h1>
+            <h1 className="shout text-5xl sm:text-6xl">One lost and found for the whole campus.</h1>
             <div role="group" aria-label="What it does" className="mt-6 flex gap-2">
-              {TOUR.map((t, n) => <button key={t.name} aria-pressed={n === tab} onClick={() => setTab(n)} className={cx('min-h-[44px] rounded-lg px-4 font-semibold transition-colors', n === tab ? 'bg-ink text-white' : 'bg-white hover:bg-line')}>{t.name}</button>)}
+              {TOUR.map((t, n) => <button key={t.name} aria-pressed={n === tab} onClick={() => setTab(n)} className={cx('min-h-[44px] rounded-lg px-4 font-semibold transition-colors', n === tab ? 'bg-deep text-on-deep' : 'bg-card hover:bg-line')}>{t.name}</button>)}
             </div>
             <p className="mt-4 min-h-[7.5rem] text-ink-soft">{line}</p>
           </div>

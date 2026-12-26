@@ -50,7 +50,7 @@ export function Flyer() {
           <div className="flex flex-wrap gap-2">
             {THEMES.map((t) => (
               <button key={t.name} aria-label={t.name} title={t.name} aria-pressed={colours.paper === t.paper} onClick={() => setColours({ paper: t.paper, accent: t.accent })}
-                className={cx('h-11 w-11 overflow-hidden rounded-lg', colours.paper === t.paper && 'ring-2 ring-brand-600 ring-offset-2')} style={{ background: `linear-gradient(135deg, ${t.paper} 60%, ${t.accent} 60%)` }} />
+                className={cx('h-11 w-11 overflow-hidden rounded-lg', colours.paper === t.paper && 'ring-2 ring-link ring-offset-2')} style={{ background: `linear-gradient(135deg, ${t.paper} 60%, ${t.accent} 60%)` }} />
             ))}
           </div>
           <div className="mt-3 flex gap-5">
@@ -60,7 +60,7 @@ export function Flyer() {
           </div>
         </div>
         <Field label="Lettering">{(id) => <select id={id} className="input" value={font} onChange={(e) => setFont(e.target.value)}>{FONTS.map((f) => <option key={f.name} value={f.family}>{f.name}</option>)}</select>}</Field>
-        <label className="flex min-h-[44px] items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-brand-600" checked={address} onChange={(e) => setAddress(e.target.checked)} /> Show the web address</label>
+        <label className="flex min-h-[44px] items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-link" checked={address} onChange={(e) => setAddress(e.target.checked)} /> Show the web address</label>
         <button className="btn-primary w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save as PDF</button>
       </div>
 
@@ -68,7 +68,7 @@ export function Flyer() {
         <p className="text-[3cqh] font-semibold">{building ? placeName(building.name) : campus.name}</p>
         <p className="mt-[3cqh] text-balance text-[9cqh] font-extrabold leading-none" style={{ fontFamily: font }}>{headline}</p>
         <p className="mt-[2cqh] text-balance text-[3.2cqh] leading-snug">{line}</p>
-        <div className="relative my-auto bg-white px-[3.5cqh] pb-[3.5cqh] pt-[8cqh]" style={{ clipPath: 'polygon(5cqh 0, calc(100% - 5cqh) 0, 100% 5cqh, 100% 100%, 0 100%, 0 5cqh)' }}>
+        <div className="relative my-auto bg-card px-[3.5cqh] pb-[3.5cqh] pt-[8cqh]" style={{ clipPath: 'polygon(5cqh 0, calc(100% - 5cqh) 0, 100% 5cqh, 100% 100%, 0 100%, 0 5cqh)' }}>
           <span className="absolute left-1/2 top-[2.4cqh] h-[3.2cqh] w-[3.2cqh] -translate-x-1/2 rounded-full" style={{ background: colours.paper, boxShadow: `0 0 0 .7cqh ${colours.accent}` }} />
           {qr && <img src={qr} alt={`QR code for ${url}`} className="h-[32cqh] w-[32cqh]" />}
         </div>

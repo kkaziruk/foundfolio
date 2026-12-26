@@ -23,15 +23,15 @@ export function DemoBar() {
   const current = auth?.kind === 'ready' ? auth.session.role : null;
 
   return (
-    <div className="demo-bar z-40 flex h-12 items-center justify-center gap-x-2 bg-ink sm:gap-x-5 md:sticky md:top-0 px-3 text-sm text-white print:hidden">
-      <Link to="/" className="flex min-h-[36px] items-center rounded-md px-2 font-semibold hover:bg-white/15">Demo</Link>
+    <div className="demo-bar z-40 flex h-12 items-center justify-center gap-x-2 bg-side sm:gap-x-5 md:sticky md:top-0 px-3 text-sm text-on-side print:hidden">
+      <Link to="/" className="flex min-h-[36px] items-center rounded-md px-2 font-semibold hover:bg-on-side/15">Demo</Link>
       <div role="group" aria-label="See the demo as" className="flex items-center gap-1">
         {VIEWS.map((view) => (
           <button
             key={view.role}
             aria-pressed={current === view.role}
             onClick={() => { demo.become(view.role); navigate(view.home); }}
-            className={cx('min-h-[36px] rounded-md px-3 font-semibold', current === view.role ? 'bg-white text-ink' : 'text-white hover:bg-white/15')}
+            className={cx('min-h-[36px] rounded-md px-3 font-semibold', current === view.role ? 'bg-on-side text-side' : 'text-on-side hover:bg-on-side/15')}
           >
             {view.label}
           </button>

@@ -8,6 +8,10 @@ import './index.css';
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key, VITE_DEMO_ONLY: demoOnly } = import.meta.env;
 
 async function start() {
+  // While a theme is being chosen, the demo opens in any of them: /demo?theme=night
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme && location.pathname.startsWith('/demo')) document.documentElement.dataset.theme = theme;
+
   // Without a database to talk to, a fresh checkout still opens the demo.
   if (!demoOnly && !(url && key) && !location.pathname.startsWith('/demo')) history.replaceState(null, '', '/demo');
   const demo = !!demoOnly || /^\/demo(\/|$)/.test(location.pathname);

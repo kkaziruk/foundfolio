@@ -9,14 +9,14 @@ export const cx = (...parts: (string | false | null | undefined)[]) => parts.fil
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-3 py-16 text-ink-soft">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-line-strong border-t-brand-600" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-line-strong border-t-link" />
       {label}
     </div>
   );
 }
 
 export function Notice({ tone = 'error', children }: { tone?: 'error' | 'good' | 'info'; children: ReactNode }) {
-  const look = { error: 'border-red-200 bg-red-50 text-red-800', good: 'border-emerald-200 bg-emerald-50 text-emerald-900', info: 'border-brand-200 bg-brand-50 text-brand-900' }[tone];
+  const look = { error: 'border-red-200 bg-red-50 text-red-800', good: 'border-emerald-200 bg-emerald-50 text-emerald-900', info: 'border-link-line bg-link-wash text-link' }[tone];
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm', look)}>
       {tone === 'error' && <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
@@ -56,7 +56,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 }
 
 const CHIP = {
-  blue: 'bg-brand-50 text-brand-800', gold: 'bg-gold-100 text-gold-700', green: 'bg-emerald-50 text-emerald-800',
+  blue: 'bg-link-line/50 text-link', gold: 'bg-accent-tint text-ink', green: 'bg-emerald-50 text-emerald-800',
   red: 'bg-red-50 text-red-800', plain: 'bg-shelf text-ink-soft',
 };
 export function Chip({ tone = 'plain', children }: { tone?: keyof typeof CHIP; children: ReactNode }) {
@@ -91,14 +91,14 @@ export function Dialog({ title, onClose, children, side }: { title: string; onCl
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       className={cx(
-        'm-0 max-h-none max-w-none bg-white p-0 text-ink shadow-lift backdrop:bg-ink/45',
+        'm-0 max-h-none max-w-none bg-card p-0 text-ink shadow-lift backdrop:bg-black/50',
         side
           ? 'ml-auto h-dvh w-full animate-slide sm:w-[460px]'
           : 'mt-auto max-h-[92dvh] w-full animate-rise rounded-t-2xl sm:m-auto sm:w-[460px] sm:rounded-2xl',
       )}
     >
       <div className="flex max-h-[inherit] min-h-full flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-line bg-white py-2 pl-5 pr-2">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-line bg-card py-2 pl-5 pr-2">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-lg text-ink-soft hover:bg-shelf"><X className="h-5 w-5" /></button>
         </header>
@@ -133,7 +133,7 @@ export function ItemPicture({ item, className }: { item: Pictured; className?: s
         ? <img src={item.photo_url} alt={item.description} loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover" />
         : <ItemArt description={item.description} category={item.category} />}
       {item.sensitive && (
-        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-ink px-2 py-1 text-xs font-semibold text-white">
+        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-deep px-2 py-1 text-xs font-semibold text-on-deep">
           <Lock className="h-3 w-3" /> Photo hidden
         </span>
       )}
@@ -152,9 +152,9 @@ export function Segmented<Value extends string>({ label, value, options, onChang
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx('min-h-[38px] flex-1 whitespace-nowrap rounded-md px-3 text-sm font-semibold transition-colors',
-            o.value === value ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink')}
+            o.value === value ? 'bg-card text-ink shadow-sm' : 'text-ink-soft hover:text-ink')}
         >
-          {o.label}{!!o.count && <span className="ml-1.5 rounded bg-gold-400 px-1.5 py-0.5 text-xs tabular-nums text-ink">{o.count}</span>}
+          {o.label}{!!o.count && <span className="ml-1.5 rounded bg-accent px-1.5 py-0.5 text-xs tabular-nums text-on-accent">{o.count}</span>}
         </button>
       ))}
     </div>
@@ -180,9 +180,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-16">
         {toast && (
-          <div className="pointer-events-auto flex animate-rise items-center gap-4 rounded-lg bg-ink px-4 py-3 font-medium text-white shadow-lift">
+          <div className="pointer-events-auto flex animate-rise items-center gap-4 rounded-lg bg-deep px-4 py-3 font-medium text-on-deep shadow-lift">
             {toast.text}
-            {toast.undo && <button className="font-semibold text-gold-300 underline" onClick={() => { toast.undo?.(); setToast(null); }}>Undo</button>}
+            {toast.undo && <button className="font-semibold text-accent-soft underline" onClick={() => { toast.undo?.(); setToast(null); }}>Undo</button>}
           </div>
         )}
       </div>

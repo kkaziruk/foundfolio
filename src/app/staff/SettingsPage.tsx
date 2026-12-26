@@ -26,10 +26,10 @@ export default function SettingsPage() {
     <>
       <div className="print:hidden">
         <PageTitle>Settings</PageTitle>
-        <div className="mb-7 max-w-md"><Segmented<Tab> label="Settings" value={tab} options={tabs} onChange={(t) => setParams({ tab: t }, { replace: true })} /></div>
+        <div className="mb-5 max-w-md"><Segmented<Tab> label="Settings" value={tab} options={tabs} onChange={(t) => setParams({ tab: t }, { replace: true })} /></div>
       </div>
       {tab === 'campus' && <CampusSettings />}
-      {tab === 'buildings' && (admin ? <Buildings /> : mine && <div className="max-w-xl"><p className="mb-4 text-ink-soft">Students see these on your items.</p><Hours building={mine} /></div>)}
+      {tab === 'buildings' && (admin ? <Buildings /> : mine && <div className="panel max-w-2xl p-6"><p className="mb-4 text-ink-soft">Students see these on your items.</p><Hours building={mine} /></div>)}
       {tab === 'staff' && <Staff />}
       {tab === 'flyer' && <Flyer />}
     </>
@@ -54,7 +54,7 @@ function CampusSettings() {
     });
   };
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-5">
+    <form onSubmit={submit} className="panel max-w-2xl space-y-5 p-6">
       <Field label="Contact email" hint="Students see this.">{(id) => <input id={id} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
       <Field label="Days to keep an item" hint="Older items show under Past hold.">{(id) => <input id={id} type="number" min={1} max={365} required className="input !w-32" value={days} onChange={(e) => setDays(e.target.value)} />}</Field>
       <Field label="What students should know" hint="What to bring, what happens to unclaimed items.">{(id) => <textarea id={id} className="input" rows={3} maxLength={500} value={policy} onChange={(e) => setPolicy(e.target.value)} />}</Field>
@@ -104,7 +104,7 @@ function Buildings() {
         <button className="btn-primary" disabled={add.busy}>Add</button>
       </form>
       {add.error && <div className="mt-2"><Notice>{add.error}</Notice></div>}
-      <ul className="mt-5 divide-y divide-line border-t border-line">
+      <ul className="panel mt-4 divide-y divide-line px-5">
         {buildings.map((b) => (
           <li key={b.id} className="grid items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[210px_1fr_84px]">
             <span className="font-semibold">{placeName(b.name)}</span>
@@ -148,7 +148,7 @@ function Staff() {
   };
   return (
     <div className="max-w-3xl">
-      <form onSubmit={submit} className="space-y-4 rounded-xl bg-shelf p-5">
+      <form onSubmit={submit} className="panel space-y-4 p-5">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Email">{(id) => <input id={id} type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@campus.edu" />}</Field>
           <Field label="Role">
@@ -166,7 +166,7 @@ function Staff() {
       {loadError && !invites && <div className="mt-5"><LoadError message={loadError} retry={reload} /></div>}
       {!invites && !loadError && <Spinner />}
       {invites && (
-        <ul className="mt-5 divide-y divide-line">
+        <ul className="panel mt-4 divide-y divide-line px-5">
           {invites.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center gap-x-4 py-2">
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{i.email}</span><span className="text-sm text-ink-soft">{i.role === 'campus_admin' ? 'Campus admin' : placeName(buildings.find((b) => b.id === i.building_id)?.name ?? 'No building')}</span></span>

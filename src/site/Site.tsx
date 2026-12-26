@@ -32,14 +32,14 @@ export default function Site() {
 
         <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-x-14 px-4 pt-3 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:content-center lg:pt-0">
           <div className="min-w-0">
-            <h1 className="text-[54px] font-extrabold leading-[.88] tracking-[-.035em] sm:text-[96px]">Somebody found it.</h1>
+            <h1 className="shout text-[54px] sm:text-[96px]">Somebody found it.</h1>
             <p className="mt-3 max-w-md text-lg leading-snug text-ink-soft sm:mt-5 sm:text-[22px]">Everything handed in across campus, in one place you can search.</p>
             <ul className="mt-5 border-t-2 border-ink sm:mt-8">
               {VIEWS.map((v) => {
-                const look = cx('group flex min-h-[68px] w-full items-center gap-4 py-2.5 text-left transition-[padding,background-color,color] duration-200 focus-visible:-outline-offset-2 focus-visible:outline-ink', view === v.view && 'lg:bg-ink lg:px-5 lg:text-white');
+                const look = cx('group flex min-h-[68px] w-full items-center gap-4 py-2.5 text-left transition-[padding,background-color,color] duration-200 focus-visible:-outline-offset-2 focus-visible:outline-ink', view === v.view && 'lg:bg-deep lg:px-5 lg:text-on-deep');
                 const inside = (
                   <>
-                    <span className="flex-1"><span className="block font-display text-2xl font-bold leading-tight">{v.title}</span><span className={cx('block text-base leading-snug', view === v.view ? 'text-ink-soft lg:text-white/80' : 'text-ink-soft')}>{v.line}</span></span>
+                    <span className="flex-1"><span className="block font-display text-2xl font-bold leading-tight">{v.title}</span><span className={cx('block text-base leading-snug', view === v.view ? 'text-ink-soft lg:text-on-deep/80' : 'text-ink-soft')}>{v.line}</span></span>
                     <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
                   </>
                 );
@@ -56,7 +56,7 @@ export default function Site() {
             {!backend.isDemo && <p className="mt-4 text-base">Just looking? <a href="/demo" className="font-semibold underline underline-offset-4 hover:no-underline">Try the demo</a></p>}
           </div>
           {/* On a phone the scene is a smaller picture under the choices, and gives way on a short screen. */}
-        <div className="mt-5 h-[290px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[154%] origin-top-left scale-[.65] lg:w-auto lg:scale-100"><Scene view={view} /></div></div>
+        <div className="mt-4 h-[280px] min-w-0 lg:mt-0 lg:h-auto max-lg:[@media(max-height:780px)]:hidden"><div className="w-[154%] origin-top-left scale-[.65] lg:w-auto lg:scale-100"><Scene view={view} /></div></div>
       </main>
       <Foot />
     </div>

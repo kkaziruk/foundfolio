@@ -5,7 +5,7 @@ import type { StaffItem } from '../../data/types';
 import { toDay } from '../../lib/dates';
 import { placeName, plural } from '../../lib/display';
 import { messageOf, useAction } from '../../lib/useLoad';
-import { Notice } from '../../ui';
+import { cx, Notice } from '../../ui';
 import { PhotoPicker } from '../../ui/PhotoPicker';
 import { useSession } from '../session';
 import { ItemFields, withCategory, type Fields } from './ItemFields';
@@ -81,10 +81,10 @@ export default function LogPage() {
     return (
       <div className="mx-auto max-w-md pt-10 text-center">
         <div>
-          <div className="tag rounded-b-2xl border-x border-b border-line px-6 pb-7 pt-12">
+          <div className="tag rounded-b-2xl px-6 pb-7 pt-12">
             <p className="text-ink-soft">Write this on the tag</p>
-            <p className="font-display text-6xl font-bold tabular-nums tracking-wide">{logged.item.tag}</p>
-            <h1 className="mt-4 text-xl font-semibold">{logged.item.description}</h1>
+            <p className="stamp mt-1 text-[88px] leading-none">{logged.item.tag}</p>
+            <h1 className="shout mt-4 text-xl font-semibold">{logged.item.description}</h1>
             <p className="text-ink-soft">{placeName(logged.item.building)}</p>
           </div>
         </div>
@@ -99,15 +99,23 @@ export default function LogPage() {
   return (
     <>
       <PageTitle>Log item</PageTitle>
-      <form onSubmit={submit} className="grid max-w-5xl gap-6 lg:grid-cols-[360px_1fr] lg:gap-10">
+      <form onSubmit={submit} className="grid max-w-6xl items-start gap-5 lg:grid-cols-[340px_1fr]">
         <div className="space-y-3">
-          <PhotoPicker label="Take or choose a photo" photo={photo} onChange={choose} />
+          {/* The tag fills in as they type, so what gets printed is never a surprise. */}
+          <div className="tag rounded-b-xl px-3 pb-4 pt-9">
+            <PhotoPicker label="Take or choose a photo" photo={photo} onChange={choose} />
+            <div className="px-1 pt-3" aria-hidden="true">
+              <p className={cx('line-clamp-2 font-display text-xl font-bold leading-snug', !fields.description && 'text-ink-faint/60')}>{fields.description || 'What is it?'}</p>
+              <p className="mt-1 text-sm text-ink-soft">{fields.building ? placeName(fields.building) : 'Building'}{fields.specific_location && `, ${fields.specific_location}`}</p>
+              <p className="mt-3 flex items-baseline justify-between text-sm text-ink-soft"><span>Tag number</span><span>Given when you save</span></p>
+            </div>
+          </div>
           {reading === 'busy' && <p role="status" className="text-ink-soft">Reading the photo. You can start typing.</p>}
           {reading === 'done' && <Notice tone="good">Details filled in from the photo. Check them before saving.</Notice>}
           {reading === 'failed' && <Notice tone="info">{readingNote}</Notice>}
           {fields.sensitive && photo && <Notice tone="info">This photo will be deleted because the item shows personal details.</Notice>}
         </div>
-        <div className="space-y-5">
+        <div className="panel space-y-4 p-5 sm:p-6">
           <ItemFields value={fields} onChange={setFields} categories={categories} buildings={building ? undefined : buildings} />
           {error && <Notice>{error}</Notice>}
           <button className="btn-primary w-full sm:w-auto sm:px-10" disabled={busy || reading === 'busy'}>{busy ? 'Saving' : 'Save item'}</button>

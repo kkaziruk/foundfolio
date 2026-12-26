@@ -1,7 +1,8 @@
+import { PICTURED } from '../../data/kinds';
 import type { Building, Category, ItemDraft } from '../../data/types';
 import { toDay } from '../../lib/dates';
 import { placeName } from '../../lib/display';
-import { Field } from '../../ui';
+import { cx, Field } from '../../ui';
 
 export type Fields = Omit<ItemDraft, 'photo_url'>;
 
@@ -11,11 +12,13 @@ export function withCategory(fields: Fields, name: string, categories: Category[
   return { ...fields, category: name, is_high_value: category?.is_high_value ?? false, sensitive: category?.is_sensitive ?? false };
 }
 
-export function ItemFields({ value, onChange, buildings, categories }: {
+export function ItemFields({ value, onChange, buildings, categories, narrow }: {
   value: Fields; onChange: (value: Fields) => void;
   /** Left out when the building is already decided. */
   buildings?: Building[];
   categories: Category[];
+  /** In a side panel, which is narrow on any screen. */
+  narrow?: boolean;
 }) {
   const set = (patch: Partial<Fields>) => onChange({ ...value, ...patch });
   return (
@@ -23,6 +26,14 @@ export function ItemFields({ value, onChange, buildings, categories }: {
       <Field label="Description" hint="Students see this.">
         {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black over-ear headphones" />}
       </Field>
+      <div role="group" aria-label="Common kinds" className={cx('-mx-1 grid grid-cols-4 gap-1', !narrow && 'sm:grid-cols-8')}>
+        {PICTURED.filter(([name]) => categories.some((c) => c.name === name)).slice(0, 8).map(([name, label, picture]) => (
+          <button key={name} type="button" aria-pressed={value.category === name} onClick={() => onChange(withCategory(value, name, categories))}
+            className={cx('flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[13px] font-semibold', value.category === name ? 'bg-link-wash text-link ring-2 ring-inset ring-link' : 'text-ink-soft hover:bg-shelf hover:text-ink')}>
+            <span className="grid h-9 place-items-center"><img src={picture} alt="" className="max-h-9 max-w-[44px]" /></span>{label}
+          </button>
+        ))}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Kind of item">
           {(id) => (
@@ -36,6 +47,7 @@ export function ItemFields({ value, onChange, buildings, categories }: {
           {(id) => <input id={id} type="date" className="input" required max={toDay()} value={value.date_found} onChange={(e) => set({ date_found: e.target.value })} />}
         </Field>
       </div>
+      <div className={cx('grid gap-4', buildings && 'sm:grid-cols-2')}>
       {buildings && (
         <Field label="Kept at">
           {(id) => (
@@ -49,10 +61,11 @@ export function ItemFields({ value, onChange, buildings, categories }: {
       <Field label="Where it was found">
         {(id) => <input id={id} className="input" required maxLength={200} value={value.specific_location} onChange={(e) => set({ specific_location: e.target.value })} placeholder="Third floor, desk 14" />}
       </Field>
+      </div>
       <Field label="Private notes (optional)" hint="Staff only.">
         {(id) => <textarea id={id} className="input" rows={2} maxLength={1000} value={value.additional_notes ?? ''} onChange={(e) => set({ additional_notes: e.target.value })} />}
       </Field>
-      <fieldset className="space-y-1">
+      <fieldset className="grid gap-x-4 sm:grid-cols-2">
         <legend className="sr-only">Handling</legend>
         <Check label="Valuable" hint="Flagged after 3 days" checked={value.is_high_value} onChange={(is_high_value) => set({ is_high_value })} />
         <Check label="Shows personal details" hint="No photo kept" checked={value.sensitive} onChange={(sensitive) => set({ sensitive })} />
@@ -64,8 +77,8 @@ export function ItemFields({ value, onChange, buildings, categories }: {
 function Check({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
     <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
-      <input type="checkbox" className="h-5 w-5 accent-brand-600" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span><span className="font-semibold">{label}</span> <span className="text-sm text-ink-soft">{hint}</span></span>
+      <input type="checkbox" className="h-5 w-5 accent-link" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="leading-tight"><span className="block font-semibold">{label}</span><span className="text-sm text-ink-soft">{hint}</span></span>
     </label>
   );
 }

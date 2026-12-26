@@ -30,12 +30,12 @@ export function AccountMenu({ children }: { children?: ReactNode }) {
     <div ref={ref} className="relative">
       <button
         aria-label="Your account" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="grid h-11 w-11 place-items-center rounded-full bg-gold-100 font-display text-lg font-bold text-ink hover:bg-gold-300"
+        className="grid h-11 w-11 place-items-center rounded-full bg-accent-tint font-display text-lg font-bold text-ink hover:bg-accent-soft"
       >
         {session.name[0]?.toUpperCase()}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-64 animate-rise rounded-xl border border-line bg-white p-2 text-ink shadow-lift" onClick={() => setOpen(false)}>
+        <div className="absolute right-0 top-full z-40 mt-2 w-64 animate-rise rounded-xl border border-line bg-card p-2 text-ink shadow-lift" onClick={() => setOpen(false)}>
           <div className="px-3 py-2">
             <p className="truncate font-semibold">{session.name}</p>
             <p className="truncate text-sm text-ink-soft">{session.email}</p>

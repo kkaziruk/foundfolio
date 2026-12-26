@@ -184,3 +184,24 @@ test('the front page fits on one screen', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
 });
+
+test('the numbers lead to the items behind them', async ({ page }) => {
+  await as(page, 'Campus admin');
+  await tab(page, /Insights/);
+  await page.getByRole('link', { name: /^Main Library/ }).click();
+  await expect(page.getByLabel('Building')).toHaveValue('Main Library');
+  await expect(page.getByRole('button', { name: /On the shelf/ })).toContainText('9');
+  await page.goBack();
+  await page.getByRole('link', { name: /^\d+ past 60 days$/ }).click();
+  await expect(page.getByRole('button', { name: /Past hold/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('checkbox', { name: /^Select (?!all)/ })).toHaveCount(2);
+});
+
+test('the shelf can be a list, and stays one', async ({ page }) => {
+  await as(page, 'Front desk');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await tab(page, /Requests/);
+  await tab(page, /Items/);
+  await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Black over-ear headphones' })).toBeVisible();
+});

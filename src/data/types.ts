@@ -160,6 +160,12 @@ export interface Overview {
   needs_attention: number;
   hold_days: number;
   open_alerts: number;
+  /** How long the returned items waited: within a day, within a week, or longer. */
+  speed: { day: number; week: number; later: number };
+  /** The same number of days just before this period. */
+  before: { logged: number; handed_back: number };
+  /** What is waiting now, by how long ago it was found. Rows are buildings, or kinds of item when one building is chosen. */
+  shelf: { name: string; week: number; older: number; past: number }[];
   by_day: { day: string; logged: number; returned: number }[];
   by_building: Tally[];
   by_category: Tally[];

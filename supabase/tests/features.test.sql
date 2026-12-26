@@ -89,6 +89,9 @@ SELECT test.cannot($$SELECT accept_found_report(md5('r:1')::uuid, 'Silver water 
 SELECT test.become('admin');
 SELECT test.ok(campus_overview()->'unmet_searches'->0->>'term' = 'trombone', 'insights list what students look for and do not find');
 SELECT test.ok(jsonb_array_length(campus_overview(30)->'by_day') = 30, 'insights cover every day, including empty ones');
+SELECT test.ok((SELECT sum((s->>'week')::int + (s->>'older')::int + (s->>'past')::int) FROM jsonb_array_elements(campus_overview()->'shelf') s) = (campus_overview()->>'on_shelf')::int
+  AND (SELECT sum((s->>'past')::int) FROM jsonb_array_elements(campus_overview()->'shelf') s) = (campus_overview()->>'past_hold')::int, 'the waiting items by building add up to the whole shelf');
+SELECT test.ok((SELECT sum(n::int) FROM jsonb_each_text(campus_overview(366)->'speed') AS e(k, n)) = (campus_overview(366)->>'returned')::int, 'every returned item is counted once by how long it waited');
 SELECT test.become('gym');
 SELECT test.ok((campus_overview()->>'logged')::int = 1, 'a manager''s insights cover their own building', campus_overview()->>'logged');
 SELECT test.become('student');

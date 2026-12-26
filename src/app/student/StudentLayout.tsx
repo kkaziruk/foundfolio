@@ -39,7 +39,7 @@ export default function StudentLayout() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-line bg-white">
+      <header className="border-b border-line bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to={base} className="flex min-w-0 items-center gap-2.5">
             <Mark className="h-8 w-auto shrink-0" />
@@ -48,7 +48,7 @@ export default function StudentLayout() {
           <nav aria-label="Main" className="ml-auto hidden h-full items-stretch gap-1 md:flex">
             {tabs.map((tab) => (
               <NavLink key={tab.to} to={tab.to} end={tab.end}
-                className={({ isActive }) => cx('relative flex items-center gap-2 px-3 font-semibold', isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink' : 'text-ink-soft hover:text-ink')}>
+                className={({ isActive }) => cx('relative flex items-center gap-2 px-3 font-semibold', isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-deep' : 'text-ink-soft hover:text-ink')}>
                 {tab.label}<Badge count={tab.badge} />
               </NavLink>
             ))}
@@ -63,7 +63,7 @@ export default function StudentLayout() {
 
       <main className="flex-1 pb-24 md:pb-12"><Outlet context={mine} /></main>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {tabs.map(({ icon: Icon, ...tab }) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end}
             className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-ink' : 'text-ink-faint')}>
@@ -78,5 +78,5 @@ export default function StudentLayout() {
 
 function Badge({ count }: { count?: number }) {
   if (!count) return null;
-  return <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold-400 px-1 text-xs font-bold tabular-nums text-ink" aria-label={`${count} new`}>{count}</span>;
+  return <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold tabular-nums text-on-accent" aria-label={`${count} new`}>{count}</span>;
 }

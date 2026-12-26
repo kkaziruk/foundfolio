@@ -36,17 +36,17 @@ export function PhotoPicker({ label, photo, onChange }: { label: string; photo: 
       <label
         htmlFor={id}
         className={cx(
-          'relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl text-center font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-600',
-          preview ? 'bg-ink' : 'border-2 border-dashed border-line-strong bg-shelf text-ink hover:border-brand-600 hover:bg-brand-50',
+          'relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl text-center font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link',
+          preview ? 'bg-deep' : 'border-2 border-dashed border-line-strong bg-shelf text-ink hover:border-link hover:bg-link-wash',
         )}
       >
         {preview ? (
           <>
             <img src={preview} alt="Your photo" className="h-full w-full object-contain" />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm"><RefreshCw className="h-4 w-4" /> Change photo</span>
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-2 text-sm"><RefreshCw className="h-4 w-4" /> Change photo</span>
           </>
         ) : (
-          <><Camera className="h-8 w-8 text-brand-600" />{label}</>
+          <><Camera className="h-8 w-8 text-link" />{label}</>
         )}
       </label>
       {error && <Notice>{error}</Notice>}

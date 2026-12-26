@@ -1,4 +1,4 @@
-import { Download, Search } from 'lucide-react';
+import { Check, Download, LayoutGrid, List, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
@@ -8,13 +8,17 @@ import { toDay } from '../../lib/dates';
 import { placeName, plural, when } from '../../lib/display';
 import { useAction, useLoad } from '../../lib/useLoad';
 import { useTyped } from '../../lib/useTyped';
-import { Chip, Confirm, cx, Empty, ItemPicture, LoadError, Notice, Segmented, Spinner, useToast } from '../../ui';
+import { Chip, Confirm, cx, Empty, ItemPicture, LoadError, Notice, Spinner, useToast } from '../../ui';
 import { useSession } from '../session';
 import { ItemDrawer } from './ItemDrawer';
 import { MoveDialog } from './MoveDialog';
 import { PageTitle, useCanManage, useDesk } from './StaffLayout';
 
 const PAGE = 40;
+const VIEWS: [InventoryView, string, ('on_shelf' | 'needs_attention' | 'past_hold')?][] = [
+  ['available', 'On the shelf', 'on_shelf'], ['attention', 'Needs attention', 'needs_attention'], ['past_hold', 'Past hold', 'past_hold'], ['picked_up', 'Handed over'],
+];
+type Look = 'shelf' | 'list';
 const EMPTY: Record<InventoryView, [string, string]> = {
   available: ['The shelf is empty', 'Items you log will appear here.'],
   attention: ['Nothing needs attention', 'Valuable and private items show here after 72 hours on the shelf.'],
@@ -37,6 +41,7 @@ export default function InventoryPage() {
   const open = params.get('item');
   const [picked, setPicked] = useState<Map<string, StaffItem>>(new Map());
   const [dialog, setDialog] = useState<'' | 'move' | 'delete'>('');
+  const [look, setLook] = useState<Look>(() => (localStorage.getItem('foundfolio.items') === 'list' ? 'list' : 'shelf'));
   const { busy, error: actionError, run, setError } = useAction();
 
   const building = place === 'all' ? undefined : place;
@@ -83,13 +88,16 @@ export default function InventoryPage() {
   return (
     <>
       <PageTitle aside={<button className="btn-text ml-auto" disabled={busy} onClick={exportCsv}><Download className="h-4 w-4" /> Export</button>}>Items</PageTitle>
-      <div className="max-w-2xl">
-        <Segmented<InventoryView> label="Which items" value={view} onChange={(v) => change({ view: v === 'available' ? '' : v })} options={[
-          { value: 'available', label: 'On the shelf' },
-          { value: 'attention', label: 'Needs attention', count: counts.data?.needs_attention },
-          { value: 'past_hold', label: 'Past hold', count: counts.data?.past_hold },
-          { value: 'picked_up', label: 'Handed over' },
-        ]} />
+      <div role="group" aria-label="Which items" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {VIEWS.map(([value, label, total]) => (
+          <button key={value} aria-pressed={value === view} onClick={() => change({ view: value === 'available' ? '' : value })}
+            className={cx('flex flex-col rounded-xl border px-3 py-2.5 text-left transition-colors sm:px-4 sm:py-3', value === view ? 'border-deep bg-deep text-on-deep' : 'border-line bg-card hover:border-ink-faint')}>
+            <span className="flex h-8 items-center font-display text-2xl font-bold tabular-nums sm:text-3xl">
+              {total ? counts.data?.[total].toLocaleString('en-US') ?? <span className="opacity-30">0</span> : <Check className="h-6 w-6" />}
+            </span>
+            <span className="block text-[13px] font-semibold leading-tight sm:text-[15px]">{label}</span>
+          </button>
+        ))}
       </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
@@ -103,10 +111,10 @@ export default function InventoryPage() {
       </div>
       {actionError && !dialog && <div className="mt-3"><Notice>{actionError}</Notice></div>}
 
-      <div className="mt-4 flex min-h-[44px] flex-wrap items-center gap-3 border-b border-line pb-2">
+      <div className="my-1.5 flex min-h-[48px] flex-wrap items-center gap-x-4 gap-y-1">
         {manageable.length > 0 && (
           <label className="flex min-h-[44px] items-center gap-3 pl-1 font-semibold">
-            <input type="checkbox" className="h-5 w-5 accent-brand-600" checked={manageable.every((i) => picked.has(i.id))}
+            <input type="checkbox" className="h-5 w-5 accent-link" checked={manageable.every((i) => picked.has(i.id))}
               onChange={(e) => setPicked(e.target.checked ? new Map(manageable.map((i) => [i.id, i])) : new Map())} />
             {picked.size > 0 ? `${picked.size} selected` : 'Select all'}
           </label>
@@ -116,7 +124,13 @@ export default function InventoryPage() {
             {view !== 'picked_up' && <button className="btn-quiet" onClick={() => { setError(''); setDialog('move'); }}>Move</button>}
             <button className="btn-danger" onClick={() => { setError(''); setDialog('delete'); }}>Delete</button>
           </div>
-        ) : list.data && <span className="ml-auto text-ink-soft">{plural(total, 'item')}</span>}
+        ) : list.data && <span className="text-ink-soft">{plural(total, 'item')}</span>}
+        <div role="group" aria-label="Show as" className="ml-auto flex">
+          {([['shelf', 'Pictures', LayoutGrid], ['list', 'List', List]] as const).map(([value, label, Icon]) => (
+            <button key={value} aria-label={label} title={label} aria-pressed={look === value} onClick={() => { setLook(value); localStorage.setItem('foundfolio.items', value); }}
+              className={cx('grid h-11 w-11 place-items-center rounded-lg', look === value ? 'text-ink' : 'text-ink-faint/60 hover:text-ink')}><Icon className="h-5 w-5" /></button>
+          ))}
+        </div>
       </div>
 
       {list.error && !list.data && <div className="mt-4"><LoadError message={list.error} retry={list.reload} /></div>}
@@ -124,33 +138,19 @@ export default function InventoryPage() {
       {list.data && items.length === 0 && (text
         ? <Empty title={`Nothing matches “${text}”`}>Try fewer words, or look in all buildings.</Empty>
         : <Empty title={EMPTY[view][0]}>{EMPTY[view][1]}</Empty>)}
-      <ul className={cx('divide-y divide-line transition-opacity', list.loading && 'opacity-60')}>
-        {items.map((item) => (
-          <li key={item.id} className="group relative flex items-center gap-3 py-3 pl-1 hover:bg-brand-50/60 sm:gap-4">
-            <input type="checkbox" aria-label={`Select ${item.description}`} disabled={!canManage(item.building)} checked={picked.has(item.id)}
-              className="relative z-10 h-5 w-5 shrink-0 accent-brand-600 disabled:opacity-30"
-              onChange={(e) => setPicked((before) => {
+      {items.length > 0 && (
+        <ul className={cx('transition-opacity', list.loading && 'opacity-60', look === 'list' ? 'panel divide-y divide-line overflow-hidden' : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5')}>
+          {items.map((item) => (
+            <Row key={item.id} item={item} look={look} picked={picked.has(item.id)} canPick={canManage(item.building)} onOpen={() => change({ item: item.id })}
+              onPick={(on) => setPicked((before) => {
                 const next = new Map(before);
-                if (e.target.checked) next.set(item.id, item);
+                if (on) next.set(item.id, item);
                 else next.delete(item.id);
                 return next;
               })} />
-            <ItemPicture item={item} className="h-14 w-[74px] shrink-0 rounded-md [&>span]:hidden" />
-            <div className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_110px] sm:items-center">
-              <div className="min-w-0">
-                <button onClick={() => change({ item: item.id })} className="max-w-full truncate text-left font-semibold after:absolute after:inset-0 group-hover:text-brand-700">{item.description}</button>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-                  <span className="tabular-nums">{item.tag}</span>
-                  {item.is_high_value && <Chip tone="gold">Valuable</Chip>}
-                  {item.sensitive && <Chip tone="red">Private</Chip>}
-                </div>
-              </div>
-              <p className="truncate text-sm text-ink-soft"><span className="text-ink">{placeName(item.building)}</span><span className="hidden sm:inline"><br /></span><span className="sm:hidden">, </span>{item.specific_location}</p>
-              <p className="hidden text-sm text-ink-soft first-letter:uppercase sm:block sm:text-right">{when(item.date_found)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </ul>
+      )}
       {total > PAGE && (
         <nav aria-label="Pages" className="mt-5 flex items-center justify-center gap-4">
           <button className="btn-quiet" disabled={page === 0} onClick={() => change({ page: page > 1 ? String(page - 1) : '' })}>Newer</button>
@@ -167,5 +167,41 @@ export default function InventoryPage() {
         </Confirm>
       )}
     </>
+  );
+}
+
+/** One item, as a tag on the shelf or as a line in a list. Either way the whole of it opens the item. */
+function Row({ item, look, picked, canPick, onOpen, onPick }: { item: StaffItem; look: Look; picked: boolean; canPick: boolean; onOpen: () => void; onPick: (on: boolean) => void }) {
+  const box = <input type="checkbox" aria-label={`Select ${item.description}`} disabled={!canPick} checked={picked} onChange={(e) => onPick(e.target.checked)} className="relative z-10 h-5 w-5 shrink-0 accent-link disabled:opacity-30" />;
+  const marks = <>{item.is_high_value && <Chip tone="gold">Valuable</Chip>}{item.sensitive && <Chip tone="red">Private</Chip>}</>;
+  if (look === 'shelf') {
+    return (
+      <li className="group rounded-xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-link">
+        <div className={cx('tag flex h-full flex-col rounded-b-xl px-2.5 pb-3 pt-3', picked && '!bg-link-wash')}>
+          <div className="flex h-6 items-start justify-between pl-3 pr-2">{box}</div>
+          <div className="relative">
+            <ItemPicture item={item} className="aspect-[4/3] rounded [&>span]:hidden" />
+            <span className="absolute bottom-1.5 left-1.5 flex gap-1">{marks}</span>
+          </div>
+          <button onClick={onOpen} className="mt-2.5 line-clamp-2 px-1 text-left font-display text-base font-bold leading-snug decoration-2 underline-offset-4 outline-none after:absolute after:inset-0 group-hover:underline">{item.description}</button>
+          <p className="truncate px-1 text-sm text-ink-soft" title={item.specific_location}>{placeName(item.building)}</p>
+          <p className="mt-auto flex items-baseline justify-between px-1 pt-2 text-sm text-ink-soft"><span className="first-letter:uppercase">{when(item.date_found)}</span><span className="stamp text-base text-ink">{item.tag}</span></p>
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li className={cx('group relative flex items-center gap-3 px-3 py-2.5 hover:bg-link-wash/60 sm:gap-4 sm:px-4', picked && 'bg-link-wash')}>
+      {box}
+      <ItemPicture item={item} className="h-12 w-16 shrink-0 rounded [&>span]:hidden" />
+      <div className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[80px_minmax(0,1.5fr)_minmax(0,1fr)_100px] sm:items-center">
+        <span className="stamp hidden text-lg sm:block">{item.tag}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+          <button onClick={onOpen} className="max-w-full truncate text-left font-semibold after:absolute after:inset-0 group-hover:text-link">{item.description}</button>{marks}
+        </div>
+        <p className="truncate text-sm text-ink-soft"><span className="text-ink">{placeName(item.building)}</span><span className="hidden sm:inline"><br /></span><span className="sm:hidden">, </span>{item.specific_location}</p>
+        <p className="hidden text-right text-sm text-ink-soft first-letter:uppercase sm:block">{when(item.date_found)}</p>
+      </div>
+    </li>
   );
 }
