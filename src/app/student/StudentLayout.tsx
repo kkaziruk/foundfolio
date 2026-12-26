@@ -3,7 +3,7 @@ import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-r
 import { useBackend } from '../../data/backend';
 import type { LostReport, MyClaim } from '../../data/types';
 import { useLoad } from '../../lib/useLoad';
-import { cx, Logo } from '../../ui';
+import { cx, Mark } from '../../ui';
 import { AccountMenu } from '../AccountMenu';
 import { useSession } from '../session';
 
@@ -38,17 +38,17 @@ export default function StudentLayout() {
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex flex-1 flex-col">
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to={base} className="flex min-w-0 items-center gap-2.5">
-            <Logo />
+            <Mark className="h-8 w-auto shrink-0" />
             <span className="truncate font-display text-lg font-semibold">{session.campus.name}</span>
           </Link>
           <nav aria-label="Main" className="ml-auto hidden h-full items-stretch gap-1 md:flex">
             {tabs.map((tab) => (
               <NavLink key={tab.to} to={tab.to} end={tab.end}
-                className={({ isActive }) => cx('relative flex items-center gap-2 px-3 font-semibold', isActive ? 'text-brand-700 after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-brand-600' : 'text-ink-soft hover:text-ink')}>
+                className={({ isActive }) => cx('relative flex items-center gap-2 px-3 font-semibold', isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink' : 'text-ink-soft hover:text-ink')}>
                 {tab.label}<Badge count={tab.badge} />
               </NavLink>
             ))}
@@ -66,7 +66,7 @@ export default function StudentLayout() {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {tabs.map(({ icon: Icon, ...tab }) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end}
-            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-brand-700' : 'text-ink-soft')}>
+            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-ink' : 'text-ink-faint')}>
             <span className="relative"><Icon className="h-5 w-5" /><span className="absolute -right-5 -top-2"><Badge count={tab.badge} /></span></span>
             {tab.label}
           </NavLink>

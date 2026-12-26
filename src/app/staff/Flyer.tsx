@@ -4,20 +4,27 @@ import { useEffect, useState } from 'react';
 import { useBackend } from '../../data/backend';
 import { SITE } from '../../domain';
 import { placeName } from '../../lib/display';
-import { cx, Field, Logo } from '../../ui';
+import { cx, Field, Mark } from '../../ui';
 import { useSession } from '../session';
 
 const THEMES = [
+  { name: 'Gold', paper: '#FFC42E', accent: '#101B2D' },
   { name: 'Blue', paper: '#1F66D6', accent: '#F5BC33' },
   { name: 'Navy and gold', paper: '#0C2340', accent: '#D9A514' },
   { name: 'Green', paper: '#0B4A38', accent: '#F5BC33' },
   { name: 'Ink', paper: '#1B2430', accent: '#DCE4EE' },
 ];
 const FONTS = [
-  { name: 'Rounded', family: '"Gabarito Variable", sans-serif' },
+  { name: 'Plain', family: '"Archivo Variable", sans-serif' },
   { name: 'Serif', family: 'Georgia, "Times New Roman", serif' },
   { name: 'Mono', family: 'ui-monospace, Menlo, Consolas, monospace' },
 ];
+
+/** Dark letters on a light poster, white letters on a dark one, whatever color was picked. */
+function lettering(paper: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(paper.slice(at, at + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#101B2D' : '#FFFFFF';
+}
 
 /** A poster for the front desk. The QR code is drawn here, so no other service sees it. */
 export function Flyer() {
@@ -58,7 +65,7 @@ export function Flyer() {
         <button className="btn-primary w-full" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save as PDF</button>
       </div>
 
-      <div className="flyer flex aspect-[8.5/11] w-full max-w-[560px] flex-col items-center rounded-lg px-[8%] pb-[6%] pt-[7%] text-center text-white shadow-lift [container-type:size]" style={{ background: colours.paper }}>
+      <div className="flyer flex aspect-[8.5/11] w-full max-w-[560px] flex-col items-center rounded-lg px-[8%] pb-[6%] pt-[7%] text-center shadow-lift [container-type:size]" style={{ background: colours.paper, color: lettering(colours.paper) }}>
         <p className="text-[3cqh] font-semibold">{building ? placeName(building.name) : campus.name}</p>
         <p className="mt-[3cqh] text-balance text-[9cqh] font-extrabold leading-none" style={{ fontFamily: font }}>{headline}</p>
         <p className="mt-[2cqh] text-balance text-[3.2cqh] leading-snug">{line}</p>
@@ -67,7 +74,7 @@ export function Flyer() {
           {qr && <img src={qr} alt={`QR code for ${url}`} className="h-[32cqh] w-[32cqh]" />}
         </div>
         {address && <p className="text-[2.6cqh] font-semibold">{url.replace(/^https?:\/\/(www\.)?/, '')}</p>}
-        <p className="mt-[1.6cqh] flex items-center gap-[1cqh] text-[2cqh]"><Logo plate className="h-[4cqh] w-[4cqh]" /> FoundFolio</p>
+        <p className="mt-[1.6cqh] flex items-center gap-[1cqh] text-[2cqh]"><Mark className="h-[4cqh] w-auto" /> FoundFolio</p>
       </div>
     </div>
   );

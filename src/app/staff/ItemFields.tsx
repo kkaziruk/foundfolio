@@ -21,7 +21,7 @@ export function ItemFields({ value, onChange, buildings, categories }: {
   return (
     <div className="space-y-4">
       <Field label="Description" hint="Students see this.">
-        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black JVC over-ear headphones" />}
+        {(id) => <input id={id} className="input" required minLength={3} maxLength={300} value={value.description} onChange={(e) => set({ description: e.target.value })} placeholder="Black over-ear headphones" />}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Kind of item">

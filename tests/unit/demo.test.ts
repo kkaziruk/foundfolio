@@ -10,8 +10,8 @@ const wallet = 'item-wallet';
 
 describe('demo campus', () => {
   it('puts the best match first and finds other words for the same thing', async () => {
-    const [first] = await demo.search({ text: 'jvc headset' }, true);
-    expect(first.description).toBe('Black JVC over-ear headphones');
+    const [first] = await demo.search({ text: 'black headset' }, true);
+    expect(first.description).toBe('Black over-ear headphones');
   });
 
   it('finds an item by the number on its tag', async () => {
@@ -52,14 +52,14 @@ describe('demo campus', () => {
   });
 
   it('tells a waiting student as soon as a match is logged', async () => {
-    await demo.addLostReport({ description: 'Yellow umbrella', category: 'Umbrella', last_seen: '', lost_on: '2020-01-01' });
+    await demo.addLostReport({ description: 'Purple umbrella', category: 'Umbrella', last_seen: '', lost_on: '2020-01-01' });
     expect((await demo.lostReports())[0].matches).toEqual([]);
     demo.become('campus_admin');
     await demo.logItem({
-      description: 'Yellow golf umbrella', category: 'Umbrella', building: 'Main Library', specific_location: 'Door', date_found: '2026-01-01',
+      description: 'Purple golf umbrella', category: 'Umbrella', building: 'Main Library', specific_location: 'Door', date_found: '2026-01-01',
       photo_url: null, additional_notes: null, sensitive: false, is_high_value: false,
     });
-    expect((await demo.lostReports())[0].matches.map((m) => m.item.description)).toEqual(['Yellow golf umbrella']);
+    expect((await demo.lostReports())[0].matches.map((m) => m.item.description)).toEqual(['Purple golf umbrella']);
   });
 
   it('records who did what, and undoes a hand-over', async () => {

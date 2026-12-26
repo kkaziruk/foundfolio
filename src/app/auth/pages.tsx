@@ -2,25 +2,25 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useBackend } from '../../data/backend';
 import { useAction } from '../../lib/useLoad';
-import { Field, Logo, Notice, Spinner } from '../../ui';
+import { Field, Mark, Notice, Spinner } from '../../ui';
 import { homeFor, landingFor, useAuth } from '../session';
 
 function Frame({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="flex min-h-[calc(100dvh-52px)] flex-col items-center justify-center bg-brand-600 px-4 py-10">
-      <div className="tag-shadow w-full max-w-[400px]">
-        <div className="tag rounded-b-2xl px-7 pb-8 pt-12 before:!bg-brand-600">
-          <Link to="/about" className="mx-auto mb-4 block w-fit"><Logo className="h-12 w-12" /></Link>
+    <main className="flex flex-1 flex-col items-center justify-center bg-gold-400 px-4 py-10">
+      <div className="w-full max-w-[400px]">
+        <div className="tag rounded-b-2xl px-7 pb-8 pt-12 before:!bg-gold-400">
+          <Link to="/about" className="mx-auto mb-4 block w-fit"><Mark className="h-12 w-auto" /></Link>
           <h1 className="mb-6 text-center text-2xl font-bold">{title}</h1>
           {children}
         </div>
       </div>
-      {footer && <div className="mt-6 text-center text-white">{footer}</div>}
+      {footer && <div className="mt-6 text-center text-ink">{footer}</div>}
     </main>
   );
 }
 
-const lightLink = 'font-semibold text-white underline underline-offset-4 hover:text-gold-300';
+const lightLink = 'font-semibold text-ink underline underline-offset-4 hover:no-underline';
 
 function GoogleButton({ label }: { label: string }) {
   const backend = useBackend();

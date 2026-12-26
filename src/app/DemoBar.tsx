@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useBackend } from '../data/backend';
 import type { DemoBackend } from '../data/demo';
 import type { Role } from '../data/types';
@@ -16,13 +16,15 @@ export function DemoBar() {
   const backend = useBackend();
   const navigate = useNavigate();
   const { auth } = useAuth();
-  if (!backend.isDemo) return null;
+  const { pathname } = useLocation();
+  // The front page has its own, bigger choice of view.
+  if (!backend.isDemo || pathname === '/' || pathname === '/about') return null;
   const demo = backend as DemoBackend;
   const current = auth?.kind === 'ready' ? auth.session.role : null;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-ink px-4 py-1.5 text-sm text-white print:hidden">
-      <span className="font-semibold">Demo</span>
+    <div className="demo-bar z-40 flex h-12 items-center justify-center gap-x-2 bg-ink sm:gap-x-5 md:sticky md:top-0 px-3 text-sm text-white print:hidden">
+      <Link to="/" className="flex min-h-[36px] items-center rounded-md px-2 font-semibold hover:bg-white/15">Demo</Link>
       <div role="group" aria-label="See the demo as" className="flex items-center gap-1">
         {VIEWS.map((view) => (
           <button

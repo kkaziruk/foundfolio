@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
-  await page.goto('/demo');
+  await page.goto('/demo/lakeside');
   await expect(page.getByRole('heading', { name: 'What did you lose?' })).toBeVisible();
 });
 test.afterEach(() => expect(problems).toEqual([]));
@@ -15,12 +15,12 @@ const as = (page: Page, who: 'Student' | 'Front desk' | 'Campus admin') => page.
 const tab = (page: Page, name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
 const search = async (page: Page, text: string) => {
   await page.getByRole('textbox', { name: /Describe the item/ }).fill(text);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Look', exact: true }).click();
 };
 
 test('a claim travels from student to desk and back', async ({ page }) => {
-  await search(page, 'black sony headset');
-  await page.getByRole('link', { name: /Black JVC over-ear headphones/ }).click();
+  await search(page, 'black headset');
+  await page.getByRole('link', { name: /Black over-ear headphones/ }).click();
   await page.getByLabel(/something only the owner would know/).fill('There is a crack on the left cup');
   await page.getByRole('button', { name: 'Claim it' }).click();
   await expect(page.getByText('The desk is checking your claim')).toBeVisible();
@@ -60,7 +60,7 @@ test('a student is told when a lost item turns up', async ({ page }) => {
 
 test('a hand-over can be undone, and both are in the history', async ({ page }) => {
   await as(page, 'Front desk');
-  await page.getByRole('button', { name: 'Black aviator sunglasses' }).click();
+  await page.getByRole('button', { name: 'Tortoiseshell sunglasses' }).click();
   const drawer = page.getByRole('dialog');
   await drawer.getByRole('button', { name: 'Hand over' }).click();
   await drawer.getByLabel('Full name').fill('Jo Kim');
@@ -73,7 +73,7 @@ test('a hand-over can be undone, and both are in the history', async ({ page }) 
 
 test('staff edit, move and delete items', async ({ page }) => {
   await as(page, 'Campus admin');
-  await page.getByRole('button', { name: 'Black and red umbrella' }).click();
+  await page.getByRole('button', { name: 'Yellow umbrella' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog.getByLabel('Description').fill('Red golf umbrella');
@@ -118,7 +118,7 @@ test('students cannot open staff pages, and searches can be shared', async ({ pa
   await search(page, 'umbrella');
   await expect(page).toHaveURL(/q=umbrella/);
   await page.goto('/demo/lakeside?q=umbrella');
-  await expect(page.getByRole('heading', { name: /looks? right/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /looks (right|most like it)/ })).toBeVisible();
   await page.goto('/demo/admin/lakeside');
   await expect(page).toHaveURL(/\/demo\/lakeside$/);
 });
@@ -141,4 +141,40 @@ test('no page is wider than the screen', async ({ page }) => {
   await page.goto('/demo/about');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await check('about');
+});
+
+for (const [choice, heading] of [['I lost something', 'What did you lose?'], ['I found something', 'I found something'], ['I run the lost and found', 'Items']]) {
+  test(`the front page leads to the right place: ${choice}`, async ({ page }) => {
+    await page.goto('/demo');
+    // Another choice first, since the moving picture changes with it and must never cover the buttons.
+    await page.getByRole('button', { name: /I run the lost/ }).focus();
+    await page.getByRole('button', { name: choice }).click();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  });
+}
+
+test('going back returns to the same place in the list', async ({ page }) => {
+  await page.getByRole('button', { name: 'Show more' }).click();
+  const item = page.getByRole('link', { name: /Tan leather tote bag/ });
+  await item.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(300);
+  await item.click();
+  await expect(page.getByRole('heading', { name: 'Is this yours?' })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), before)).toBeLessThan(5);
+});
+
+test('the page behind a panel stays still', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'a phone has no wheel');
+  await as(page, 'Front desk');
+  await page.getByRole('button', { name: 'Black over-ear headphones' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  for (const x of [200, 1100]) {
+    await page.mouse.move(x, 400);
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 300);
+  }
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

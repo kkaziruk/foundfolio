@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { DemoBar } from './app/DemoBar';
-import { landingFor, Require, SessionProvider, useAuth } from './app/session';
+import { landingFor, Require, SessionProvider, useAuth, useSession } from './app/session';
 import { Login, NotFound, NotOnboarded, ResetPassword, StaffLogin } from './app/auth/pages';
 import { useBackend } from './data/backend';
+import { KeepPlace } from './lib/place';
 import { Spinner, ToastProvider } from './ui';
 
 const Site = lazy(() => import('./site/Site'));
@@ -25,7 +26,7 @@ export function App() {
     <SessionProvider>
       <ToastProvider>
         <DemoBar />
-        <ScrollToTop />
+        <KeepPlace />
         <Suspense fallback={<Spinner />}>
           <Routes>
             <Route path="/" element={<Front />} />
@@ -50,6 +51,7 @@ export function App() {
             </Route>
 
             <Route element={<Require roles={['student', 'building_manager', 'campus_admin']} />}>
+              <Route path="/found" element={<GoFound />} />
               <Route path="/:campus" element={<StudentLayout />}>
                 <Route index element={<SearchPage />} />
                 <Route path="item/:id" element={<ItemPage />} />
@@ -65,12 +67,12 @@ export function App() {
   );
 }
 
-/** Signed-in people go straight to work. Everyone else sees what FoundFolio is. */
+/** Signed-in people go straight to work, except in the demo, which always starts at the front. Everyone else sees what FoundFolio is. */
 function Front() {
   const { auth } = useAuth();
   const backend = useBackend();
   if (!auth) return <Spinner />;
-  return auth.kind === 'signed-out' && !backend.isDemo ? <Site /> : <GoHome />;
+  return auth.kind === 'signed-out' || backend.isDemo ? <Site /> : <GoHome />;
 }
 
 function GoHome() {
@@ -81,13 +83,11 @@ function GoHome() {
   return <Navigate to={landingFor(auth.session)} replace />;
 }
 
-function OldSearch() {
-  return <Navigate to={`/${useParams().campus}`} replace />;
+/** "I found something" on the front page does not know the campus until the visitor has signed in. */
+function GoFound() {
+  return <Navigate to={`/${useSession().campus.slug}/found`} replace />;
 }
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  // The braces matter: newer browsers return a promise from scrollTo, and React would call it as a clean-up.
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  return null;
+function OldSearch() {
+  return <Navigate to={`/${useParams().campus}`} replace />;
 }

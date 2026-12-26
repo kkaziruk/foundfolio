@@ -29,48 +29,33 @@ export const photoOf = (thing: string): string | null => files[`./photos/${thing
 
 /** What turns up at the desk. Each name is also the name of its photo; the ID card has none, like any private item. */
 export const THINGS = {
-  'backpack-grey': ['Black and grey backpack', 'Backpack'],
-  'backpack-navy': ['Navy backpack with blue zip pulls', 'Backpack'],
-  'backpack-orange': ['Orange running backpack', 'Backpack'],
-  book: ['Old leather-bound book', 'Books / Notebooks'],
-  bottle: ['Green water bottle with a flip lid', 'Water Bottle'],
+  'backpack-navy': ['Navy backpack', 'Backpack'],
+  'backpack-red': ['Red laptop backpack', 'Backpack'],
+  beanie: ['Dark red striped beanie', 'Clothing'],
+  bottle: ['Blue steel water bottle', 'Water Bottle'],
+  'bottle-copper': ['Hammered copper bottle', 'Water Bottle'],
   calculator: ['Black scientific calculator', 'Calculator'],
-  'calculator-blue': ['Blue Texas Instruments calculator', 'Calculator'],
-  'calculator-silver': ['Silver TI-89 graphing calculator', 'Calculator'],
-  charger: ['Black USB charger', 'Charger / Cable'],
-  earbuds: ['White wired earbuds', 'Headphones / Earbuds'],
-  glasses: ['Thin metal glasses on a cord', 'Glasses'],
-  gloves: ['Black suede gloves with fur cuffs', 'Clothing'],
-  'gloves-blue': ['Light blue knitted gloves', 'Clothing'],
-  'gloves-ski': ['Blue ski gloves', 'Clothing'],
-  handbag: ['Dark red handbag with black handles', 'Other / Unclassified'],
-  'hat-navy': ['Navy knitted hat', 'Clothing'],
-  headphones: ['Black JVC over-ear headphones', 'Headphones / Earbuds'],
-  headset: ['Black and green gaming headset', 'Headphones / Earbuds'],
-  hoodie: ['Navy fleece hoodie with ears', 'Clothing'],
+  cap: ['Khaki baseball cap', 'Clothing'],
+  charger: ['White USB-C charger', 'Charger / Cable'],
+  crossbody: ['Olive green shoulder bag', 'Backpack'],
+  'earbuds-pink': ['Pink earbuds in their case', 'Headphones / Earbuds'],
+  headphones: ['Black over-ear headphones', 'Headphones / Earbuds'],
+  'headphones-white': ['White headphones with pink ear cups', 'Headphones / Earbuds'],
   'id-card': ['Student ID card', 'ID Card'],
-  'jacket-leather': ['Black leather jacket', 'Clothing'],
-  'jacket-red': ['Red rain jacket', 'Clothing'],
-  keys: ['Key on an oval room tag, number 3', 'Keys'],
-  'keys-monkey': ['Bunch of keys with a green monkey', 'Keys'],
-  laptop: ['Small black Samsung laptop', 'Laptop / Tablet'],
-  'laptop-red': ['Red ThinkPad laptop', 'Laptop / Tablet'],
-  mug: ['Teal pottery mug', 'Other / Unclassified'],
-  'notebook-red': ['Red notebook with a metal clasp', 'Books / Notebooks'],
-  phone: ['Black Android phone', 'Phone'],
-  'prayer-beads': ['White prayer beads', 'Jewelry / Watch'],
-  ring: ['Ring with a green stone', 'Jewelry / Watch'],
-  scarf: ['Striped knitted scarf with fringe', 'Clothing'],
-  'scarf-blue': ['Dark blue woven scarf', 'Clothing'],
-  sunglasses: ['Black aviator sunglasses', 'Glasses'],
-  'sunglasses-purple': ['Purple sunglasses', 'Glasses'],
-  tablet: ['iPad and iPhone, left together', 'Laptop / Tablet'],
-  tote: ['Spotted tote bag with cherries', 'Other / Unclassified'],
-  'travel-mug': ['Steel travel mug', 'Water Bottle'],
-  umbrella: ['Black and red umbrella', 'Umbrella'],
+  keys: ['Key on an oval tag, number 3', 'Keys'],
+  'laptop-bag': ['Grey laptop bag', 'Backpack'],
+  necklace: ['Gold necklace with a heart', 'Jewelry / Watch'],
+  notebook: ['Black hardcover notebook', 'Books / Notebooks'],
+  scarf: ['Grey scarf with fringe', 'Clothing'],
+  sunglasses: ['Tortoiseshell sunglasses', 'Glasses'],
+  tote: ['Tan leather tote bag', 'Backpack'],
+  tumbler: ['Steel travel mug', 'Water Bottle'],
+  umbrella: ['Yellow umbrella', 'Umbrella'],
+  'umbrella-green': ['Dark green umbrella', 'Umbrella'],
   wallet: ['Brown leather wallet', 'Wallet'],
-  watch: ['Steel watch with a black face', 'Jewelry / Watch'],
-  'watch-blue': ['Dark steel watch with a blue face', 'Jewelry / Watch'],
+  'wallet-red': ['Red zip wallet with a tassel', 'Wallet'],
+  watch: ['Watch with a black face and tan strap', 'Jewelry / Watch'],
+  'watch-digital': ['Turquoise digital watch', 'Jewelry / Watch'],
 } satisfies Record<string, [description: string, category: string]>;
 
 type Thing = keyof typeof THINGS;
@@ -81,31 +66,23 @@ const SHELF: Row[] = [
   [0, 'wallet', 'Main Library', 'Cafe counter', undefined, { id: 'item-wallet', additional_notes: 'Cards inside. Check a detail before handing over.' }],
   [0, 'backpack-navy', 'Student Center', 'Food court'],
   [1, 'bottle', 'Rec Center', 'Court 2'],
-  [1, 'keys-monkey', 'Main Library', 'Second floor sofas'],
   [1, 'umbrella', 'Science Hall', 'Lobby'],
-  [2, 'calculator-blue', 'Science Hall', 'Room 118'],
+  [1, 'keys', 'Main Library', 'Second floor sofas'],
+  [2, 'calculator', 'Science Hall', 'Room 118'],
   [2, 'id-card', 'Main Library', 'Printer room'],
   [3, 'sunglasses', 'Main Library', 'Reading room'],
-  [3, 'scarf-blue', 'North Dining Hall', 'Table by the window'],
-  [4, 'jacket-red', 'Student Center', 'Coat hooks'],
-  [5, 'laptop-red', 'Main Library', 'Group room 3'],
-  [5, 'mug', 'North Dining Hall', 'Tray return'],
-  [6, 'notebook-red', 'Science Hall', 'Lecture hall A'],
+  [3, 'beanie', 'North Dining Hall', 'Table by the window'],
+  [4, 'watch', 'Rec Center', 'Locker 40'],
+  [5, 'notebook', 'Main Library', 'Group room 3'],
   [6, 'charger', 'Main Library', 'Third floor'],
-  [8, 'watch', 'Rec Center', 'Locker 40'],
-  [9, 'hat-navy', 'Main Library', 'Entrance'],
-  [11, 'earbuds', 'Rec Center', 'Weight room'],
-  [12, 'phone', 'Student Center', 'Ticket desk'],
-  [14, 'calculator', 'Main Library', 'Second floor'],
-  [16, 'tote', 'Student Center', 'Bookshop'],
-  [19, 'hoodie', 'Main Library', 'Reading room'],
-  [23, 'gloves-ski', 'Rec Center', 'Front steps'],
-  [27, 'glasses', 'Science Hall', 'Room 204'],
-  [31, 'travel-mug', 'Science Hall', 'Lecture hall B'],
-  [38, 'backpack-grey', 'Main Library', 'Group room 1'],
-  [46, 'book', 'Main Library', 'Reading room'],
-  [71, 'handbag', 'Student Center', 'Stage'],
-  [76, 'gloves', 'Main Library', 'Umbrella stand'],
+  [7, 'tote', 'Student Center', 'Bookshop'],
+  [9, 'earbuds-pink', 'Rec Center', 'Weight room'],
+  [11, 'tumbler', 'Science Hall', 'Lecture hall B'],
+  [15, 'cap', 'Student Center', 'Ticket desk'],
+  [22, 'backpack-red', 'North Dining Hall', 'Coat hooks'],
+  [34, 'umbrella-green', 'Main Library', 'Umbrella stand'],
+  [71, 'crossbody', 'Student Center', 'Stage'],
+  [76, 'bottle-copper', 'Main Library', 'Reading room'],
 ];
 
 /** Repeatable, so the demo looks the same for everyone on the same day. */
@@ -117,16 +94,14 @@ function random(seed: number) {
   };
 }
 
-/** Mostly returned. The few that never were are things not already on the shelf, so no photo shows up there twice. */
+/** All returned, so nothing on the shelf appears twice. */
 function past(): Row[] {
   const next = random(7);
   const pick = <V,>(list: V[]): V => list[Math.floor(next() * list.length)];
   const things = Object.keys(THINGS) as Thing[];
-  const left = things.filter((thing) => !SHELF.some((row) => row[1] === thing) && thing !== 'scarf');
-  return Array.from({ length: 150 }, (_, n) => {
+  return Array.from({ length: 130 }, () => {
     const daysAgo = 2 + Math.floor(next() * 110);
     const building = pick(BUILDINGS.slice(0, 5)).name;
-    if (n < left.length) return [20 + daysAgo, left[n], building, 'Front desk'];
     return [daysAgo, pick(things), building, 'Front desk', Math.min(2 + next() ** 2 * 120, daysAgo * 24 - 12)];
   });
 }

@@ -16,8 +16,7 @@
     "test:functions": "deno test --node-modules-dir=none supabase/functions"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^6.0.0",
-    "@fontsource-variable/gabarito": "^6.0.0",
+    "@fontsource-variable/archivo": "^6.0.0",
     "@supabase/supabase-js": "^2.57.4",
     "lucide-react": "^0.344.0",
     "qrcode": "^1.5.4",

@@ -1,12 +1,17 @@
-@import '@fontsource-variable/figtree';
-@import '@fontsource-variable/gabarito';
+@import '@fontsource-variable/archivo/wdth.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-y: scroll; }
+  dialog { overscroll-behavior: contain; }
+  /* The demo's own bar takes room, so the page is not always one bar too tall. */
+  :root { --bar: 0px; }
+  @media (min-width: 768px) { :root:has(.demo-bar) { --bar: 48px; } }
+  #root { @apply flex min-h-dvh flex-col; }
   body { @apply bg-shelf font-sans text-[15px] leading-normal text-ink antialiased; }
+  h1, h2, h3, .font-display { font-stretch: 88%; letter-spacing: -.015em; }
   h1, h2, h3 { @apply font-display text-balance; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-brand-600; }
   button:disabled { cursor: not-allowed; }
@@ -15,7 +20,7 @@
 
 @layer components {
   .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:opacity-50; }
-  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-primary { @apply btn bg-ink text-white hover:bg-[#26364F]; }
   .btn-gold { @apply btn bg-gold-400 text-ink hover:bg-gold-300; }
   .btn-quiet { @apply btn border border-line-strong bg-white text-ink hover:border-ink-faint hover:bg-shelf; }
   .btn-danger { @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50; }
@@ -26,7 +31,11 @@
   /* An item is drawn as the paper tag the desk ties to it: clipped corners and a punched hole. */
   .tag { @apply relative bg-white; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px); }
   .tag::before { content: ''; @apply absolute left-1/2 top-2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-shelf; box-shadow: 0 0 0 3px theme('colors.gold.400'); }
-  .tag-shadow { filter: drop-shadow(0 1px 1px rgb(16 27 45 / .14)) drop-shadow(0 4px 8px rgb(16 27 45 / .07)); }
+  /* The same tag on its side, for the search. */
+  .tag-wide { @apply bg-white; clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+  @media (min-width: 768px) { .tag-wide { clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); } }
+  /* The number, condensed the way it is printed on a tag. */
+  .stamp { font-stretch: 70%; font-weight: 700; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {

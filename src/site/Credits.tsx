@@ -1,22 +1,18 @@
 import credits from '../data/photos/credits.json';
 
-const LICENCE = 'https://creativecommons.org/licenses/by/2.0/';
-const link = 'font-semibold text-brand-700 underline underline-offset-2 hover:text-ink';
+const link = 'font-semibold underline underline-offset-2 hover:no-underline';
 
-/** The licence of the example photos asks for the photographer, the title and a link. */
+/** The licences ask for the maker, the title, a link and a note that the photos were changed. */
 export default function Credits() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="text-4xl font-bold">Photo credits</h1>
-      <p className="mt-4 text-ink-soft">
-        The example items use these photos, cropped and resized, under the <a className={link} href={LICENCE} target="_blank" rel="noreferrer">Creative Commons Attribution 2.0 licence</a>.
-        The photographers have no connection to FoundFolio.
-      </p>
-      <ul className="mt-8 divide-y divide-line border-y border-line">
-        {credits.map((photo) => (
-          <li key={photo.file} className="py-3">
-            <a className={`${link} break-words`} href={photo.url} target="_blank" rel="noreferrer">{photo.title}</a>
-            <span className="text-ink-soft"> by {photo.by}</span>
+    <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-4xl font-extrabold">Photo credits</h1>
+      <p className="mt-4 text-ink-soft">The example items use these photos, cut out and placed on a plain background. The people and companies who made them have no connection to FoundFolio.</p>
+      <ul className="mt-8 divide-y divide-line-strong border-y border-line-strong">
+        {credits.map((credit) => (
+          <li key={credit.url} className="py-4">
+            <p><a className={link} href={credit.url} target="_blank" rel="noreferrer">{credit.title}</a> by {credit.by}, <a className={link} href={credit.licence} target="_blank" rel="noreferrer">{credit.licenceName}</a></p>
+            <p className="mt-1 text-sm text-ink-soft">{credit.builders ? `${credit.builders}. All photos except the key.` : 'The key.'}</p>
           </li>
         ))}
       </ul>

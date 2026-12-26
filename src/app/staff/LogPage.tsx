@@ -80,7 +80,7 @@ export default function LogPage() {
   if (logged) {
     return (
       <div className="mx-auto max-w-md pt-10 text-center">
-        <div className="tag-shadow">
+        <div>
           <div className="tag rounded-b-2xl border-x border-b border-line px-6 pb-7 pt-12">
             <p className="text-ink-soft">Write this on the tag</p>
             <p className="font-display text-6xl font-bold tabular-nums tracking-wide">{logged.item.tag}</p>

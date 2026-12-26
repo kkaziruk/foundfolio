@@ -44,18 +44,18 @@ export default function ItemPage() {
         <button onClick={copy} className="btn-text"><Link2 className="h-4 w-4" /> Copy link</button>
       </div>
       <div className="mt-2 grid items-start gap-6 md:grid-cols-2 md:gap-10">
-        <div className="tag-shadow">
+        <div>
           <div className="tag rounded-b-xl px-4 pb-4 pt-9">
             <ItemPicture item={item} className="aspect-[4/3] rounded-md" />
-            <div className="flex items-baseline justify-between pt-3 text-ink-soft"><span>{item.category}</span><span className="tabular-nums">Tag {item.tag}</span></div>
+            <div className="flex items-baseline justify-between pt-3 text-ink-soft"><span>{item.category}</span><span className="stamp text-base text-ink">{item.tag}</span></div>
           </div>
         </div>
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">{item.description}</h1>
+          <h1 className="text-pretty text-4xl font-extrabold leading-none sm:text-5xl">{item.description}</h1>
           <p className="mt-2 text-lg text-ink-soft">Found {when(item.date_found)}</p>
           <dl className="mt-5 space-y-3">
-            <div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /><div><dt className="sr-only">Where it is</dt><dd className="font-semibold">{placeName(item.building)}</dd></div></div>
-            {data.hours && <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /><div><dt className="sr-only">Collection hours</dt><dd>{data.hours}</dd></div></div>}
+            <div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0" /><div><dt className="sr-only">Where it is</dt><dd className="font-semibold">{placeName(item.building)}</dd></div></div>
+            {data.hours && <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0" /><div><dt className="sr-only">Collection hours</dt><dd>{data.hours}</dd></div></div>}
           </dl>
           {item.sensitive && <p className="mt-4 text-ink-soft">Photo hidden for privacy.</p>}
           <div className="panel mt-6 p-5"><Claim item={item} claim={claims.find((c) => c.item.id === item.id && c.status !== 'withdrawn')} onChange={reloadMine} /></div>

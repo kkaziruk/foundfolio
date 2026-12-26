@@ -9,7 +9,7 @@ describe('demo photos', () => {
 
   it('credits every photo, and nothing else', () => {
     const files = Object.keys(import.meta.glob('../../src/data/photos/*.webp')).map((path) => path.replace(/.*\/|\.webp$/g, ''));
-    expect(credits.map((photo) => photo.file).sort()).toEqual(files.sort());
-    for (const photo of credits) expect(photo.by && photo.title && photo.url.startsWith('https://')).toBeTruthy();
+    expect(credits.flatMap((credit) => credit.files).sort()).toEqual(files.sort());
+    for (const credit of credits) expect(credit.by && credit.title && credit.url.startsWith('https://') && credit.licence).toBeTruthy();
   });
 });

@@ -1,14 +1,10 @@
 import { AlertTriangle, Check, Lock, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ItemArt } from './ItemArt';
-import logo from './logo.png';
+
+export { Mark, Wordmark } from './Mark';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
-
-/** The mark has black lettering, so on a dark background it needs its white plate. */
-export function Logo({ className = 'h-9 w-9', plate }: { className?: string; plate?: boolean }) {
-  return <img src={logo} alt="FoundFolio" className={cx('object-contain', plate && 'rounded-md bg-white p-0.5', className)} />;
-}
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
@@ -72,8 +68,21 @@ export function Dialog({ title, onClose, children, side }: { title: string; onCl
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
+    if (!dialog) return;
+    dialog.showModal();
+    // The page behind stays where it is, also when the wheel turns over the dimmed part.
+    const hold = (e: Event) => {
+      const target = e.target as Element;
+      const over = target.closest('dialog');
+      if (!over || over === target || (over.scrollHeight <= over.clientHeight && !target.closest('textarea'))) e.preventDefault();
+    };
+    document.addEventListener('wheel', hold, { passive: false });
+    document.addEventListener('touchmove', hold, { passive: false });
+    return () => {
+      document.removeEventListener('wheel', hold);
+      document.removeEventListener('touchmove', hold);
+      dialog.close();
+    };
   }, []);
   return (
     <dialog

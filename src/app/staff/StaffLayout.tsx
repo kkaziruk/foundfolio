@@ -4,7 +4,7 @@ import { useBackend } from '../../data/backend';
 import type { Building, Category, FoundReport, StaffClaim } from '../../data/types';
 import { useLoad } from '../../lib/useLoad';
 import { placeName } from '../../lib/display';
-import { cx, LoadError, Logo, Spinner } from '../../ui';
+import { cx, LoadError, Mark, Spinner } from '../../ui';
 import { AccountMenu } from '../AccountMenu';
 import { useSession } from '../session';
 
@@ -46,10 +46,10 @@ export default function StaffLayout() {
   ];
 
   return (
-    <div className="flex min-h-dvh bg-white">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-ink text-white md:flex">
+    <div className="flex flex-1 bg-white">
+      <aside className="sticky top-[var(--bar)] hidden h-[calc(100dvh-var(--bar))] self-start w-60 shrink-0 flex-col bg-ink text-white md:flex">
         <Link to={base} className="flex items-center gap-3 px-5 pb-6 pt-6">
-          <Logo plate className="h-10 w-10" />
+          <Mark className="h-9 w-auto shrink-0 text-gold-400" />
           <span className="font-display text-lg font-semibold leading-tight">{session.building ? placeName(session.building.name) : session.campus.name}</span>
         </Link>
         <div className="px-3 pb-3"><Link to={`${base}/log`} className="btn-gold w-full"><Plus className="h-4 w-4" /> Log item</Link></div>
@@ -67,7 +67,7 @@ export default function StaffLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center gap-3 border-b border-line px-4 md:h-auto md:justify-end md:border-0 md:px-8 md:pt-4">
-          <Link to={base} className="flex min-w-0 items-center gap-2.5 md:hidden"><Logo /><span className="truncate font-display text-lg font-semibold">{session.building ? placeName(session.building.name) : session.campus.name}</span></Link>
+          <Link to={base} className="flex min-w-0 items-center gap-2.5 md:hidden"><Mark className="h-8 w-auto shrink-0" /><span className="truncate font-display text-lg font-semibold">{session.building ? placeName(session.building.name) : session.campus.name}</span></Link>
           <div className="ml-auto">
             <AccountMenu><Link to={`/${session.campus.slug}`} className="flex min-h-[44px] items-center rounded-lg px-3 font-medium hover:bg-shelf md:hidden">See what students see</Link></AccountMenu>
           </div>
@@ -80,7 +80,7 @@ export default function StaffLayout() {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {tabs.map(({ icon: Icon, ...tab }) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end}
-            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-brand-700' : 'text-ink-soft')}>
+            className={({ isActive }) => cx('flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-ink' : 'text-ink-faint')}>
             {tab.main
               ? <span className="grid h-8 w-12 place-items-center rounded-lg bg-gold-400 text-ink"><Icon className="h-5 w-5" /></span>
               : <span className="relative grid h-8 place-items-center"><Icon className="h-5 w-5" />{!!tab.badge && <span className="absolute -right-3.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[11px] font-bold text-ink">{tab.badge}</span>}</span>}

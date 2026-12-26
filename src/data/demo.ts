@@ -69,8 +69,8 @@ export function demoBackend(today = toDay()): DemoBackend {
   });
 
   const lost: Lost[] = [
-    { id: id(), mine: true, status: 'open', draft: { description: 'Black JVC over-ear headphones', category: 'Headphones / Earbuds', last_seen: 'Main Library, third floor', lost_on: addDays(today, -3) } },
-    { id: id(), mine: false, status: 'open', draft: { description: 'Green bottle with a flip lid', category: 'Water Bottle', last_seen: 'Rec Center', lost_on: addDays(today, -2) } },
+    { id: id(), mine: true, status: 'open', draft: { description: 'Black over-ear headphones', category: 'Headphones / Earbuds', last_seen: 'Main Library, third floor', lost_on: addDays(today, -3) } },
+    { id: id(), mine: false, status: 'open', draft: { description: 'Blue metal water bottle', category: 'Water Bottle', last_seen: 'Rec Center', lost_on: addDays(today, -2) } },
   ];
   const seen = new Map<string, 'seen' | 'dismissed'>();
   const matchesFor = (l: Lost) =>
@@ -92,7 +92,7 @@ export function demoBackend(today = toDay()): DemoBackend {
   ];
   const reports: T.FoundReport[] = [
     {
-      id: id(), building: 'Main Library', photo_url: photoOf('scarf'), note: 'It was on a chair by the printers.', status: 'pending_review', ai_description: 'Striped knitted scarf with fringe',
+      id: id(), building: 'Main Library', photo_url: photoOf('scarf'), note: 'It was on a chair by the printers.', status: 'pending_review', ai_description: 'Grey scarf with fringe',
       ai_category: 'Clothing', ai_high_value: false, ai_sensitive: false, created_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
     },
   ];
