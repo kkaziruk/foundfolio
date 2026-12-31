@@ -20,18 +20,6 @@
 
    Photo suggestions are off, so no photo is sent to OpenAI. To turn them on, tell the campus first, then set the secrets `PHOTO_SUGGESTIONS=on` and `OPENAI_API_KEY`, and build the site with `VITE_PHOTO_SUGGESTIONS=on`. Resend sends only the pilot-request emails, and only from a domain verified there. Invitations and password resets are sent by Supabase itself: set its mail server under Authentication > Emails, because the built-in one allows only a few messages an hour.
 
-## Moving the current site to this version
-
-The new screens need the new database functions, and the old screens stop working once students can no longer read the items table. So do steps 2 to 4 together, at a quiet time. Take a backup first.
-
-1. Run `20261226000000_lock_down_access.sql`. It is safe with the old site still running.
-2. Run `20261226010000_search_alerts_claims.sql`.
-3. Set `PILOT_NOTIFY_TO`, `MAIL_FROM` and `APP_URL`, then deploy the four functions above.
-4. Merge, so the site redeploys.
-5. Delete the functions `suggest-category` and `export-items`, which nothing uses now.
-
-`20260101000000_campus_core.sql` only recreates tables that were first made by hand, and changes nothing where they exist.
-
 ## Running on the free address
 
 The site lives at `https://foundfolio.vercel.app`, which Vercel gives the project. Signing in with Google works there once Supabase lists the address. Without a domain of our own there is one limit, email:

@@ -21,8 +21,12 @@ jobs:
       # Chrome is already on the runner. This builds the site and drives the demo on a desktop and a phone screen.
       - run: npm run test:e2e
 
+  # Once from the migrations alone, once from the tables the live database had. Each needs an empty server.
   database:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        shape: [new, live]
     services:
       postgres:
         image: postgres:16
@@ -31,8 +35,8 @@ jobs:
         options: --health-cmd pg_isready --health-interval 2s --health-retries 20
     steps:
       - uses: actions/checkout@v4
-      - run: npm run test:db
-        env: { DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/postgres' }
+      - run: bash supabase/tests/run.sh
+        env: { SHAPE: '${{ matrix.shape }}', DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/postgres' }
 
   functions:
     runs-on: ubuntu-latest
