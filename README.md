@@ -2,8 +2,6 @@
 
 This is FoundFolio, a lost and found for university campuses. A student types what they lost and sees matching items from every desk on campus. To claim one, they tell the desk something only its owner would know.
 
-A team of two: Jane Henry-Naiho and me. I wrote the code.
-
 **[foundfolio.vercel.app](https://foundfolio.vercel.app)** needs a campus account. The [demo](https://foundfolio.vercel.app/demo) works without one, on a made-up campus.
 
 | Search as a student | Review claims at the desk |
