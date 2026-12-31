@@ -15,8 +15,8 @@ import searchShot from './search.webp';
 
 const TOUR = [
   { name: 'Search', shot: searchShot, phone: searchPhone, alt: 'Search results for a black headset, best match first', line: '“Black headset” also finds “Black over-ear headphones”. If it is not in yet, students can watch for it.' },
-  { name: 'Claims', shot: deskShot, phone: deskPhone, alt: 'Two students claim the same wallet, with their answers side by side', line: 'Students say something only the owner would know, and staff compare the answers. Every hand-over records who took it, who gave it and when.' },
-  { name: 'Insights', shot: insightsShot, phone: insightsPhone, alt: 'Charts of items handed in and handed over, and how long they waited', line: 'What comes in, what is handed over and how long it waits, building by building.' },
+  { name: 'Claims', shot: deskShot, phone: deskPhone, alt: 'Two students claim the same wallet, with their answers side by side', line: 'A student who claims an item says something only the owner would know. When two people claim the same wallet, staff compare their answers.' },
+  { name: 'Insights', shot: insightsShot, phone: insightsPhone, alt: 'Charts of items handed in and handed over, and how long they waited', line: 'See how many items each building has on its shelf, and how long they wait before they are handed over.' },
 ];
 
 const QUESTIONS: [string, string][] = [

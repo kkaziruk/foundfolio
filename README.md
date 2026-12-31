@@ -1,8 +1,10 @@
 ![FoundFolio, lost and found for university campuses](docs/header.png)
 
-This is FoundFolio, a lost and found for university campuses. Desks log what people hand in, students search every desk at once, and staff check who the owner is before they hand anything over. Built with Jane Henry-Naiho.
+This is FoundFolio, a lost and found for university campuses. A student types what they lost and sees matching items from every desk on campus. To claim one, they tell the desk something only its owner would know.
 
-**[foundfolio.vercel.app](https://foundfolio.vercel.app)** · try it without an account at [foundfolio.vercel.app/demo](https://foundfolio.vercel.app/demo), or run `npm install && npm run dev`
+I wrote the code, and built it with Jane Henry-Naiho.
+
+**[foundfolio.vercel.app](https://foundfolio.vercel.app)** needs a campus account. The [demo](https://foundfolio.vercel.app/demo) works without one, on a made-up campus.
 
 | Search as a student | Review claims at the desk |
 |---|---|
@@ -10,26 +12,26 @@ This is FoundFolio, a lost and found for university campuses. Desks log what peo
 
 ## What it does
 
-**Students** describe what they lost in their own words, keep watch for things that are not there yet, claim an item by saying something only its owner would know, and tell a desk what they are bringing in.
+**Students** search in their own words. If the item is not in yet, they can watch for it, and it shows up under My items once a desk logs something that matches.
 
-**Desk staff** log items from a phone, compare competing claims, record who picked up what, and move items between buildings. Every item keeps its history.
+**Desk staff** log items from a phone. When two people claim the same wallet, staff see both answers side by side. Every item keeps a history of who logged it and who picked it up.
 
-**Campus admins** manage buildings, opening hours and staff, and see what is handed in, what is handed over, how long it waits, and what people searched for and did not find.
+**Campus admins** add the buildings and staff. They also see how long items wait before they are handed over, and which searches found nothing.
 
 ## How search works
 
-Keyword search fails at a lost and found because the student and the desk describe the same object differently. FoundFolio works out what a description is about and then compares the parts:
+A student types "black headset" and the desk logged "Black over-ear headphones". No word but the color matches, so a keyword search misses it. FoundFolio works out which kind of thing each description means, then compares the two:
 
 - **The thing counts most.** A "MacBook charger" is a charger, and a "backpack with a laptop sleeve" is a backpack.
-- **[A list of about 300 words](src/lib/lexicon.ts)** says which words mean the same thing, which are colors and which are brands. AirPods are earbuds, a rucksack is a backpack, and teal is both a blue and a green.
-- **Slips are put right.** One wrong, missing or swapped letter still finds the item, and so do "air pods" and "ti84".
-- **Whole sentences work.** Words that say nothing about the thing cost little, and details such as a red lanyard lift the right item.
+- **[A list of about 300 words](src/lib/lexicon.ts)** groups words that mean the same thing. AirPods count as earbuds. Teal counts as both blue and green.
+- **Slips are put right.** A word with one letter wrong still finds the item, and so does "ti84" for a TI-84.
+- **Whole sentences work.** Words that say nothing about the thing barely change the score. A detail such as a red lanyard raises the right item.
 
 The same score drives alerts, which compare both ways and are stricter about a second color or brand, so a watch for a red bag is not answered by a black one.
 
-On 120 test searches and 40 watch requests, written without seeing the code, the right item came first in 86 of the 100 searches that had one, against 68 for the simpler version before it, and alerts caught 24 of 25, against 18.
+It was tested on 100 searches that had a right answer, written without looking at the code. The right item came first in 86 of them. The simpler version before it got 68. Alerts caught 24 of the 25 items they should have, up from 18.
 
-It is written in SQL for the real site and in TypeScript for the demo. Both are tested against [one file of examples](supabase/tests/match_cases.json) and one list of words, so they cannot drift apart. On 20,000 items a search takes under 200 ms in Postgres.
+It is written in SQL for the real site and in TypeScript for the demo. Both run against [the same file of examples](supabase/tests/match_cases.json), and a test fails if their word lists differ. On 20,000 items a search takes under 200 ms in Postgres.
 
 ## How it is built
 
@@ -40,7 +42,7 @@ Screens (React)
    └── In the browser the demo: an invented campus with the same rules
 ```
 
-- **The database decides who may do what.** Students cannot read the items table at all. They call functions that return public fields only. Status changes go through functions that also write the history, so an item cannot be handed over without a record of who took it. 100+ tests act as each role and try what it should not be able to do.
+- **The database decides who may do what.** Students cannot read the items table at all. They call functions that return only the public fields. Handing an item over also goes through a function, which writes down who took it. More than 100 tests sign in as each role and try things that role should not be able to do.
 - **Staff access comes from the invitation, not from the browser.** Removing an invitation removes access at once.
 - **Photos of valuables stay with staff.** Students see that a photo exists, so nobody can claim a wallet by describing its picture.
 - **Private items keep no photo.** IDs and anything showing personal details are listed without one. Every photo is redrawn in the browser before upload, which drops the location a phone hides in it.
