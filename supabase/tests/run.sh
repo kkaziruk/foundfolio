@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds the database from the migrations and runs every *.test.sql against it.
 # Uses DATABASE_URL (a throwaway server) when set, otherwise starts a temporary one.
+#   SHAPE=live ./run.sh            start from the tables and triggers the live database had
 #   UPTO=20260325200000 ./run.sh access   run "access" against an older schema
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -18,6 +19,8 @@ export PGOPTIONS='-c client_min_messages=warning'
 sql -f platform.sql
 for m in ../migrations/*.sql; do
   v=$(basename "$m"); [[ -n "${UPTO:-}" && "${v%%_*}" > "$UPTO" ]] && continue
+  # The live database had its own versions of some tables when the access rules arrived.
+  [[ "${SHAPE:-}" == live && "$v" == 20261226000000* ]] && sql -f live_shape.sql
   sql -f "$m"
 done
 sql -f helpers.sql

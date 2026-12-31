@@ -19,6 +19,21 @@
 
 BEGIN;
 
+-- The first tables and triggers were made by hand, and some differ from 20260101000000_campus_core.sql.
+-- On a database built from these files, this changes nothing.
+ALTER TABLE staff_invites ADD COLUMN IF NOT EXISTS invited_by_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS staff_invites_one_per_campus ON staff_invites (email, campus_slug);
+-- hand_over_item marks the item itself, and this trigger could not find the table from inside it.
+DROP TRIGGER IF EXISTS on_pickup_created ON pickups;
+-- The site makes the profile at sign-in, after checking the email domain. This made one for anybody, on a fixed campus.
+-- The trigger sits on a table Supabase owns, so its function is emptied instead.
+DO $$
+BEGIN
+  IF to_regprocedure('public.handle_new_user()') IS NOT NULL THEN
+    EXECUTE 'CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '''' AS $f$ BEGIN RETURN NEW; END $f$';
+  END IF;
+END $$;
+
 ALTER TABLE campuses ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'America/Indiana/Indianapolis';
 ALTER TABLE searches ADD COLUMN IF NOT EXISTS result_count integer;
 

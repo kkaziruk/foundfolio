@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:db": "bash supabase/tests/run.sh",
+    "test:db": "bash supabase/tests/run.sh && SHAPE=live bash supabase/tests/run.sh",
     "test:functions": "deno test --node-modules-dir=none supabase/functions"
   },
   "dependencies": {

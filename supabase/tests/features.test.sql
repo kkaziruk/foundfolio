@@ -148,3 +148,14 @@ SELECT test.become(NULL);
 SELECT test.cannot($$SELECT * FROM search_items('x')$$, 'signed-out visitor search');
 SELECT test.cannot('SELECT * FROM claims', 'signed-out visitor read claims');
 SELECT test.cannot('SELECT * FROM item_events', 'signed-out visitor read history');
+
+-- What the functions do with full access: invite a colleague twice, and let someone new sign up.
+RESET ROLE;
+SELECT test.can($$INSERT INTO staff_invites (email, campus_slug, role, building_id, invited_by_user_id)
+  VALUES ('kim@nd.example', 'nd', 'building_manager', md5('b:lib')::uuid, test.uid('admin'))
+  ON CONFLICT (email, campus_slug) DO UPDATE SET role = excluded.role$$, 'admin invite a colleague');
+SELECT test.can($$INSERT INTO staff_invites (email, campus_slug, role, building_id, invited_by_user_id)
+  VALUES ('kim@nd.example', 'nd', 'campus_admin', NULL, test.uid('admin'))
+  ON CONFLICT (email, campus_slug) DO UPDATE SET role = excluded.role, building_id = excluded.building_id$$, 'admin change that invitation');
+SELECT test.can($$INSERT INTO auth.users (id, email) VALUES (test.uid('late'), 'late@mail.example')$$, 'someone new sign up');
+SELECT test.ok(NOT EXISTS (SELECT 1 FROM profiles WHERE user_id = test.uid('late')), 'signing up alone gives no campus');
